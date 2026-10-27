@@ -1,0 +1,12 @@
+# The pipeline runs on the EPO TIP platform, where epo.tipdata.patstat is preinstalled
+# (it is not on PyPI). Pin the versions TIP actually uses: in a TIP terminal run
+#   pip freeze | grep -iE "^(pandas|numpy|sqlalchemy|matplotlib|scipy|pyyaml|cleanco|pytest)=="
+# and replace the lines below with the output.
+pandas
+numpy
+sqlalchemy
+matplotlib
+scipy
+pyyaml
+cleanco
+pytest

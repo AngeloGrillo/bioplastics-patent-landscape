@@ -1,0 +1,162 @@
+# Sector query · Bioplastics
+
+Draft for the technical appendix. The query itself lives in [`config/sector.yaml`](../config/sector.yaml);
+this file explains why each piece is there.
+
+## 1. Definition
+
+**Bioplastics are plastics that are bio-based, biodegradable, or both.** This is the definition of the
+EPO study on plastics (EPO, 2021), which splits the field into: modified cellulose, modified starch and
+other natural polymers; polymers from bio-sourced monomers (e.g. bio-PE, bio-PET); natural polymers
+produced industrially (e.g. PHA); fossil-based biodegradable polymers (e.g. PCL, PBAT).
+
+Using the same definition makes our numbers comparable with the EPO study and with patent studies on
+biodegradable polymers that track PLA, PHA, PCL, PBS and PBAT (Elvers et al., 2016).
+
+## 2. Method: core classes, broad classes and keywords
+
+As in EPO (2021, Annex 2), CPC classes are split into two kinds:
+
+| Route | Rule | Why |
+|---|---|---|
+| **core** | every family with the code is in | the code is specific to bioplastics |
+| **broad** | in only if the title or abstract also contains a "bio" context keyword | the code also covers non-bio uses |
+| **keyword** | in if a standalone keyword matches the title or abstract | catches what the classes miss |
+
+Codes are matched as prefixes after removing blanks (PATSTAT writes `C08L  67/04`).
+Keywords are matched case-insensitively with `LIKE '%term%'`, so short acronyms are excluded:
+`%pla%` would match "plate" and "plastic" (tested in `tests/test_extract.py`).
+
+## 3. Segments and codes
+
+All codes checked against the official CPC scheme (cooperativepatentclassification.org, 26 Oct 2026).
+
+| Segment | Route | Codes | Note |
+|---|---|---|---|
+| PLA and polyhydroxy acids | core | C08L67/04, C08G63/06, C08G63/08, C08G63/823, C08J2367/04, C08J2467/04, B29K2067/046, D01F6/625 | includes PCL and PGA (fossil-based biodegradable) |
+| PHA by fermentation | core | C12P7/625 | |
+| Biodegradable (general tags) | core | C08L101/16, C08L2201/06, C08G2230/00, C08J2300/16, C08J2400/16, C08K2201/018, B29K2995/006 | indexing codes across chemistry and processing |
+| Bio-packaging | core | Y02W90/10, B65D65/466 | B65D65/46 was dropped: it also covers edible and water-soluble packaging (e.g. detergent pods) |
+| Medical resorbable | core | A61L17/105, A61L17/12, A61L27/58, A61L31/148, A61L15/62 | the client's own field (sutures, implants) |
+| Natural polymers | broad | C08L1/, C08L3/, C08L5/, C08L89/, C08L97/02, C08L99/ | cellulose and starch are also used for pharma excipients, paper, adhesives, optical films |
+| Bio-sourced monomers | broad | Y02P20/145, C12P7/56, C08L67/02, C08G63/16 | C08L67/02 and C08G63/16 also cover ordinary PET |
+
+## 4. Validation
+
+`src/01b_validate_query.py`, run on TIP after `01_extract.py`.
+
+1. **Precision.** 100 families drawn at random (seed 31), the same number per route, so the risky routes
+   (broad, keyword) are measured, not only the large core route. Each family is labelled 1/0 by hand on
+   its title and abstract. Precision is reported per route with a 95% Wilson interval; the overall value
+   weights each route by its size in the sector.
+2. **Recall.** Pure players (NatureWorks, Novamont, Danimer, Avantium, Futerro, Total Corbion, …) patent
+   almost only bioplastics, so the share of their families caught by the query estimates recall.
+   The missed families are saved for inspection: each one is either a code or keyword to add, or
+   a non-bioplastic patent to ignore.
+3. **Iterate.** A route with low precision gets stricter keywords or loses codes; a pattern of misses
+   gets new codes or keywords. Report the before/after numbers in the appendix.
+
+### Checks run so far
+
+**TEST, 27 Oct 2026.** 87 families of 256,870 in the TEST sample: 80 core, 13 keyword, 0 broad
+(6 families come in by both core and keyword).
+
+The empty broad route was checked by hand. 52 families carry a broad code, 46 of them with an English
+abstract, so neither missing data nor language explains it. The context keywords, matched again in
+pandas, hit none of them, so the SQL is not at fault either. The titles show why: most are biomass
+gasification, biofuels, renewable energy and composting toilets (Y02P20/145 alone gives 24 of the 52),
+and the rest are cellulose ethers, PET films and wood composites. Widening the context list was tested and
+rejected: `biomass` (7 hits), `renewable` (4), `compost` (3) and `environment` (5) match exactly that noise.
+
+Open points for PROD: Y02P20/145 is the noisiest broad code (it has no polymer anchor), so check its
+precision in the labelled sample and, if low, require a C08 co-class; a few real candidates
+(starch-bound containers, lignocellulosic composites) are rejected because their abstracts use none of
+the context words, which the recall check should size.
+
+**PROD, 27 Oct 2026, first run (all years).** 116,923 families: 90,255 core, 4,922 broad, 38,151 keyword
+(about 16,400 families come in by more than one route). Run time 4m54s.
+
+Recall on known players, first pass: 32.3% of 908 families. The figure is misleading for two reasons.
+1. *Name matching.* `PURAC%` and `BIO-ON%` also matched PURACATH MEDICAL, PURACAP PHARMACEUTICAL, PURAC
+   ENVIRONMENTAL SYSTEMS, a person "PURAC, ADMIR" and BIO-ONE SCIENTIFIC INSTRUMENT: 65 families of noise,
+   all missed. Patterns tightened in `sector.yaml`.
+2. *Who is a pure player.* Recall is high where the company only makes bioplastics: Danimer 91%,
+   Metabolix 79%, NatureWorks 75%, Futerro 74%, Biome 69%. It is low for Novamont (47%), Purac Biochem
+   (15%) and Avantium (2%), whose portfolios also hold bio-based chemicals, lactic acid and catalysis.
+   Without the noise, Purac and Avantium, recall is 66% (243 of 368).
+
+**Reading the 615 missed families** (titles and abstracts, `validation/known_players_missed.csv`):
+- *Out of scope, most of them.* Purac: food preservatives, lactates, lactic acid fermentation.
+  Avantium: high-throughput lab equipment, catalysts, CO2 electrochemistry, glycols from sugars.
+  Novamont: about 60 of 81 are bio-based chemicals, herbicides, cosmetics, crops. NatureWorks: lactic
+  acid yeasts. Metabolix: transgenic plants. Purac and Avantium are dropped from the recall benchmark.
+- *Real gaps.* Lactide written apart from "polylact" (14 misses: lactide production, poly-L-lactide with
+  a hyphen), FDCA/PEF as "furandicarboxylate" (9), PBAT as "aliphatic-aromatic polyester" (4),
+  "biodegradable polyester" and similar (15), glycolide (2). Each is now a candidate keyword, measured
+  by `01b_validate_query.py terms` before it enters the query.
+- *Language.* A few misses only have a Spanish, Italian or Portuguese title and no English abstract.
+  English keywords cannot catch them: a stated limit, not fixed.
+
+**First look at the precision sample** (titles only, before labelling): the core segment
+`bio_packaging` gives 17 of the 33 core families, and many are packaging machinery, cartons and bamboo
+cutting devices tagged Y02W90/10. `01b_validate_query.py codes` measures, for every core code, the share
+of families whose text has a sector or context keyword; a code with a low share should move to broad.
+Labelling waits for these two checks: changing the query changes the sample.
+
+**Code support, PROD, 27 Oct 2026** (`validation/code_support.csv`). Share of each core code's families
+whose title or abstract has a sector or context word: from 14% (Y02W90/10) to 71% (C08K2201/018).
+The share is a lower bound, not a precision: medical texts say "absorbable" or "resorbable" and PLA
+texts say "lactide", words the lists did not hold. So a code moves to broad only when a low share
+meets a definition that is not specific to bioplastics, or evidence of misuse:
+- **Y02W90/10 moves to broad.** 48,336 families, more than half of the core route, only 14% backed by
+  the text, and the sample shows cartons, sealing equipment and bamboo cutting devices.
+- **B29K2995/006 stays core for now** (16%): its definition is explicitly bio-degradable,
+  bioabsorbable or bioresorbable. Check its families in the labelled sample.
+- The medical codes (30-42%) stay core: their definitions require resorbable materials.
+
+**Candidate keywords, PROD, 27 Oct 2026** (`validation/candidate_terms.csv`, 8 random new families per
+term: a screen, not a precision estimate).
+
+| Term | New families | Verdict |
+|---|---|---|
+| lactide | 1,969 | added: lactide synthesis, ROP catalysts, PLGA microspheres |
+| glycolide | 1,045 | added: PLGA drug release, glycolide production, sutures |
+| furandicarboxyl | 1,146 | added: FDCA synthesis, FDCA copolyesters (monomer rule, see the labelling guide) |
+| aliphatic-aromatic polyester / copolyester | 77 / 93 | added: PBAT-type copolyesters |
+| biodegradable thermoplastic | 194 | added: films, nonwovens, composites |
+| furan-2,5-dicarboxyl | 97 | rejected: MOFs, diamides, antibacterials |
+| biodegradable poly | 4,645 | rejected: about half tracers, powders, nanomedicine |
+| biodegradable film | 701 | rejected: rolling and sealing machines, paperboard |
+| biodegradable resin | 1,574 | open: the usual Japanese term for bioplastics, but about half noise |
+
+**Query v2, PROD, 27 Oct 2026** (Y02W90/10 in broad, six keywords added). 80,176 families, down from
+116,923: 45,391 core (was 90,255), 9,341 broad (was 4,922), 43,277 keyword (was 38,151). Run time 4m57s.
+Recall on the pure players rises from 66% to 69.9% (258 of 369): Futerro 74% → 90%, Novamont 47% → 53%,
+NatureWorks 75% → 76%, Metabolix and Danimer unchanged. So moving Y02W90/10 cost no recall. Most of
+the 111 remaining misses were read as out of scope in the first pass (Novamont chemicals and crops,
+NatureWorks yeasts, Metabolix plants); labelling them 1/0 gives recall on in-scope families only.
+The precision sample is drawn again from v2 and is the one to label.
+
+## 5. Decisions for the team
+
+- **Pharma excipients.** Cellulose derivatives in tablet coatings sit in C08L1/ and in A61K. They are
+  "bio-based polymers" but not what a bank client means by bioplastics. The broad route keeps them out
+  unless an abstract says "biodegradable"; check in the labelled sample whether that is enough.
+- **J&J is an incumbent, not an outsider.** In EPO (2021), Johnson & Johnson is the second applicant in
+  healthcare bioplastics (2010-2019), after Medtronic. Exclude J&J and its subsidiaries (Ethicon,
+  DePuy Synthes, Janssen) from the target list, but keep them on the quadrant as a benchmark.
+
+## References
+
+- Borge, L., Wustmans, M., & Bröring, S. (2024). Assessing interdisciplinary research within an emerging
+  technology network: A novel approach based on patents in the field of bioplastics. *IEEE Transactions on
+  Engineering Management*, 71, 1452-1469. https://doi.org/10.1109/TEM.2022.3146199
+- Elvers, D., Song, C. H., Steinbüchel, A., & Leker, J. (2016). Technology trends in biodegradable polymers:
+  Evidence from patent analysis. *Polymer Reviews*, 56(4), 584-606. https://doi.org/10.1080/15583724.2015.1125918
+- European Patent Office (2021). *Patents for tomorrow's plastics: Global innovation trends in recycling,
+  circular design and alternative sources.* https://link.epo.org/web/patents_for_tomorrows_plastics_study_en.pdf
+- Lee, C.-J., Ma, H. R., & Kim, Y.-T. (2024). Patent status of biodegradable polymers and identification of new
+  application areas by IPC network analysis. *World Patent Information*, 78, 102298.
+  https://doi.org/10.1016/j.wpi.2024.102298
+- Sarkar, & Bandyopadhyay (2025). Patenting trends in biodegradable implant: An analysis. *World Patent
+  Information*, 82, 102378. https://doi.org/10.1016/j.wpi.2025.102378 (medical segment; not read yet)

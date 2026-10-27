@@ -1,0 +1,24 @@
+# Bulk PATSTAT extracts: never commit them, commit the queries instead
+data/
+*.parquet
+*.csv
+# ...except the small hand-labelled validation files: they are evidence for the appendix
+!validation/*.csv
+
+# Generated outputs: keep the folders, not the files
+outputs/**/*
+!outputs/**/
+!outputs/**/.gitkeep
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db

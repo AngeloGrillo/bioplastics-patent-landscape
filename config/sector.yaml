@@ -1,0 +1,149 @@
+# Sector definition for Team 31 · Bioplastics · client Johnson & Johnson.
+# Every script in src/ reads this file: change the sector here, never in the code.
+# Sources and rationale for every code: docs/sector_query.md
+
+team: 31
+sector: Bioplastics
+client: Johnson & Johnson
+
+# ---------------------------------------------------------------- environment
+env: PROD                    # developed on TEST; PROD since 27 Oct 2026 (query checked on TEST)
+
+# ---------------------------------------------------------------- sector query (Step 0)
+# Definition: plastics that are bio-based and/or biodegradable (EPO, 2021, Annex 2).
+# Same logic as the EPO study:
+#   core  = classes specific to bioplastics -> every family in them is in the sector
+#   broad = non-specific classes -> a family is in only if a context keyword also matches
+# A family is also in if a standalone keyword matches its title or abstract.
+# Codes are written without blanks and matched as prefixes (C08L3/ = the whole C08L 3 group).
+# All codes checked on the official CPC scheme, version of 26 Oct 2026.
+segments:
+  pla_polyhydroxy_acids:     # PLA, PCL, PGA: polyesters from hydroxycarboxylic acids
+    core:
+      - C08L67/04            # compositions of polyesters from hydroxycarboxylic acids, e.g. lactones
+      - C08G63/06            # polyesters derived from hydroxycarboxylic acids
+      - C08G63/08            # ... lactones or lactides
+      - C08G63/823           # catalysts for preparing polylactones or polylactides
+      - C08J2367/04          # films/foams/treatment: main polymer from hydroxy carboxylic acids
+      - C08J2467/04          # ... same, as secondary polymer
+      - B29K2067/046         # moulding material: PLA
+      - D01F6/625            # man-made fibres from hydroxy-carboxylic acid polyesters
+  pha_bio_production:        # polymers made by microorganisms
+    core:
+      - C12P7/625            # fermentation: polyesters of hydroxy carboxylic acids (PHA)
+  biodegradable_general:     # biodegradability tags across chemistry and processing
+    core:
+      - C08L101/16           # compositions of unspecified macromolecular compounds, biodegradable
+      - C08L2201/06          # indexing: biodegradable
+      - C08G2230/00          # compositions for preparing biodegradable polymers
+      - C08J2300/16          # films/foams/treatment: biodegradable polymers (main)
+      - C08J2400/16          # ... (secondary)
+      - C08K2201/018         # additives for biodegradable polymeric compositions
+      - B29K2995/006         # moulding: bio-degradable, bioabsorbable, bioresorbable
+  bio_packaging:
+    core:
+      - B65D65/466           # bio- or photodegradable packaging materials
+    broad:                   # moved from core on 27 Oct 2026: only 14% of its 48,336 families have a
+      - Y02W90/10            # sector or context word, and the sample shows packaging machinery and cartons
+  medical_resorbable:        # closest to the client's MedTech competences (Ethicon, DePuy Synthes)
+    core:
+      - A61L17/105           # sutures of polyesters other than glycolic/lactic (e.g. polydioxanone)
+      - A61L17/12            # sutures of glycolic or lactic acid (co)polymers
+      - A61L27/58            # prostheses: materials at least partially resorbable by the body
+      - A61L31/148           # other surgical articles: materials resorbable by the body
+      - A61L15/62            # dressings: compostable, hydrosoluble or hydrodegradable materials
+  natural_polymers:          # modified cellulose, starch and other natural polymers
+    broad:                   # also used for pharma excipients, paper, adhesives: needs a keyword
+      - C08L1/               # compositions of cellulose and its derivatives
+      - C08L3/               # compositions of starch, amylose, amylopectin
+      - C08L5/               # compositions of other polysaccharides
+      - C08L89/              # compositions of proteins
+      - C08L97/02            # lignocellulosic material, e.g. wood, straw, bagasse
+      - C08L99/              # other natural macromolecular compounds
+  bio_sourced_monomers:      # drop-in plastics (bio-PE, bio-PET), PBS/PBAT, PEF
+    broad:
+      - Y02P20/145           # chemical industry: feedstock of biological origin
+      - C12P7/56             # fermentation: lactic acid (monomer of PLA, also food)
+      - C08L67/02            # compositions of polyesters from diacids and diols (PBS, PBAT, but also PET)
+      - C08G63/16            # polyesters from diacids and diols (same caveat)
+
+# Standalone: specific enough that a match alone puts the family in the sector.
+# No short acronyms (PLA, PHA, PBS): LIKE '%pla%' also matches "plate" and "plastic".
+keywords:
+  - bioplastic
+  - bio-plastic
+  - polylact                 # polylactic, polylactide
+  - poly(lactic
+  - polyhydroxyalkanoat
+  - polyhydroxybutyrat
+  - polybutylene succinate
+  - poly(butylene succinate
+  - butylene adipate-co-terephthalate
+  - polyethylene furanoate
+  - bio-based polyethylene
+  - bio-based plastic
+  - biodegradable plastic
+  - compostable plastic
+  # Added 27 Oct 2026 from the recall misses, after `01b_validate_query.py terms` (docs/sector_query.md)
+  - lactide                  # PLA and PLGA monomer; also poly(L-lactide), written with a hyphen
+  - glycolide                # PGA and PLGA: absorbable sutures, drug-release microspheres
+  - furandicarboxyl          # FDCA and PEF, poly(ethylene 2,5-furandicarboxylate)
+  - aliphatic-aromatic polyester   # PBAT-type biodegradable copolyesters
+  - aliphatic-aromatic copolyester
+  - biodegradable thermoplastic
+
+# Context: only used to confirm families in the broad classes. They must signal
+# "bio" (origin or end of life): generic words like "film" or "plastic" would let in
+# every PET film through C08L67/02 and every cellulose acetate film through C08L1/.
+context_keywords:
+  - biodegradab
+  - compostab
+  - bio-based
+  - biobased
+  - renewable resource
+  - renewable raw material
+  - bioresorbab
+  - bioabsorbab
+  - thermoplastic starch
+
+# ---------------------------------------------------------------- validation (Step 0)
+validation:
+  sample_size: 100           # families drawn at random for hand labelling
+  seed: 31                   # fixed, so every member labels the same sample
+  labellers: [Mim, Grillo, "D'Ettorre", Zare Maivan, Karayaz]
+  # Pure players: almost all their patents are bioplastics, so the share of their
+  # families caught by the query is an estimate of recall. Matched with LIKE on psn_name.
+  known_players:
+    - NATUREWORKS%
+    - NOVAMONT%
+    - DANIMER%
+    - METABOLIX%             # PHA pioneer, now part of CJ / Yield10
+    - FUTERRO%
+    - BIOME BIOPLASTICS%
+    - BIO-ON S%              # not BIO-ON%: it also matches BIO-ONE SCIENTIFIC INSTRUMENT
+    - TOTAL CORBION%
+  # Dropped after reading their missed families (docs/sector_query.md, PROD 27 Oct 2026):
+  # AVANTIUM% (lab equipment, catalysis, CO2 electrochemistry) and PURAC% (lactic acid, food
+  # preservatives) are not pure players, so their misses say little about the query.
+
+  # Candidates for new standalone keywords, measured by `01b_validate_query.py terms`
+  # before any of them is moved to `keywords`. Tested and rejected on 27 Oct 2026:
+  # furan-2,5-dicarboxyl (97 new families, half MOFs and dyes), biodegradable poly (4,645 new,
+  # about half drug delivery and tracers), biodegradable film (701 new, many machines).
+  candidate_keywords:
+    - biodegradable resin    # the usual Japanese term for bioplastics; 1,574 new, about half noise
+    - biodegradable polyester    # narrower than "biodegradable poly"
+    - biodegradable copolyester
+
+# ---------------------------------------------------------------- time
+years:
+  min: 2000
+  max: 2025
+  truncated: 3               # last priority years still incomplete (18-month publication lag)
+family_time_column: earliest_filing_year   # earliest priority year: the PW rule for families
+
+# ---------------------------------------------------------------- counting rules
+ipr_type: PI                 # patents of invention only (excludes utility models)
+top_n: 15                    # rows in the tables of top applicants
+split_year: 2015             # incumbents file before this year, entrants from it on
+window: 3                    # years per window when following concentration over time
