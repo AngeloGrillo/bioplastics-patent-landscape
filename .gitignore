@@ -1,0 +1,30 @@
+# Data: never commit PATSTAT extracts
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.token
+credentials*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large generated files (keep figures and small tables)
+outputs/**/*.parquet
+outputs/**/*.pkl
