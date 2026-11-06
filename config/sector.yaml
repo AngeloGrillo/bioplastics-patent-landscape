@@ -1,0 +1,91 @@
+# All parameters of the pipeline live here. No hard-coded values in src/.
+
+team: "31"
+sector: "Bioplastics"
+client: "Johnson & Johnson"
+
+# TIP / PATSTAT
+tip_env: TEST            # TEST (~10K publications, fast) while developing, PROD for the final run
+
+# Sector query (Step 0)
+# STARTING POINT ONLY: check every code against the CPC scheme definitions
+# (cooperativepatentclassification.org) and validate the query on ~100 random families.
+query:
+  cpc_codes:
+    # --- bio-based / biodegradable polymers (core) ---
+    - "C08L 67/04"       # compositions of polyesters from hydroxycarboxylic acids (e.g. PLA, PHA)
+    - "C08G 63/06"       # polyesters from hydroxycarboxylic acids
+    - "C08G 63/08"       #   ... from lactones / cyclic esters (lactide, caprolactone)
+    - "C12P 7/625"       # polyhydroxyalkanoates (PHA) produced by fermentation
+    - "C08L 3"           # starch compositions
+    - "C08L 1"           # cellulose compositions
+    - "C08L 5"           # polysaccharide compositions (chitosan, alginate...)
+    - "C08L 89"          # protein-based compositions
+    - "C08L 97/02"       # lignin-containing compositions
+    - "C08L 2201/06"     # indexing: biodegradable
+    - "C08L 101/16"      # biodegradable macromolecular compositions
+    # --- applications ---
+    - "B65D 65/46"       # biodegradable packaging
+    - "Y02W 90/10"       # bio-packaging / bioplastics (climate-change tagging)
+    # --- medical segment (relevant for J&J: resorbable materials) ---
+    # - "A61L 17/12"     # absorbable sutures: uncomment after checking how much it adds
+    # - "A61L 31/148"    # materials for implants: resorbable / biodegradable
+  cpc_match: prefix      # prefix: include all subgroups of the listed codes
+  keywords:              # searched in titles and abstracts (case-insensitive)
+    - "bioplastic"
+    - "bio-plastic"
+    - "bio-based polymer"
+    - "biobased polymer"
+    - "biodegradable polymer"
+    - "biodegradable plastic"
+    - "compostable"
+    - "polylactic acid"
+    - "polylactide"
+    - "polyhydroxyalkanoate"
+    - "polyhydroxybutyrate"
+    - "polybutylene succinate"
+    - "thermoplastic starch"
+  keyword_logic: or      # cpc OR keyword | cpc AND keyword
+  languages: ["en"]
+
+# Time window
+years:
+  start: 2000
+  end: 2024              # last priority year extracted
+  truncated_last_n: 3    # last N years flagged as incomplete (publication lag)
+
+# Cleaning
+cleaning:
+  # map subsidiaries / variants to one parent name, applied after PSN/HAN harmonisation
+  applicant_aliases:
+    # "SIEMENS ENERGY": "SIEMENS"
+
+# Landscape (Steps 1–2)
+landscape:
+  top_n_applicants: 20
+  top_n_cpc_subclasses: 10
+
+# Present score (Step 3)
+present_score:
+  citation_window_years: 5
+  min_age_for_grant_decision: 5   # years: only filings old enough to have been decided
+  weights:
+    influence: 0.25
+    volume: 0.25
+    success: 0.25
+    globalization: 0.25
+
+# Future score (Step 4)
+future_score:
+  recent_years: 2                 # score the last N years of published applications
+  backtest_freeze_year: 2015      # freeze time at T to validate the algorithm
+  weights: {}                     # to be defined with the algorithm
+
+# Firms to score (Steps 3–5); empty = top applicants by volume
+firms: []
+
+paths:
+  raw: data/raw
+  clean: data/clean
+  figures: outputs/figures
+  tables: outputs/tables
