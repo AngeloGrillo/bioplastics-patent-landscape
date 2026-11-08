@@ -212,7 +212,9 @@ routes).
 
 **Precision of v3 with the team's rules (`evaluate` on TIP, 8 Nov 2026): 72.9%** overall, weighted by
 route size: core 65% (15/23, 95% CI 45-81%), broad 61% (22/36), keyword 85% (28/33). This is the figure
-for the appendix, with recall 69.4% on the pure players. The SQL of the v3 run is in `queries/`.
+for the appendix, with recall 69.4% on the pure players. The SQL of the v3 run is in `queries/`. Grillo's blind
+labels on the 9 calibration rows match the labels used on all nine (kappa 1.00; details and the
+calibration round in `docs/labelling_guide.md`).
 
 ## 5. Decisions for the team
 

@@ -241,6 +241,30 @@ def consensus(sheet):
     return labels.max(axis=1).where(labels.nunique(axis=1) == 1)
 
 
+def keep_resolved(sheet, previous):
+    """Families decided by hand in a previous sample_labelled.csv keep that decision (and its note)
+    while the labellers still disagree on them, so a rerun of `agree` does not undo the discussion."""
+    previous = previous.set_index("docdb_family_id")
+    ids = sheet["docdb_family_id"]
+    decided = sheet["is_bioplastic"].isna() & ids.map(previous["is_bioplastic"]).notna()
+    sheet = sheet.copy()
+    sheet.loc[decided, "is_bioplastic"] = ids[decided].map(previous["is_bioplastic"])
+    sheet.loc[decided, "note"] = ids[decided].map(previous["note"])
+    return sheet
+
+
+def pair_agreement(sheet):
+    """Agreement and kappa for each pair of labellers who labelled the same families."""
+    columns = [c for c in sheet if c.startswith("label_")]
+    rows = []
+    for a, b in combinations(columns, 2):
+        both = sheet[[a, b]].dropna()
+        if len(both):
+            rows.append({"pair": f"{a[6:]} - {b[6:]}", "n": len(both),
+                         "agreement": (both[a] == both[b]).mean(), "kappa": cohen_kappa(both[a], both[b])})
+    return pd.DataFrame(rows)
+
+
 def make_sheet(cfg):
     sample = pd.read_csv(VALIDATION_DIR / "sample_to_label.csv")
     sheet = labelling_sheet(sample, cfg["validation"]["labellers"])
@@ -266,15 +290,18 @@ def check_agreement(cfg):
         except NotImplementedError:
             kappa = "n/a (implement indicators.cohen_kappa)"
         print(f"{len(pairs)} pairs of labels: agreement {(pairs['a'] == pairs['b']).mean():.0%}, Cohen's kappa {kappa}")
+        print(pair_agreement(sheet).round(2).to_string(index=False))
 
+    out = VALIDATION_DIR / "sample_labelled.csv"
     sheet["is_bioplastic"] = consensus(sheet)
+    if out.exists():
+        sheet = keep_resolved(sheet, pd.read_csv(out))
     open_rows = sheet[sheet["is_bioplastic"].isna()]
     if len(open_rows):
-        print(f"\n{len(open_rows)} families without a shared label: decide them together, then fill")
+        print(f"\n{len(open_rows)} families without a shared label and not decided yet: decide them, then fill")
         print("is_bioplastic in sample_labelled.csv by hand (write the reason in note).")
         print(open_rows[["docdb_family_id", "appln_title"]].to_string(index=False, max_colwidth=80))
     sample = pd.read_csv(VALIDATION_DIR / "sample_to_label.csv")[["docdb_family_id", "route", "segment"]]
-    out = VALIDATION_DIR / "sample_labelled.csv"
     sample.merge(sheet, on="docdb_family_id").to_csv(out, index=False)
     print(f"-> {out}")
 

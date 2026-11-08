@@ -16,6 +16,14 @@ def test_family_routes_keeps_most_reliable_route():
     assert families.loc[1, "segment"] == "pla_polyhydroxy_acids"
 
 
+def test_hand_decisions_survive_a_rerun_of_agree():
+    sheet = pd.DataFrame({"docdb_family_id": [1, 2], "note": ["", ""], "is_bioplastic": [1.0, None]})
+    previous = pd.DataFrame({"docdb_family_id": [1, 2], "is_bioplastic": [1, 0], "note": ["", "resolved 0"]})
+    out = validate.keep_resolved(sheet, previous)
+    assert out["is_bioplastic"].tolist() == [1, 0]
+    assert out.loc[1, "note"] == "resolved 0"
+
+
 def test_labels_follow_the_current_query():
     labelled = pd.DataFrame({"docdb_family_id": [1, 2, 3], "route": ["core"] * 3,
                              "segment": "x", "is_bioplastic": [1, 0, 1]})

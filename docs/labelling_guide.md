@@ -82,6 +82,18 @@ a kappa above 0.6 is substantial agreement; below 0.4, the rules need rewriting 
 D'Ettorre labelled the 9 `all` rows blind; Claude had labelled the whole sample. Agreement 6 of 9,
 **Cohen's kappa 0.00**: D'Ettorre gave 1 to all nine rows, so the agreement is what chance alone gives.
 The three disagreements (a glass-wool sound absorber, a composter, a paperboard box with a generic liner)
-were discussed and resolved as 0, as the rules above say. Before reporting kappa, the other members
-should label the same 9 rows: one labeller who answers 1 throughout cannot show that the labels are
-reproducible.
+were discussed and resolved as 0, as the rules above say.
+
+Grillo then labelled the same 9 rows blind, with the decided rules: identical to Claude's labels on all
+nine (reported by D'Ettorre). Agreement per pair, from `01b_validate_query.py agree`:
+
+| Pair | Rows | Agreement | Kappa |
+|---|---|---|---|
+| Grillo - Claude | 9 | 100% | 1.00 |
+| D'Ettorre - Claude | 9 | 67% | 0.00 |
+| Grillo - D'Ettorre | 9 | 67% | 0.00 |
+| All pairs pooled | 27 | 78% | 0.36 |
+
+How to report it: D'Ettorre's round was the calibration, run while the rules were being fixed, and its
+three disagreements led to the written rules; Grillo's round, after the rules, agrees fully with the
+labels used. Nine rows are few, so kappa 1.00 has a wide margin: state both rounds and the sample size.
