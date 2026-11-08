@@ -34,12 +34,13 @@ segments:
   biodegradable_general:     # biodegradability tags across chemistry and processing
     core:
       - C08L101/16           # compositions of unspecified macromolecular compounds, biodegradable
-      - C08L2201/06          # indexing: biodegradable
       - C08G2230/00          # compositions for preparing biodegradable polymers
       - C08J2300/16          # films/foams/treatment: biodegradable polymers (main)
       - C08J2400/16          # ... (secondary)
       - C08K2201/018         # additives for biodegradable polymeric compositions
-      - B29K2995/006         # moulding: bio-degradable, bioabsorbable, bioresorbable
+    broad:                   # moved from core in v3 (8 Nov 2026): indexing tags given loosely, on LLDPE,
+      - C08L2201/06          # tyre rubber, pipe linings (labelled sample 4/8 bioplastic, text support 62%)
+      - B29K2995/006         # moulding: bio-degradable, bioabsorbable (sample 0/4, text support 16%)
   bio_packaging:
     core:
       - B65D65/466           # bio- or photodegradable packaging materials

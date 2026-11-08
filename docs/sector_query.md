@@ -137,6 +137,72 @@ the 111 remaining misses were read as out of scope in the first pass (Novamont c
 NatureWorks yeasts, Metabolix plants); labelling them 1/0 gives recall on in-scope families only.
 The precision sample is drawn again from v2 and is the one to label.
 
+**Precision, query v2, labelled by Claude (8 Nov 2026).** The team asked Claude to label the 99 families
+of `validation/labelling_sheet.csv` (column `label_claude`), with the rules and the proposed defaults of
+`docs/labelling_guide.md`; 29 borderline cases carry a note. Two limits to state in the appendix: the
+labels are not by hand, as the kickoff suggests, and they are not blind, because the same assistant
+wrote the query and had seen these titles by route. A check by the team on part of the sample (Cohen's
+kappa between team and Claude, `01b_validate_query.py agree`) would answer both.
+
+| Route | Bioplastic | Precision | 95% CI |
+|---|---|---|---|
+| core | 15 / 33 | 45% | 30-62% |
+| broad | 21 / 33 | 64% | 47-78% |
+| keyword | 28 / 33 | 85% | 69-93% |
+
+The weighted overall figure needs the route sizes on TIP (`evaluate`). Core is the weak route, against
+expectations, and the zeros have two sources:
+- `biodegradable_general`, only 5 of 14 are bioplastics: indexing tags (C08L2201/06, B29K2995/006...) sit on LLDPE, tyre
+  rubber, pipe linings and generic foams. B29K2995/006 had already shown 16% text support (`codes`).
+- `medical_resorbable`, only 3 of 8: "resorbable material" codes also cover stem-cell sheets, hyaluronate
+  and calcium granules. They are zeros only because the guide's default calls natural biomaterials
+  "not plastics": a team decision that moves this figure.
+
+Broad zeros are paper-based packaging, a beverage capsule, popcorn loose fill and a composter.
+
+**Overall, weighted by route size (`evaluate` on TIP): 61.3%** of the 80,176 families are bioplastics
+(core 45,391, keyword only 29,980, broad 4,805 families). Core weighs most and is the weakest route.
+
+Core codes in the sample (every sampled family carrying the code, whatever its route):
+
+| Code | Bioplastic / sampled | Text support (`codes`) | Reading |
+|---|---|---|---|
+| B29K2995/006 | 0 / 4 | 16% | indexing tag given loosely: move to broad |
+| C08L2201/06 | 4 / 8 | 62% | indexing tag, half noise: move to broad |
+| A61L27/58 | 0 / 4 | 30% | zeros are cells, hyaluronate, calcium: depends on the natural-biomaterials rule |
+| A61L15/62, B29K2067/046, B65D65/466 | 0 / 1 each | 34%, 43%, 48% | one family each: no conclusion |
+| A61L31/148 | 3 / 3 | 40% | keep |
+| C08G63/08, C08G63/823, C08G2230/00 | 2 / 2 each | 46%, 33%, 57% | keep |
+| C08L67/04, C08J2467/04 | 3 / 5, 2 / 3 | 66%, 66% | keep |
+
+Counts per code are small: they confirm what text support had already shown for B29K2995/006, and
+are a hint, not a proof, elsewhere. The natural-biomaterials rule matters beyond A61L27/58: the EPO
+definition counts modified natural polymers (cellulose, starch, hyaluronate) as bioplastics, so the
+guide's default (0 for natural biomaterials in medicine) is stricter than EPO; Ethicon's own oxidised
+regenerated cellulose would fall under it. Decide it before a v3.
+
+**Query v3, PROD, 8 Nov 2026** (C08L2201/06 and B29K2995/006 moved from core to broad). 78,219 families:
+38,596 core, 7,375 broad, 32,248 keyword only (by most reliable route). Sector and tables: 5m29s.
+
+| | v2 | v3 |
+|---|---|---|
+| Families in the sector | 80,176 | 78,219 |
+| Precision, core | 45% (15/33) | 57% (13/23) |
+| Precision, broad | 64% (21/33) | 61% (22/36) |
+| Precision, keyword | 85% (28/33) | 85% (28/33) |
+| **Precision, overall (weighted)** | **61.3%** | **68.6%** |
+| Recall on pure players | 69.9% (258/369) | 69.4% (259/373) |
+
+The labels were not redone: 7 labelled families left the sector, 6 of them non-bioplastics (LLDPE, tyre
+rubber, pipe lining...) and 1 bioplastic; 3 moved from core to broad. Core precision rests on 23
+families, so its interval is wide (37-74%). Recall holds.
+
+The PATSTAT edition on TIP seems to have changed between 27 October and 8 November: the keyword route
+grew from 43,277 to 45,634 families with the same keywords, and the pure players from 369 to 373
+families with the same names. So v2-v3 differences in family counts mix the query change with new
+data; the precision and the labelled families that left are not affected. Record the run date of the
+final numbers in the appendix.
+
 ## 5. Decisions for the team
 
 - **Pharma excipients.** Cellulose derivatives in tablet coatings sit in C08L1/ and in A61K. They are

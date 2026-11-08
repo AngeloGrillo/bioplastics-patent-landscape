@@ -16,6 +16,16 @@ def test_family_routes_keeps_most_reliable_route():
     assert families.loc[1, "segment"] == "pla_polyhydroxy_acids"
 
 
+def test_labels_follow_the_current_query():
+    labelled = pd.DataFrame({"docdb_family_id": [1, 2, 3], "route": ["core"] * 3,
+                             "segment": "x", "is_bioplastic": [1, 0, 1]})
+    families = pd.DataFrame({"docdb_family_id": [1, 3], "route": ["core", "broad"], "segment": "y"})
+    current = validate.current_routes(labelled, families).set_index("docdb_family_id")
+    assert list(current.index) == [1, 3]                  # family 2 left the sector
+    assert current.loc[3, "route"] == "broad"             # family 3 moved route, label kept
+    assert current.loc[3, "is_bioplastic"] == 1
+
+
 def test_stratified_sample_is_balanced_and_reproducible():
     families = pd.DataFrame({
         "docdb_family_id": range(1000),

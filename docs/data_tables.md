@@ -125,6 +125,13 @@ before), LG Chem 325.2, Zhejiang University 307.1, Kaneka 305.9, Jiangnan Univer
 Originality is defined for 49,394 families (73%), generality for 45,158 (66%); both have median about
 0.75. National Dong Hwa University (Taiwan) at 181.7 is unexpected for its size: check its families in Step 2.
 
+## Query v3 run, PROD, 8 Nov 2026
+
+74,055 families of invention patents, 65,880 in 2000-2025 (14,092 in the truncated years 2023-2025);
+43,213 applicants after harmonisation, 170 families with no applicant; J&J on 224 families. CPC 540,567
+rows, citations 583,091 forward and 667,531 backward, cited and citing CPC about 1.47 million rows each.
+These are the numbers Steps 1-6 start from.
+
 ## Open points
 
 - `applicant_groups` holds the client, Medtronic, BASF and the pure players. The first top-25 is led by

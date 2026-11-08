@@ -279,12 +279,26 @@ def check_agreement(cfg):
     print(f"-> {out}")
 
 
+def current_routes(labelled, families):
+    """The labelled families still in the sector, with their route in the current query.
+
+    Labels belong to families, not to a query version: after a change of the query, the families that
+    stay keep their label and may change route, so precision can be re-estimated without relabelling.
+    """
+    return labelled.drop(columns=["route", "segment"], errors="ignore").merge(families, on="docdb_family_id")
+
+
 def evaluate(cfg):
     labelled = pd.read_csv(VALIDATION_DIR / "sample_labelled.csv")
     if labelled["is_bioplastic"].isna().any():
         sys.exit(f"{labelled['is_bioplastic'].isna().sum()} families have no is_bioplastic yet: fill them first")
-    sizes = family_routes(load_sector_rows(cfg))["route"].value_counts()
-    print(route_precision(labelled, sizes).to_string())
+    families = family_routes(load_sector_rows(cfg))
+    current = current_routes(labelled, families)
+    gone = labelled[~labelled["docdb_family_id"].isin(current["docdb_family_id"])]
+    if len(gone):
+        print(f"{len(gone)} labelled families are no longer in the sector, "
+              f"{int(gone['is_bioplastic'].sum())} of them bioplastics")
+    print(route_precision(current, families["route"].value_counts()).to_string())
 
 
 def main():
