@@ -203,6 +203,17 @@ families with the same names. So v2-v3 differences in family counts mix the quer
 data; the precision and the labelled families that left are not affected. Record the run date of the
 final numbers in the appendix.
 
+**Rules and calibration, 8 Nov 2026.** The team decided the borderline cases (`docs/labelling_guide.md`).
+Under the rule "modified natural biomaterials count", two of Claude's labels changed from 0 to 1
+(a chitosan membrane, crosslinked hyaluronate microspheres); the other decisions matched Claude's
+labels. D'Ettorre's blind labels on the 9 calibration rows: agreement 67%, kappa 0.00 (all nine given
+1); the three disagreements were resolved as 0. Labels now: 66 bioplastics of 99 (core 17/33 in v2
+routes).
+
+**Precision of v3 with the team's rules (`evaluate` on TIP, 8 Nov 2026): 72.9%** overall, weighted by
+route size: core 65% (15/23, 95% CI 45-81%), broad 61% (22/36), keyword 85% (28/33). This is the figure
+for the appendix, with recall 69.4% on the pure players. The SQL of the v3 run is in `queries/`.
+
 ## 5. Decisions for the team
 
 - **Pharma excipients.** Cellulose derivatives in tablet coatings sit in C08L1/ and in A61K. They are

@@ -34,17 +34,19 @@ Read the title and the abstract only. Do not look the patent up elsewhere: the q
 
 ## Borderline cases: decided by the team
 
-Proposed default in **bold**. Confirm or change at the team meeting **before** labelling, then write the
-decision here, so the appendix can state it.
+Decided on 8 Nov 2026 (D'Ettorre, with Claude's proposals), before the calibration. Labels follow them.
 
-| Case | Example from the sample | Proposed | Team decision |
-|---|---|---|---|
-| Monomer whose main use is a bioplastic | lactide, glycolide, FDCA | **1** | |
-| Natural-polymer hydrogels, aerogels, superabsorbents | flaxseed gum/cellulose hydrogel | **0** unless used as a plastic material | |
-| Bio-based adhesives and binders | biobased binder for airlaid nonwovens | **0** | |
-| Natural biomaterials in medicine | alginate bio-brick, decellularised scaffold | **0** (not plastics) | |
-| Degradable metals, with or without a polymer | magnesium alloy stent | **0**, or **1** only if the polymer is the claimed part | |
-| Bio-based plasticisers and additives for bioplastics | bio-based composite plasticizer | **1** if made for bioplastics, else 0 | |
+| Case | Example from the sample | Decision |
+|---|---|---|
+| Monomer whose main use is a bioplastic | lactide, glycolide, FDCA | **1** |
+| Natural biomaterials in medicine | chitosan film, crosslinked hyaluronate, oxidised cellulose | **1 if modified or crosslinked** (EPO counts modified natural polymers); cells, ceramics, calcium **0** |
+| Natural-polymer hydrogels, aerogels, superabsorbents | flaxseed gum/cellulose hydrogel | **0** unless used as a plastic material |
+| Bio-based adhesives and binders | biobased binder for airlaid nonwovens | **0** |
+| Degradable metals | magnesium alloy stent | **0**; **1** only if the claimed part is the resorbable polymer |
+| Bio-based plasticisers and additives | colour masterbatch for biodegradable plastics | **1** if made for bioplastics, else 0 |
+| Machinery made to produce bioplastics | extruder for biodegradable film, line for compostable pods | **1** if dedicated to bioplastics; a composter or a generic machine **0** |
+| A bioplastic as the material of a component | PLA cooling tube of a cigarette, PLA capsule, PLA microspheres | **1** if the bioplastic is named as the material of the key part |
+| Paper-based packaging with a bio layer | paper with a PLA/starch coating; paperboard box with a generic liner | **1** if the bio layer's material is described; **0** if it is a side detail of the design |
 
 ## The sheet
 
@@ -74,3 +76,12 @@ would push the label one way. Judge the text only.
 
 Report agreement and kappa in the appendix: they show the labels are reproducible. As a rule of thumb,
 a kappa above 0.6 is substantial agreement; below 0.4, the rules need rewriting before the numbers count.
+
+## Calibration, 8 Nov 2026
+
+D'Ettorre labelled the 9 `all` rows blind; Claude had labelled the whole sample. Agreement 6 of 9,
+**Cohen's kappa 0.00**: D'Ettorre gave 1 to all nine rows, so the agreement is what chance alone gives.
+The three disagreements (a glass-wool sound absorber, a composter, a paperboard box with a generic liner)
+were discussed and resolved as 0, as the rules above say. Before reporting kappa, the other members
+should label the same 9 rows: one labeller who answers 1 throughout cannot show that the labels are
+reproducible.
