@@ -30,7 +30,8 @@ The pipeline runs **on TIP** (`epo.tipdata.patstat` is only available there).
 git clone <this repository URL>
 cd team-31-bioplastics
 pip install -r requirements.txt
-python src/01_extract.py        # Step 0: sector families from PATSTAT
+python src/01_extract.py        # Step 0: sector families, then their tables (both on TIP)
+python src/01_extract.py text   # Step 0: English titles and abstracts, for NLP (optional)
 python src/01b_validate_query.py sample    # Step 0: families to label by hand (precision)
 python src/01b_validate_query.py recall    # Step 0: coverage of known pure players (recall)
 python src/01b_validate_query.py evaluate  # Step 0: precision per route, after labelling
@@ -48,6 +49,7 @@ The sector (CPC codes, keywords, time window, TEST/PROD) is defined in
 [`config/sector.yaml`](config/sector.yaml): change it there, not in the code.
 Why each code is there, and how the query is validated: [`docs/sector_query.md`](docs/sector_query.md).
 How to label the precision sample: [`docs/labelling_guide.md`](docs/labelling_guide.md).
+What each extracted and cleaned table holds, and the cleaning rules: [`docs/data_tables.md`](docs/data_tables.md).
 Develop on `env: TEST`; switch to `env: PROD` only for the final numbers (PROD since 27 Oct 2026).
 
 ## Structure

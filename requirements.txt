@@ -1,12 +1,11 @@
 # The pipeline runs on the EPO TIP platform, where epo.tipdata.patstat is preinstalled
-# (it is not on PyPI). Pin the versions TIP actually uses: in a TIP terminal run
-#   pip freeze | grep -iE "^(pandas|numpy|sqlalchemy|matplotlib|scipy|pyyaml|cleanco|pytest)=="
-# and replace the lines below with the output.
-pandas
-numpy
-sqlalchemy
-matplotlib
-scipy
-pyyaml
-cleanco
-pytest
+# (it is not on PyPI). Versions pinned from TIP on 8 Nov 2026; TIP is a conda environment, so they
+# were read from Python, not from `pip freeze` (see README).
+pandas==2.3.1
+pyarrow==25.0.0
+numpy==2.2.6
+sqlalchemy==2.0.41
+matplotlib==3.10.3
+scipy==1.16.0
+pyyaml==6.0.2
+pytest==9.1.1

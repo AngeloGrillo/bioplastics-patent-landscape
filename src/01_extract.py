@@ -4,13 +4,26 @@ A family enters the sector by one of three routes (same logic as EPO, 2021, Anne
   core     a CPC code specific to bioplastics
   broad    a non-specific CPC code AND a context keyword in the title or abstract
   keyword  a standalone keyword in the title or abstract
-Output: one row per (family, segment, route) in data/raw/ (git-ignored) and the SQL in
+Then the tables the next steps need are extracted for those families only, aggregated in the
+database so that only small tables are downloaded. Output in data/raw/ (git-ignored), the SQL in
 queries/ (committed). The query is validated by src/01b_validate_query.py.
+
+    python src/01_extract.py          # sector, then tables
+    python src/01_extract.py sector   # the sector query only (about 5 minutes on PROD)
+    python src/01_extract.py tables   # the tables, for the families already in data/raw
+    python src/01_extract.py text     # English titles and abstracts, for NLP (Steps 2 and 4)
 """
 
-from sqlalchemy import func, literal, or_
+import sys
+
+import pandas as pd
+from sqlalchemy import case, func, literal, or_
 
 from config import DATA_DIR, QUERIES_DIR, ensure_dirs, load_config, patstat_session
+
+CHUNK = 10_000                 # family ids per query: keeps each SQL text small
+FIRST_DUMMY_APPLN = 900_000_000   # appln_id from here on = dummy applications (tutorial 10)
+MISSING_YEAR = 9999            # PATSTAT placeholder for an unknown year
 
 
 def symbol_prefix_condition(symbol_column, codes):
@@ -68,29 +81,204 @@ def sector_queries(db, cfg):
     return queries
 
 
+# ---------------------------------------------------------------- tables, for a list of family ids
+
+def family_query(db, ids, cfg):
+    """One row per family, from its applications: priority year, grant, offices, size, citations."""
+    from epo.tipdata.patstat.database.models import TLS201_APPLN as A
+
+    return (
+        db.query(
+            A.docdb_family_id,
+            func.min(A.earliest_filing_year).label("year"),
+            func.max(case((A.granted == "Y", 1), else_=0)).label("is_granted"),
+            # filing offices where protection is sought: WO (a PCT filing) is not a jurisdiction
+            func.count(func.distinct(case((A.appln_auth != "WO", A.appln_auth)))).label("n_offices"),
+            func.count(A.appln_id).label("n_applications"),
+            func.max(A.docdb_family_size).label("family_size"),
+            func.max(A.nb_citing_docdb_fam).label("fwd_cites"),
+        )
+        .filter(
+            A.docdb_family_id.in_(ids),
+            A.ipr_type == cfg["ipr_type"],
+            A.appln_id < FIRST_DUMMY_APPLN,
+            A.earliest_filing_year < MISSING_YEAR,
+        )
+        .group_by(A.docdb_family_id)
+    )
+
+
+def cpc_query(db, ids, cfg):
+    """One row per (family, CPC symbol), blanks removed."""
+    from epo.tipdata.patstat.database.models import TLS201_APPLN as A, TLS224_APPLN_CPC as C
+
+    return (
+        db.query(A.docdb_family_id, func.replace(C.cpc_class_symbol, " ", "").label("cpc"))
+        .join(C, A.appln_id == C.appln_id)
+        .filter(A.docdb_family_id.in_(ids))
+        .distinct()
+    )
+
+
+def applicant_query(db, ids, cfg):
+    """One row per (family, applicant person): PATSTAT standardised name, sector and country."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN as A,
+        TLS206_PERSON as P,
+        TLS207_PERS_APPLN as PA,
+    )
+
+    return (
+        db.query(
+            A.docdb_family_id,
+            P.psn_id,
+            P.psn_name,
+            P.psn_sector,
+            func.trim(P.person_ctry_code).label("ctry"),
+        )
+        .join(PA, PA.appln_id == A.appln_id)
+        .join(P, P.person_id == PA.person_id)
+        .filter(A.docdb_family_id.in_(ids), PA.applt_seq_nr > 0)   # applicants only, not inventors
+        .distinct()
+    )
+
+
+def forward_citation_query(db, ids, cfg):
+    """Families citing ours, with the citing family's priority year (for citations within 5 years)."""
+    from epo.tipdata.patstat.database.models import TLS201_APPLN as A, TLS228_DOCDB_FAM_CITN as F
+
+    citing_year = (
+        db.query(A.docdb_family_id.label("family"), func.min(A.earliest_filing_year).label("year"))
+        .filter(A.earliest_filing_year < MISSING_YEAR)
+        .group_by(A.docdb_family_id)
+        .subquery()
+    )
+    return (
+        db.query(
+            F.cited_docdb_family_id.label("docdb_family_id"),
+            F.docdb_family_id.label("citing_family_id"),
+            citing_year.c.year.label("citing_year"),
+        )
+        .join(citing_year, citing_year.c.family == F.docdb_family_id)
+        .filter(F.cited_docdb_family_id.in_(ids))
+    )
+
+
+def backward_citation_query(db, ids, cfg):
+    """Families ours cite (prior art): the base of originality in Step 4."""
+    from epo.tipdata.patstat.database.models import TLS228_DOCDB_FAM_CITN as F
+
+    return db.query(F.docdb_family_id, F.cited_docdb_family_id).filter(F.docdb_family_id.in_(ids))
+
+
+def first_patent_query(db, psn_ids, cfg):
+    """Year of each applicant's first patent in any field: tells new entrants from incumbents (Step 2)."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN as A,
+        TLS206_PERSON as P,
+        TLS207_PERS_APPLN as PA,
+    )
+
+    return (
+        db.query(P.psn_id, func.min(A.earliest_filing_year).label("first_patent_year"))
+        .join(PA, PA.person_id == P.person_id)
+        .join(A, A.appln_id == PA.appln_id)
+        .filter(P.psn_id.in_(psn_ids), PA.applt_seq_nr > 0, A.earliest_filing_year < MISSING_YEAR)
+        .group_by(P.psn_id)
+    )
+
+
+def text_query(db, ids, cfg):
+    """English titles and abstracts of the families' applications."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN as A,
+        TLS202_APPLN_TITLE as T,
+        TLS203_APPLN_ABSTR as B,
+    )
+
+    return (
+        db.query(A.docdb_family_id, T.appln_title, B.appln_abstract)
+        .join(B, B.appln_id == A.appln_id)
+        .outerjoin(T, T.appln_id == A.appln_id)
+        .filter(A.docdb_family_id.in_(ids), B.appln_abstract_lg == "en")
+    )
+
+
+TABLES = {
+    "families": family_query,
+    "cpc": cpc_query,
+    "applicants": applicant_query,
+    "forward_citations": forward_citation_query,
+    "backward_citations": backward_citation_query,
+}
+
+
+# ---------------------------------------------------------------- running
+
 def save_sql(query, name):
     """Write the SQL of an ORM query to queries/, so the extraction is reproducible without the data."""
     sql = str(query.statement.compile(compile_kwargs={"literal_binds": True}))
     (QUERIES_DIR / f"{name}.sql").write_text(sql + "\n")
 
 
-def main():
-    cfg = load_config()
-    ensure_dirs()
-    with patstat_session(cfg) as (patstat, db):
-        first, *rest = sector_queries(db, cfg)
-        query = first.union_all(*rest)
-        save_sql(query, "01_sector_families")
-        rows = patstat.df(query).drop_duplicates()
-    rows.to_parquet(DATA_DIR / "raw" / f"sector_rows_{cfg['env'].lower()}.parquet")
+def in_chunks(patstat, db, make_query, ids, cfg, name):
+    """Run a table query CHUNK ids at a time, stack the results, and save the SQL of the first chunk."""
+    ids = sorted(int(i) for i in ids)
+    save_sql(make_query(db, ids[:3], cfg), name)       # the SQL shape, with 3 example ids
+    parts = [patstat.df(make_query(db, ids[i:i + CHUNK], cfg)) for i in range(0, len(ids), CHUNK)]
+    return pd.concat(parts, ignore_index=True)
+
+
+def raw_path(name, cfg):
+    return DATA_DIR / "raw" / f"{name}_{cfg['env'].lower()}.parquet"
+
+
+def extract_sector(patstat, db, cfg):
+    first, *rest = sector_queries(db, cfg)
+    query = first.union_all(*rest)
+    save_sql(query, "01_sector_families")
+    rows = patstat.df(query).drop_duplicates()
+    rows.to_parquet(raw_path("sector_rows", cfg))
 
     by_route = rows.groupby("route")["docdb_family_id"].nunique()
     print(f"{cfg['sector']} | env {cfg['env']} | {rows['docdb_family_id'].nunique():,} families")
     print(by_route.to_string())
 
-    # TODO: extract the tables the next steps need, restricted to these families
-    # (tls201 dates and grant flag, tls224 CPC, tls206/207 applicants, tls212 citations,
-    # tls202/203 titles and abstracts). Aggregate in the database: download small tables.
+
+def extract_tables(patstat, db, cfg):
+    ids = pd.read_parquet(raw_path("sector_rows", cfg))["docdb_family_id"].unique()
+    for name, make_query in TABLES.items():
+        table = in_chunks(patstat, db, make_query, ids, cfg, f"01_{name}")
+        table.to_parquet(raw_path(name, cfg))
+        print(f"{name:20} {len(table):>10,} rows")
+        if name == "applicants":
+            psn_ids = table["psn_id"].unique()
+    first = in_chunks(patstat, db, first_patent_query, psn_ids, cfg, "01_first_patent")
+    first.to_parquet(raw_path("first_patent", cfg))
+    print(f"{'first_patent':20} {len(first):>10,} rows")
+
+
+def extract_text(patstat, db, cfg):
+    ids = pd.read_parquet(raw_path("sector_rows", cfg))["docdb_family_id"].unique()
+    text = in_chunks(patstat, db, text_query, ids, cfg, "01_text")
+    text = text.drop_duplicates("docdb_family_id")     # one English title and abstract per family
+    text.to_parquet(raw_path("text", cfg))
+    print(f"text: {len(text):,} families with an English abstract, of {len(ids):,}")
+
+
+def main():
+    cfg = load_config()
+    ensure_dirs()
+    command = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if command not in ("all", "sector", "tables", "text"):
+        sys.exit(__doc__)
+    with patstat_session(cfg) as (patstat, db):
+        if command in ("all", "sector"):
+            extract_sector(patstat, db, cfg)
+        if command in ("all", "tables"):
+            extract_tables(patstat, db, cfg)
+        if command == "text":
+            extract_text(patstat, db, cfg)
 
 
 if __name__ == "__main__":

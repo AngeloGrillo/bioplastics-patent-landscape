@@ -142,6 +142,25 @@ years:
   truncated: 3               # last priority years still incomplete (18-month publication lag)
 family_time_column: earliest_filing_year   # earliest priority year: the PW rule for families
 
+# ---------------------------------------------------------------- applicants (02_clean)
+# Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
+# owner: a firm whose cleaned name is a group's prefix, as a whole word, takes the group's name.
+# Groups follow today's ownership (what the client could buy or partner with now), so a firm
+# acquired later is counted with its buyer for all years. Extend after the first top-applicant table.
+client: JOHNSON & JOHNSON    # excluded from targets, kept on the quadrant as a benchmark
+applicant_groups:
+  # J&J MedTech and pharma today. Not Cordis (sold to Cardinal Health in 2015) nor McNeil and the
+  # consumer brands (Kenvue, spun off in 2023). CILAGINTERNATIONAL is written as one word in PATSTAT.
+  JOHNSON & JOHNSON: [JOHNSON AND JOHNSON, ETHICON, DEPUY, SYNTHES, JANSSEN, CILAG, CILAGINTERNATIONAL,
+                      BIOSENSE WEBSTER, MENTOR WORLDWIDE]
+  MEDTRONIC: [MEDTRONIC, COVIDIEN]       # first in healthcare bioplastics (EPO, 2021); Covidien bought 2015
+  NATUREWORKS: [NATUREWORKS]
+  NOVAMONT: [NOVAMONT]
+  DANIMER SCIENTIFIC: [DANIMER, MEREDIAN]        # Meredian: the PHA business Danimer grew from
+  TOTALENERGIES CORBION: [TOTAL CORBION, TOTALENERGIES CORBION]
+  BASF: [BASF]                           # "BASF SE" and "BASF BADISCHE ANILIN ..." clean to different names
+citation_window: 5           # forward citations counted within this many years of the priority year
+
 # ---------------------------------------------------------------- counting rules
 ipr_type: PI                 # patents of invention only (excludes utility models)
 top_n: 15                    # rows in the tables of top applicants

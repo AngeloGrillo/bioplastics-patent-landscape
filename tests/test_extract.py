@@ -1,4 +1,4 @@
-"""The sector query, run on a tiny SQLite copy of the four PATSTAT tables it uses.
+"""The extraction queries, run on a tiny SQLite copy of the PATSTAT tables they use.
 
 epo.tipdata.patstat only exists on TIP, so a stand-in models module is registered first.
 """
@@ -21,6 +21,11 @@ class TLS201_APPLN(Base):
     appln_id = Column(Integer, primary_key=True)
     docdb_family_id = Column(Integer)
     earliest_filing_year = Column(Integer)
+    appln_auth = Column(String, default="EP")
+    granted = Column(String, default="N")
+    ipr_type = Column(String, default="PI")
+    docdb_family_size = Column(Integer, default=1)
+    nb_citing_docdb_fam = Column(Integer, default=0)
 
 
 class TLS202_APPLN_TITLE(Base):
@@ -34,12 +39,39 @@ class TLS203_APPLN_ABSTR(Base):
     __tablename__ = "tls203_appln_abstr"
     appln_id = Column(Integer, primary_key=True)
     appln_abstract = Column(String)
+    appln_abstract_lg = Column(String, default="en")
 
 
 class TLS224_APPLN_CPC(Base):
     __tablename__ = "tls224_appln_cpc"
     appln_id = Column(Integer, primary_key=True)
     cpc_class_symbol = Column(String, primary_key=True)
+
+
+class TLS206_PERSON(Base):
+    __tablename__ = "tls206_person"
+    person_id = Column(Integer, primary_key=True)
+    psn_id = Column(Integer)
+    psn_name = Column(String)
+    psn_sector = Column(String)
+    person_ctry_code = Column(String)
+
+
+class TLS207_PERS_APPLN(Base):
+    __tablename__ = "tls207_pers_appln"
+    person_id = Column(Integer, primary_key=True)
+    appln_id = Column(Integer, primary_key=True)
+    applt_seq_nr = Column(Integer)
+
+
+class TLS228_DOCDB_FAM_CITN(Base):
+    __tablename__ = "tls228_docdb_fam_citn"
+    docdb_family_id = Column(Integer, primary_key=True)
+    cited_docdb_family_id = Column(Integer, primary_key=True)
+
+
+MODELS = (TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, TLS224_APPLN_CPC,
+          TLS206_PERSON, TLS207_PERS_APPLN, TLS228_DOCDB_FAM_CITN)
 
 
 # family id -> (CPC symbol as PATSTAT writes it, with blanks; title; abstract)
@@ -59,7 +91,7 @@ EXPECTED = {1: "core", 3: "broad", 4: "keyword", 7: "core"}
 @pytest.fixture
 def extract(monkeypatch):
     models = types.ModuleType("epo.tipdata.patstat.database.models")
-    for table in (TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, TLS224_APPLN_CPC):
+    for table in MODELS:
         setattr(models, table.__name__, table)
     for name in ("epo", "epo.tipdata", "epo.tipdata.patstat", "epo.tipdata.patstat.database"):
         monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
@@ -108,3 +140,47 @@ def test_diagnostic_queries_run(extract, db):
     assert support["A61L17/12"] == (0, 0)
     first, *rest = validate.term_queries(db, ["lactide", "furandicarboxyl"])
     assert set(first.union_all(*rest).all()) == {(4, "lactide")}
+
+
+@pytest.fixture
+def full_db(db):
+    """The sector cases plus what the table queries must handle: several offices, a grant, a PCT
+    filing, a dummy application, a utility model, an inventor, citations in and out."""
+    db.add_all([
+        TLS201_APPLN(appln_id=11, docdb_family_id=1, earliest_filing_year=2014, appln_auth="US", granted="Y"),
+        TLS201_APPLN(appln_id=12, docdb_family_id=1, earliest_filing_year=2014, appln_auth="WO"),
+        TLS201_APPLN(appln_id=950_000_000, docdb_family_id=1, earliest_filing_year=2000),   # dummy
+        TLS201_APPLN(appln_id=90, docdb_family_id=9, earliest_filing_year=2019),           # outside the sector
+        TLS224_APPLN_CPC(appln_id=11, cpc_class_symbol="C08G  63/08"),
+        TLS206_PERSON(person_id=1, psn_id=100, psn_name="ETHICON INC", psn_sector="COMPANY", person_ctry_code="US "),
+        TLS206_PERSON(person_id=2, psn_id=200, psn_name="SMITH JOHN", psn_sector="INDIVIDUAL", person_ctry_code="US"),
+        TLS207_PERS_APPLN(person_id=1, appln_id=10, applt_seq_nr=1),
+        TLS207_PERS_APPLN(person_id=1, appln_id=11, applt_seq_nr=1),
+        TLS207_PERS_APPLN(person_id=2, appln_id=10, applt_seq_nr=0),                       # inventor only
+        TLS228_DOCDB_FAM_CITN(docdb_family_id=3, cited_docdb_family_id=1),
+        TLS228_DOCDB_FAM_CITN(docdb_family_id=9, cited_docdb_family_id=1),
+        TLS228_DOCDB_FAM_CITN(docdb_family_id=1, cited_docdb_family_id=5),
+    ])
+    db.query(TLS201_APPLN).filter(TLS201_APPLN.docdb_family_id == 4).update({"ipr_type": "UM"})
+    db.commit()
+    return db
+
+
+def test_family_table(extract, full_db):
+    rows = extract.family_query(full_db, [1, 3, 4], load_config()).all()
+    by_family = {r.docdb_family_id: r for r in rows}
+    assert set(by_family) == {1, 3}                     # family 4 is a utility model only
+    one = by_family[1]
+    assert one.year == 2014                             # earliest priority, the dummy application ignored
+    assert (one.is_granted, one.n_offices, one.n_applications) == (1, 2, 3)   # EP + US; WO is not an office
+    assert (by_family[3].year, by_family[3].is_granted) == (2015, 0)
+
+
+def test_cpc_applicants_citations(extract, full_db):
+    cfg = load_config()
+    assert set(extract.cpc_query(full_db, [1], cfg).all()) == {(1, "C08L67/04"), (1, "C08G63/08")}
+    assert extract.applicant_query(full_db, [1], cfg).all() == [(1, 100, "ETHICON INC", "COMPANY", "US")]
+    assert set(extract.forward_citation_query(full_db, [1], cfg).all()) == {(1, 3, 2015), (1, 9, 2019)}
+    assert extract.backward_citation_query(full_db, [1], cfg).all() == [(1, 5)]
+    assert extract.first_patent_query(full_db, [100], cfg).all() == [(100, 2014)]
+    assert {r[0] for r in extract.text_query(full_db, [1, 3], cfg).all()} == {1, 3}
