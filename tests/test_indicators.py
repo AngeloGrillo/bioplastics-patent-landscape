@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from config import load_config
-from indicators import cohen_kappa, diversity, grant_rate, herfindahl, relative_citations, route_precision, wilson_interval
+from indicators import cohen_kappa, diversity, pairwise_scores, grant_rate, herfindahl, relative_citations, route_precision, wilson_interval
 
 
 def test_herfindahl_monopoly_is_one():
@@ -54,6 +54,14 @@ def test_cohen_kappa_corrects_for_chance():
         pytest.skip("cohen_kappa not implemented yet")
     assert kappa == pytest.approx(0.5)       # p_o = 0.75, p_e = 0.5*0.25 + 0.5*0.75 = 0.5
     assert cohen_kappa([1, 0, 1, 0], [1, 0, 1, 0]) == pytest.approx(1.0)
+
+
+def test_pairwise_scores_count_pairs_of_names():
+    gold = ["a", "a", "a", "b"]
+    assert pairwise_scores(gold, gold)["f1"] == pytest.approx(1.0)
+    scores = pairwise_scores(gold, ["x", "x", "y", "y"])   # merges 1 right pair (a,a) and 1 wrong (a,b)
+    assert scores["precision"] == pytest.approx(0.5)
+    assert scores["recall"] == pytest.approx(1 / 3)      # 3 pairs inside group a, 1 found
 
 
 def test_config_is_consistent():

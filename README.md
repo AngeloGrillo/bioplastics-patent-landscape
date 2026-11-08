@@ -38,6 +38,7 @@ python src/01b_validate_query.py evaluate  # Step 0: precision per route, after 
 python src/01b_validate_query.py codes     # Step 0: text support of each core code
 python src/01b_validate_query.py terms     # Step 0: families each candidate keyword adds
 python src/02_clean.py          # families, applicants, dates
+python src/02_clean.py names    # name harmonisation scored on the course gold standard, variants to check
 python src/03_landscape.py      # Steps 1-2: landscape and competition
 python src/04_present_score.py  # Step 3: present score (y-axis)
 python src/05_future_score.py   # Step 4: future score (x-axis), our algorithm

@@ -55,6 +55,24 @@ def route_precision(labelled, route_sizes):
     return table
 
 
+def pairwise_scores(gold, predicted):
+    """Pairwise precision, recall and F1 of a grouping of names against gold groups (tutorial 11).
+
+    A pair of names is merged correctly when both groupings put it together. Precision: share of the
+    pairs we merged that belong together; recall: share of the pairs that belong together we merged.
+    """
+    from math import comb
+
+    pairs = lambda sizes: sum(comb(int(n), 2) for n in sizes)
+    df = pd.DataFrame({"gold": list(gold), "pred": list(predicted)})
+    tp = pairs(df.groupby(["gold", "pred"]).size())
+    merged, together = pairs(df.groupby("pred").size()), pairs(df.groupby("gold").size())
+    precision = tp / merged if merged else 1.0
+    recall = tp / together if together else 1.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"groups": df["pred"].nunique(), "precision": precision, "recall": recall, "f1": f1}
+
+
 def cohen_kappa(a, b):
     """Agreement between two labellers beyond chance (Cohen, 1960): (p_o - p_e) / (1 - p_e).
 

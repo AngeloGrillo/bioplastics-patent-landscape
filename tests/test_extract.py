@@ -184,3 +184,9 @@ def test_cpc_applicants_citations(extract, full_db):
     assert extract.backward_citation_query(full_db, [1], cfg).all() == [(1, 5)]
     assert extract.first_patent_query(full_db, [100], cfg).all() == [(100, 2014)]
     assert {r[0] for r in extract.text_query(full_db, [1, 3], cfg).all()} == {1, 3}
+
+
+def test_cpc_of_cited_and_citing_families(extract, full_db):
+    cfg = load_config()
+    assert extract.cited_cpc_query(full_db, [1], cfg).all() == [(1, 5, "C08L")]         # family 1 cites 5
+    assert set(extract.citing_cpc_query(full_db, [1], cfg).all()) == {(1, 3, "C08L")}  # 3 cites 1; 9 has no CPC

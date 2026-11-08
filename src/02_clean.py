@@ -6,8 +6,12 @@
 - Applicants: PATSTAT standardised names (PSN), cleaned as in tutorial 11, then grouped by owner
   with our own rules for subsidiaries (config `applicant_groups`).
 
+    python src/02_clean.py         # the tables below
+    python src/02_clean.py names   # checks of the name harmonisation (runs where the raw data is)
+
 Output, one parquet each:
-  families     one row per family: year, flags, route and main segment, grant, offices, citations
+  families     one row per family: year, flags, route and main segment, grant, offices, citations,
+               originality and generality
   segments     one row per (family, segment) the family belongs to
   applicants   one row per (family, applicant): name, group, type, country, fractional share
   cpc          one row per (family, CPC symbol), with subclass and main group
@@ -15,10 +19,12 @@ Output, one parquet each:
 
 import importlib
 import re
+import sys
 
 import pandas as pd
 
-from config import DATA_DIR, load_config
+from config import DATA_DIR, ROOT, load_config
+from indicators import diversity, pairwise_scores
 
 LEGAL_FORMS = {   # tutorial 11: legal-form words dropped at the start and at the end of a name
     "INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED", "LLC", "LP", "PLC",
@@ -55,13 +61,19 @@ def applicant_type(psn_sector):
     return "unknown"
 
 
-def owner_group(names, types, groups):
+def owner_group(names, types, groups, aliases=None):
     """The owner of each applicant: a name that starts with a group's prefix, as a whole word, takes
     the group's name ("SYNTHES" matches "SYNTHES GMBH", not "SYNTHESIS LABS"). Individuals are never
     grouped, so a person named Janssen is not counted as J&J; applicants of unknown type are, because
-    PATSTAT leaves the sector blank for some firms ("ETHICON INC.")."""
+    PATSTAT leaves the sector blank for some firms ("ETHICON INC.").
+
+    Aliases are exact names, for organisations a prefix would confuse with others: "ZHEJIANG UNIV" is
+    Zhejiang University, "ZHEJIANG UNIVERSITY OF TECHNOLOGY" is not.
+    """
     owner = names.copy()
     can_group = types.ne("individual")
+    for canonical, variants in (aliases or {}).items():
+        owner[can_group & names.isin(variants)] = canonical
     for group, prefixes in groups.items():
         pattern = r"^(?:" + "|".join(re.escape(p) for p in prefixes) + r")(?: |$)"
         owner[can_group & names.str.contains(pattern)] = group
@@ -78,7 +90,7 @@ def clean_applicants(raw, cfg):
     blank = df["name"].eq("")
     df.loc[blank, "name"] = "PSN " + df.loc[blank, "psn_id"].astype(str)
     df["type"] = df["psn_sector"].map(applicant_type)
-    df["applicant"] = owner_group(df["name"], df["type"], cfg["applicant_groups"])
+    df["applicant"] = owner_group(df["name"], df["type"], cfg["applicant_groups"], cfg["applicant_aliases"])
     df["is_client"] = df["applicant"].eq(cfg["client"])
 
     # one country per applicant: the most frequent known one (tutorial 11)
@@ -106,6 +118,16 @@ def forward_citations_within(families, citations, window, last_complete):
     return counted.where(families["year"] + window <= last_complete)
 
 
+def citation_diversity(pairs, other_col):
+    """1 - sum of squared shares of the CPC subclasses on the other side of a family's citations
+    (Trajtenberg, Henderson & Jaffe, 1997): of the families it cites = originality, of the families
+    citing it = generality. Each family on the other side weighs 1, split over its subclasses.
+    """
+    weight = 1 / pairs.groupby(["docdb_family_id", other_col])["subclass"].transform("size")
+    shares = pairs.assign(weight=weight).groupby(["docdb_family_id", "subclass"])["weight"].sum()
+    return shares.groupby(level="docdb_family_id").agg(diversity)
+
+
 def clean_families(raw, sector_rows, citations, cfg):
     years = cfg["years"]
     df = raw[raw["year"].between(years["min"], years["max"])].copy()
@@ -126,13 +148,60 @@ def clean_cpc(raw, families):
     return df
 
 
+def check_names(cfg):
+    """How well names are harmonised: scored on the course gold standard, and the variants left among
+    the largest applicants, for a person to read before extending `applicant_groups`."""
+    gold_path = ROOT / cfg["name_gold_standard"]
+    if gold_path.exists():
+        gold = pd.read_csv(gold_path).rename(columns={"comp": "name", "Group": "group"})
+        as_firms = pd.Series("firm", index=gold.index)
+        ours = owner_group(gold["name"].map(clean_name), as_firms, cfg["applicant_groups"], cfg["applicant_aliases"])
+        scores = pd.DataFrame({"PATSTAT names as they are": pairwise_scores(gold["group"], gold["name"]),
+                               "our cleaning and groups": pairwise_scores(gold["group"], ours)}).T
+        print(f"Gold standard: {len(gold):,} names of {gold['group'].nunique():,} organisations")
+        print(scores.round(3).to_string())
+        scores.to_csv(ROOT / "validation" / "name_harmonisation.csv")
+    else:
+        print(f"No gold standard at {gold_path}: clone the course repo next to this one to score the names")
+
+    env = cfg["env"].lower()
+    path = DATA_DIR / "processed" / f"applicants_{env}.parquet"
+    if not path.exists():
+        return
+    families = pd.read_parquet(path).groupby("applicant")["docdb_family_id"].nunique()
+    top = families.sort_values(ascending=False).head(50)
+    first_word = lambda name: name.split()[0] if name.split() else ""
+    by_word = families.groupby(families.index.map(first_word))
+    rows = []
+    for name, n in top.items():
+        word = first_word(name)
+        if len(word) < 4:              # "THE", "LG": too short to tell a variant from a stranger
+            continue
+        others = by_word.get_group(word).drop(name, errors="ignore")
+        rows += [{"applicant": name, "families": n, "variant": v, "variant_families": m} for v, m in others.items()]
+    variants = pd.DataFrame(rows)
+    out = ROOT / "validation" / "name_variants.csv"
+    variants.to_csv(out, index=False)
+    print(f"\n{len(variants)} possible variants of the top 50 applicants (same first word) -> {out}")
+    if len(variants):
+        print(variants.head(40).to_string(index=False))
+
+
 def main():
     cfg = load_config()
+    if sys.argv[1:] == ["names"]:
+        check_names(cfg)
+        return
     env = cfg["env"].lower()
     raw = {name: pd.read_parquet(DATA_DIR / "raw" / f"{name}_{env}.parquet")
            for name in ("sector_rows", "families", "applicants", "cpc", "forward_citations")}
 
     families = clean_families(raw["families"], raw["sector_rows"], raw["forward_citations"], cfg)
+    for name, other, column in (("cited_cpc", "cited_docdb_family_id", "originality"),
+                                ("citing_cpc", "citing_family_id", "generality")):
+        path = DATA_DIR / "raw" / f"{name}_{env}.parquet"
+        if path.exists():      # extracted since 9 Nov 2026: rerun `01_extract.py tables` if missing
+            families[column] = families["docdb_family_id"].map(citation_diversity(pd.read_parquet(path), other))
     keep = raw["families"]["docdb_family_id"].isin(families["docdb_family_id"])
     print(f"families: {len(families):,} in {cfg['years']['min']}-{cfg['years']['max']} "
           f"({(~keep).sum():,} outside the window dropped), {families['truncated'].sum():,} in truncated years")

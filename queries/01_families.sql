@@ -1,0 +1,3 @@
+SELECT tls201_appln.docdb_family_id, min(tls201_appln.earliest_filing_year) AS year, max(CASE WHEN (tls201_appln.granted = 'Y') THEN 1 ELSE 0 END) AS is_granted, count(distinct(CASE WHEN (tls201_appln.appln_auth != 'WO') THEN tls201_appln.appln_auth END)) AS n_offices, count(tls201_appln.appln_id) AS n_applications, max(tls201_appln.docdb_family_size) AS family_size, max(tls201_appln.nb_citing_docdb_fam) AS fwd_cites 
+FROM tls201_appln 
+WHERE tls201_appln.docdb_family_id IN (79839, 159406, 168349) AND tls201_appln.ipr_type = 'PI' AND tls201_appln.appln_id < 900000000 AND tls201_appln.earliest_filing_year < 9999 GROUP BY tls201_appln.docdb_family_id

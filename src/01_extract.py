@@ -171,6 +171,49 @@ def backward_citation_query(db, ids, cfg):
     return db.query(F.docdb_family_id, F.cited_docdb_family_id).filter(F.docdb_family_id.in_(ids))
 
 
+def cited_cpc_query(db, ids, cfg):
+    """CPC subclasses of the families ours cite: the classes originality is computed over (Step 4)."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN as A,
+        TLS224_APPLN_CPC as C,
+        TLS228_DOCDB_FAM_CITN as F,
+    )
+
+    return (
+        db.query(F.docdb_family_id, F.cited_docdb_family_id, subclass(C.cpc_class_symbol))
+        .join(A, A.docdb_family_id == F.cited_docdb_family_id)
+        .join(C, C.appln_id == A.appln_id)
+        .filter(F.docdb_family_id.in_(ids))
+        .distinct()
+    )
+
+
+def citing_cpc_query(db, ids, cfg):
+    """CPC subclasses of the families citing ours: the classes generality is computed over (Step 4)."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN as A,
+        TLS224_APPLN_CPC as C,
+        TLS228_DOCDB_FAM_CITN as F,
+    )
+
+    return (
+        db.query(
+            F.cited_docdb_family_id.label("docdb_family_id"),
+            F.docdb_family_id.label("citing_family_id"),
+            subclass(C.cpc_class_symbol),
+        )
+        .join(A, A.docdb_family_id == F.docdb_family_id)
+        .join(C, C.appln_id == A.appln_id)
+        .filter(F.cited_docdb_family_id.in_(ids))
+        .distinct()
+    )
+
+
+def subclass(symbol_column):
+    """First 4 characters of the symbol: the CPC subclass, e.g. C08L."""
+    return func.substr(symbol_column, 1, 4).label("subclass")
+
+
 def first_patent_query(db, psn_ids, cfg):
     """Year of each applicant's first patent in any field: tells new entrants from incumbents (Step 2)."""
     from epo.tipdata.patstat.database.models import (
@@ -210,6 +253,8 @@ TABLES = {
     "applicants": applicant_query,
     "forward_citations": forward_citation_query,
     "backward_citations": backward_citation_query,
+    "cited_cpc": cited_cpc_query,
+    "citing_cpc": citing_cpc_query,
 }
 
 

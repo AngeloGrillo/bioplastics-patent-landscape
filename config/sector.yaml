@@ -151,15 +151,51 @@ client: JOHNSON & JOHNSON    # excluded from targets, kept on the quadrant as a 
 applicant_groups:
   # J&J MedTech and pharma today. Not Cordis (sold to Cardinal Health in 2015) nor McNeil and the
   # consumer brands (Kenvue, spun off in 2023). CILAGINTERNATIONAL is written as one word in PATSTAT.
-  JOHNSON & JOHNSON: [JOHNSON AND JOHNSON, ETHICON, DEPUY, SYNTHES, JANSSEN, CILAG, CILAGINTERNATIONAL,
-                      BIOSENSE WEBSTER, MENTOR WORLDWIDE]
+  # Janssen entities by full name: a bare JANSSEN also caught JANSSEN-FRITSEN (engineering) and
+  # JANSSEN DE JONG INFRA (construction) in the course gold standard.
+  JOHNSON & JOHNSON: [JOHNSON AND JOHNSON, ETHICON, DEPUY, SYNTHES, CILAG, CILAGINTERNATIONAL,
+                      BIOSENSE WEBSTER, MENTOR WORLDWIDE, JANSSEN PHARMACEUTICA, JANSSEN PHARMACEUTICALS,
+                      JANSSEN BIOTECH, JANSSEN SCIENCES, JANSSEN RESEARCH, JANSSEN ORTHO, JANSSEN CILAG,
+                      JANSSEN BIOLOGICS, JANSSEN VACCINES]
   MEDTRONIC: [MEDTRONIC, COVIDIEN]       # first in healthcare bioplastics (EPO, 2021); Covidien bought 2015
   NATUREWORKS: [NATUREWORKS]
   NOVAMONT: [NOVAMONT]
   DANIMER SCIENTIFIC: [DANIMER, MEREDIAN]        # Meredian: the PHA business Danimer grew from
   TOTALENERGIES CORBION: [TOTAL CORBION, TOTALENERGIES CORBION]
   BASF: [BASF]                           # "BASF SE" and "BASF BADISCHE ANILIN ..." clean to different names
+  # From the variants of the top 50 applicants (validation/name_variants.csv, 8 Nov 2026): only
+  # subsidiaries and renamed entities of the same firm, never two firms that share a first word.
+  TORAY: [TORAY]                         # Toray Industries, its research institutes, Toray Saehan (Korea)
+  SINOPEC: [SINOPEC, CHINA PETROLEUM AND CHEMICAL, CHINESE PETROCHEMICAL INDUSTRY]
+  UNITIKA: [UNITIKA]
+  KANEKA: [KANEKA]
+  TEIJIN: [TEIJIN]
+  MITSUBISHI CHEMICAL: [MITSUBISHI CHEMICAL, MITSUBISHI CHEMICALS, MITSUBISHI PLASTICS, MITSUBISHI RAYON]   # merged in 2017; not Mitsubishi Gas Chemical
+  MITSUI CHEMICALS: [MITSUI CHEMICALS, MITSUI CHEMICAL, MITSUI KAGAKU]
+  KINGFA: [KINGFA]
+  WANHUA CHEMICAL: [WANHUA CHEMICAL, WANHUA CHEMISTRY]
+  KUREHA: [KUREHA]
+  TOYOBO: [TOYOBO]
+  SEKISUI PLASTICS: [SEKISUI PLASTICS, SEKISUI KASEI]   # same firm, renamed; not Sekisui Chemical
+  COFCO: [COFCO, JILIN COFCO]
+  ABBOTT: [ABBOTT]
+  BOSTON SCIENTIFIC: [BOSTON SCIENTIFIC]   # not Boston University
+  KIMBERLY CLARK: [KIMBERLY CLARK]
+  CANON: [CANON]
+  RICOH: [RICOH]
+# Exact spellings of one organisation, where a prefix would also catch another one
+# (ZHEJIANG UNIVERSITY OF TECHNOLOGY is not ZHEJIANG UNIVERSITY). Research institutes of a
+# university or of the Chinese Academy of Sciences stay apart: they license on their own.
+applicant_aliases:
+  ZHEJIANG UNIVERSITY: [ZHEJIANG UNIV]
+  TSINGHUA UNIVERSITY: [TSINGHUA UNIV]
+  TIANJIN UNIVERSITY: [TIANJIN UNIV]
+  SOUTH CHINA NORMAL UNIVERSITY: [SOUTH CHINA NORMAL UNIVERSITIY, SOUTH CHINA NORMAL UNIV]
+  SOUTH CHINA AGRICULTURAL UNIVERSITY: [SOUTH CHINA AGRICULTURE UNIVERSITY]
 citation_window: 5           # forward citations counted within this many years of the priority year
+# Course gold standard of harmonised names (tutorial 11), read from the course repo cloned next to this
+# one: its terms of use (EPO material) limit reproduction, so it is not copied here.
+name_gold_standard: ../innovation-management-datascience26/tutorial_1/PATSTAT_500_label_datav4.csv
 
 # ---------------------------------------------------------------- counting rules
 ipr_type: PI                 # patents of invention only (excludes utility models)

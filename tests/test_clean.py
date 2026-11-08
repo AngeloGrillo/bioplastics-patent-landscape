@@ -2,6 +2,7 @@ import importlib
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from config import load_config
 
@@ -21,6 +22,13 @@ def test_owner_group_matches_whole_words_and_firms_only():
     groups = {"JOHNSON & JOHNSON": ["SYNTHES", "DEPUY", "JANSSEN", "ETHICON"]}
     assert clean.owner_group(names, types, groups).tolist() == [
         "JOHNSON & JOHNSON", "SYNTHESIS LABS", "JOHNSON & JOHNSON", "JANSSEN PETER", "JOHNSON & JOHNSON"]
+
+
+def test_aliases_are_exact_names():
+    names = pd.Series(["ZHEJIANG UNIV", "ZHEJIANG UNIVERSITY OF TECHNOLOGY", "ZHEJIANG UNIVERSITY"])
+    types = pd.Series(["university"] * 3)
+    owners = clean.owner_group(names, types, {}, {"ZHEJIANG UNIVERSITY": ["ZHEJIANG UNIV"]})
+    assert owners.tolist() == ["ZHEJIANG UNIVERSITY", "ZHEJIANG UNIVERSITY OF TECHNOLOGY", "ZHEJIANG UNIVERSITY"]
 
 
 def test_names_in_other_scripts_are_not_merged_into_one_blank():
@@ -48,6 +56,17 @@ def test_applicants_one_row_per_owner_with_fractional_share():
     assert out.loc[(1, "JOHNSON & JOHNSON"), "share"] == 0.5
     assert out.loc[(1, "JOHNSON & JOHNSON"), "is_client"]
     assert out.loc[(2, "NOVAMONT"), "ctry"] == "IT"       # missing country filled from the same owner
+
+
+def test_originality_weighs_each_cited_family_once():
+    pairs = pd.DataFrame({
+        "docdb_family_id": [1, 1, 1, 2, 2],
+        "cited_docdb_family_id": [8, 8, 9, 8, 9],
+        "subclass": ["C08L", "C08G", "C08L", "C08L", "C08L"],
+    })
+    out = clean.citation_diversity(pairs, "cited_docdb_family_id")
+    assert out[1] == pytest.approx(1 - (0.75**2 + 0.25**2))   # family 8 split over 2 classes, 9 in one
+    assert out[2] == pytest.approx(0.0)                       # everything it cites is in C08L
 
 
 def test_forward_citations_count_only_inside_the_window():

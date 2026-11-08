@@ -1,0 +1,3 @@
+,groups,precision,recall,f1
+PATSTAT names as they are,3192.0,1.0,0.0,0.0
+our cleaning and groups,2788.0,0.9865341455594742,0.06693204559296963,0.12535902711291272
