@@ -270,7 +270,13 @@ sterilisation packs) or have no abstract.
 
 Known noise: "absorbable polymer" also matches "water(-)absorbable polymer" (superabsorbents), at most
 162 of its 626 new families, about 0.2% of the sector. The same kind of risk sits in the v1 keywords
-"bio-based plastic" and "biodegradable plastic", which also match "...plasticizer": not measured yet.
+"bio-based plastic", "biodegradable plastic" and "bioplastic", which also match "...plasticizer".
+`01b_validate_query.py plasticizers` (11 Nov 2026, on the 34,065 keyword-only families with an English
+abstract, of 34,516) finds 171 families that are in the sector only through a plasticizer (128 by
+"bio-based plastic"), 0.2% of the sector; `validation/plasticizer_only.csv`. About half of the 20 titles
+read are real biodegradable films, sheets and foams that contain a plasticizer, the rest PVC
+plasticizers. Excluding "plasticiz" would drop both, for about 0.1% of the sector: the query is left as
+it is.
 
 | | v3 | v4 |
 |---|---|---|

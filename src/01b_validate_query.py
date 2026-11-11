@@ -12,6 +12,7 @@ Labelling: a shared sheet that says who labels what, then agreement between labe
     python src/01b_validate_query.py codes      # writes validation/code_support.csv
     python src/01b_validate_query.py terms      # writes validation/candidate_terms.csv
     python src/01b_validate_query.py names      # PATSTAT spellings of the candidate players, caught or not
+    python src/01b_validate_query.py plasticizers   # families in only because "...plastic" matched "...plasticizer"
     python src/01b_validate_query.py split      # writes validation/labelling_sheet.csv (local)
     python src/01b_validate_query.py agree      # labelling_sheet.csv -> sample_labelled.csv (local)
 """
@@ -74,6 +75,26 @@ def player_of(names, patterns):
     for pattern, regex in regexes.items():
         out = out.where(out.notna() | ~names.str.match(regex), pattern)
     return out
+
+
+def plasticizer_only(texts, rows, keywords):
+    """Keyword families that are in the sector only because a keyword such as "biodegradable plastic"
+    or "bioplastic" matched inside "plasticizer" ("biodegradable plasticizer", "bioplasticiser").
+
+    texts: one title and abstract per family; rows: the sector rows (family, segment, route).
+    Families that also enter by a CPC code (core or broad) are left out: the code keeps them in.
+    Returns those families with the keywords that matched only inside "plasticizer".
+    """
+    by_code = rows.loc[rows["route"].ne("keyword"), "docdb_family_id"]
+    kw = texts[~texts["docdb_family_id"].isin(by_code)]
+    text = (kw["appln_title"].fillna("") + " " + kw["appln_abstract"].fillna("")).str.lower()
+    masked = text.str.replace(r"plastici[sz]", "\u00a7", regex=True)     # "plasticizer" can no longer match "plastic"
+    terms = [t.lower() for t in keywords]
+    before = text.map(lambda s: {t for t in terms if t in s})
+    after = masked.map(lambda s: {t for t in terms if t in s})
+    lost = [b - a for b, a in zip(before, after)]
+    out = kw.assign(lost=[", ".join(sorted(l)) for l in lost], left=[len(a) for a in after])
+    return out[out["lost"].ne("") & out["left"].eq(0)]
 
 
 def recall_table(known):
@@ -160,6 +181,24 @@ def candidate_names(cfg):
     print(names.to_string())
     print()
     print(recall_table(found.drop_duplicates("docdb_family_id")).round(3).to_string())
+
+
+def plasticizers(cfg):
+    path = DATA_DIR / "raw" / f"text_{cfg['env'].lower()}.parquet"
+    if not path.exists():
+        sys.exit("Run `python src/01_extract.py text` first: it downloads the English titles and abstracts")
+    texts, rows = pd.read_parquet(path), load_sector_rows(cfg)
+    found = plasticizer_only(texts, rows, cfg["keywords"])
+    keyword_only = rows.groupby("docdb_family_id")["route"].agg(set).map(lambda r: r == {"keyword"})
+    covered = texts["docdb_family_id"].isin(keyword_only[keyword_only].index).sum()
+    print(f"Keyword-only families with an English abstract: {covered:,} of {keyword_only.sum():,}")
+    print(f"In the sector only through a plasticizer: {len(found):,}")
+    print(found["lost"].value_counts().to_string())
+    print()
+    print(found[["docdb_family_id", "appln_title"]].head(20).to_string(index=False, max_colwidth=100))
+    out = VALIDATION_DIR / "plasticizer_only.csv"
+    found.to_csv(out, index=False)
+    print(f"-> {out}")
 
 
 def check_recall(cfg):
@@ -438,6 +477,7 @@ def main():
         "split": make_sheet,
         "agree": check_agreement,
         "names": candidate_names,
+        "plasticizers": plasticizers,
     }
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command not in commands:

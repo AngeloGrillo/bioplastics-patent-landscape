@@ -121,3 +121,19 @@ def test_recall_table_leaves_each_player_out():
     assert table.loc["A", "recall"] == 1.0
     assert table.loc["B", "recall_without"] == 1.0          # without B, only A's families are left
     assert round(table.loc["A", "recall_without"], 3) == round(2 / 6, 3)
+
+
+def test_plasticizer_only_finds_families_that_a_plasticizer_let_in():
+    texts = pd.DataFrame({
+        "docdb_family_id": [1, 2, 3, 4],
+        "appln_title": ["Biodegradable plasticizer for PVC", "Biodegradable plastic bag",
+                        "Bioplasticiser from soy oil", "Biodegradable plasticizer for polylactide"],
+        "appln_abstract": ["", "", "", ""],
+    })
+    rows = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4, 1], "route": ["keyword"] * 4 + ["keyword"],
+                         "segment": "unspecified"})
+    keywords = ["biodegradable plastic", "bioplastic", "polylact"]
+    found = validate.plasticizer_only(texts, rows, keywords)
+    assert sorted(found["docdb_family_id"]) == [1, 3]       # 2 is a real plastic; 4 also says polylactide
+    rows_with_code = pd.concat([rows, pd.DataFrame({"docdb_family_id": [1], "route": ["core"], "segment": "x"})])
+    assert sorted(validate.plasticizer_only(texts, rows_with_code, keywords)["docdb_family_id"]) == [3]   # a code keeps 1 in
