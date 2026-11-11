@@ -123,6 +123,12 @@ def test_sector_query_routes(extract, db):
     assert found == EXPECTED
 
 
+def test_keyword_families_get_the_segment_of_their_keyword(extract, db):
+    first, *rest = extract.sector_queries(db, load_config())
+    rows = first.union_all(*rest).all()
+    assert {(fam, seg) for fam, seg, route in rows if route == "keyword"} == {(4, "pla_polyhydroxy_acids")}
+
+
 def test_sql_is_saved(extract, db, tmp_path, monkeypatch):
     monkeypatch.setattr(extract, "QUERIES_DIR", tmp_path)
     first, *rest = extract.sector_queries(db, load_config())

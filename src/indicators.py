@@ -41,7 +41,8 @@ def route_precision(labelled, route_sizes):
 
     labelled: one row per sampled family, with "route" and "is_bioplastic" (1/0).
     route_sizes: number of families per route in the whole sector.
-    The "all" row weights each route by its size, because the sample is stratified.
+    The "all" row weights each route by its size, because the sample is stratified; its interval is the
+    normal approximation for a stratified mean (Wilson has no stratified form).
     """
     labelled = labelled.dropna(subset=["is_bioplastic"])
     table = labelled.groupby("route")["is_bioplastic"].agg(n="size", hits="sum")
@@ -51,7 +52,11 @@ def route_precision(labelled, route_sizes):
     table["families"] = route_sizes.reindex(table.index)
     weights = table["families"] / table["families"].sum()
     table.loc["all", ["n", "hits", "families"]] = table[["n", "hits", "families"]].sum()
-    table.loc["all", "precision"] = (table["precision"].drop("all") * weights).sum()
+    routes = table.drop("all")
+    overall = (routes["precision"] * weights).sum()
+    # stratified sample: the variance of the weighted mean adds each route's, weighted by its share squared
+    se = np.sqrt((weights**2 * routes["precision"] * (1 - routes["precision"]) / routes["n"]).sum())
+    table.loc["all", ["precision", "ci_low", "ci_high"]] = [overall, max(0.0, overall - 1.96 * se), min(1.0, overall + 1.96 * se)]
     return table
 
 

@@ -130,7 +130,16 @@ Originality is defined for 49,394 families (73%), generality for 45,158 (66%); b
 74,055 families of invention patents, 65,880 in 2000-2025 (14,092 in the truncated years 2023-2025);
 43,213 applicants after harmonisation, 170 families with no applicant; J&J on 224 families. CPC 540,567
 rows, citations 583,091 forward and 667,531 backward, cited and citing CPC about 1.47 million rows each.
-These are the numbers Steps 1-6 start from.
+Superseded by the query v4 run below.
+
+## Query v4 run, PROD, 11 Nov 2026
+
+80,487 sector families (query v4, `docs/sector_query.md`); 76,255 families of invention patents,
+67,657 in 2000-2025 (8,598 outside the window dropped; 14,493 in the truncated years 2023-2025);
+44,102 applicants after harmonisation from 56,475 PATSTAT names, 178 families with no applicant;
+J&J on 280 families (224 in v3: the medical keywords add its resorbable devices). CPC 549,561 rows,
+citations 618,470 forward and 696,170 backward, cited and citing CPC about 1.53 million rows each,
+first patent 56,475 applicants. These are the numbers Steps 1-6 start from.
 
 ## Open points
 

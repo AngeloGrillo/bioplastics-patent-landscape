@@ -66,3 +66,58 @@ def test_consensus_leaves_disagreements_open():
     result = validate.consensus(sheet)
     assert result[0] == 1 and pd.isna(result[1]) and result[2] == 0 and pd.isna(result[3])
     assert validate.label_pairs(sheet).values.tolist() == [[1, 1], [1, 0]]
+
+
+def test_family_routes_do_not_depend_on_row_order():
+    rows = pd.DataFrame({
+        "docdb_family_id": [1, 1, 1],
+        "route": ["keyword"] * 3,
+        "segment": ["unspecified", "pla_polyhydroxy_acids", "pha_bio_production"],
+    })
+    for seed in range(5):
+        shuffled = rows.sample(frac=1, random_state=seed)
+        assert validate.family_routes(shuffled)["segment"].tolist() == ["pha_bio_production"]
+
+
+def test_stratified_sample_repeats_whatever_order_the_database_returns():
+    families = pd.DataFrame({"docdb_family_id": range(300), "route": ["core", "broad", "keyword"] * 100})
+    again = families.sample(frac=1, random_state=7)
+    one = validate.stratified_sample(families, n=30, seed=31)
+    two = validate.stratified_sample(again, n=30, seed=31)
+    assert one["docdb_family_id"].tolist() == two["docdb_family_id"].tolist()
+
+
+def test_best_text_skips_blank_and_foreign_members():
+    texts = pd.DataFrame({
+        "docdb_family_id": [1, 1, 1, 2, 3],
+        "appln_abstract": [None, "kort tekst", "an english abstract", "only korean", " "],
+        "appln_abstract_lg": ["en", "da", "en", "ko", "en"],
+    })
+    best = validate.best_text(texts, "appln_abstract", "appln_abstract_lg")
+    assert best[1] == "an english abstract"
+    assert best[2] == "only korean"                         # a foreign text is better than none
+    assert 3 not in best.index                              # blank is no text
+
+
+def test_in_window_keeps_patents_of_invention_in_the_years():
+    families = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "route": "core"})
+    raw = pd.DataFrame({"docdb_family_id": [1, 2, 3], "year": [1998, 2010, 2025]})   # 4: utility model only
+    kept = validate.in_window(families, raw, {"min": 2000, "max": 2025})
+    assert kept["docdb_family_id"].tolist() == [2, 3]
+
+
+def test_player_of_matches_like_patterns():
+    names = pd.Series(["NOVAMONT S.P.A.", "BIO-ON S.P.A.", "BIO-ONE SCIENTIFIC", "DANIMER IPCO, LLC"])
+    players = validate.player_of(names, ["NOVAMONT%", "BIO-ON S%", "DANIMER%"])
+    assert players.tolist()[:2] == ["NOVAMONT%", "BIO-ON S%"]
+    assert pd.isna(players[2])                              # BIO-ON S% does not catch BIO-ONE
+    assert players[3] == "DANIMER%"
+
+
+def test_recall_table_leaves_each_player_out():
+    known = pd.DataFrame({"player": ["A"] * 4 + ["B"] * 6, "caught": [True] * 4 + [True, True] + [False] * 4})
+    table = validate.recall_table(known)
+    assert table.loc["all", "recall"] == 0.6
+    assert table.loc["A", "recall"] == 1.0
+    assert table.loc["B", "recall_without"] == 1.0          # without B, only A's families are left
+    assert round(table.loc["A", "recall_without"], 3) == round(2 / 6, 3)

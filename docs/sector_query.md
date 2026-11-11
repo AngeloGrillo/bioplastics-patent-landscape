@@ -23,6 +23,11 @@ As in EPO (2021, Annex 2), CPC classes are split into two kinds:
 | **broad** | in only if the title or abstract also contains a "bio" context keyword | the code also covers non-bio uses |
 | **keyword** | in if a standalone keyword matches the title or abstract | catches what the classes miss |
 
+Since query v4, a keyword also names a segment (`keyword_segments` in `sector.yaml`): "lactide" puts a
+family in `pla_polyhydroxy_acids`, "polydioxanone" in `medical_resorbable`. Keywords that name no
+material ("bioplastic", "biodegradable polyester") go to `unspecified`. Before v4 every keyword family
+was `unassigned`, 41% of the sector, so the segments of Step 2 could not be compared.
+
 Codes are matched as prefixes after removing blanks (PATSTAT writes `C08L  67/04`).
 Keywords are matched case-insensitively with `LIKE '%term%'`, so short acronyms are excluded:
 `%pla%` would match "plate" and "plastic" (tested in `tests/test_extract.py`).
@@ -215,6 +220,78 @@ route size: core 65% (15/23, 95% CI 45-81%), broad 61% (22/36), keyword 85% (28/
 for the appendix, with recall 69.4% on the pure players. The SQL of the v3 run is in `queries/`. Grillo's blind
 labels on the 9 calibration rows match the labels used on all nine (kappa 1.00; details and the
 calibration round in `docs/labelling_guide.md`).
+
+**Query v4, PROD, 11 Nov 2026** (Karayaz). Three changes, each checked on TIP before the next.
+
+*1. Measurement, sector unchanged.* Keyword families get a segment (section 2). The overall precision
+gets a 95% interval (normal approximation for a stratified mean): v3 is **72.9% (62.0-83.9%)**. Weighted
+by the families the analysis uses (patents of invention, 2000-2025) instead of all those extracted, v3
+gives 71.6% (59.6-83.7%): the population mismatch does not move the figure. Recall is shown per
+player, with the overall figure if each player left the benchmark: Novamont holds 157 of the 373
+families and 76 of the 114 misses, and without it recall is **82.4%**, not 69.4%. As with Purac and
+Avantium, most of its misses are chemicals, herbicides and crops. Also fixed: the text shown to
+labellers (title and abstract are now chosen apart, English first, so a family with an English abstract
+no longer shows a blank or Korean one), a sample seed that did not repeat the sample when the database
+returned rows in another order, and a duplicate `client` key in `sector.yaml`.
+
+*2. Benchmark in the client's field.* The pure players were all packaging and commodity firms. Three
+makers of resorbable medical polymers, and NatureWorks' former name, were checked with
+`01b_validate_query.py names` and added:
+
+| Player | Families | Caught by v3 | Caught by v4 |
+|---|---|---|---|
+| Tepha (P4HB implants) | 75 | 67% | 80% |
+| Bezwada Biomedical | 27 | 52% | 70% |
+| Poly-Med | 112 | 45% | 53% |
+| Cargill Dow | 5 | 60% | 60% |
+
+`TEPHA%` also caught a person (Tephanie Littell), so Tepha is matched by its own names. `POLY-MED%`
+also catches an Italian firm of the same name (rehabilitation machines, seats), which a name pattern
+cannot separate: Poly-Med's figure is a lower bound. With these players, v3 recall falls to 63.3% of 589
+families. Reading the 100 medical misses showed why: medical texts say "absorbable", not
+"bioabsorbable", and Tepha writes its polymer "poly-4-hydroxybutyrate", which "polyhydroxybutyrat"
+misses because of the hyphen. Other misses are not bioplastics (bone cement, polypropylene meshes,
+sterilisation packs) or have no abstract.
+
+*3. Keywords.* Candidates were screened with `terms` (new families, 8 random titles each), as in v2:
+
+| Term | New families | Verdict |
+|---|---|---|
+| poly-l-lactic / poly (lactic / poly(l-lactic | 244 / 349 / 35 | added: PLA spelled apart, mostly PLLA and PLGA |
+| biodegradable polyester / copolyester | 725 / 79 | added: resin compositions, PBAT-type copolyesters |
+| resorbable polymer / absorbable polymer / polydioxanone | 156 / 626 / 76 | added: meshes, stents, sutures |
+| poly-4-hydroxybutyrat | 14 | added: all P4HB implants |
+| polycaprolactone | 4,832 | rejected: mostly PCL polyols in polyurethanes, and lists |
+| polyglycolic | 656 | rejected: gels, pipes, emulsions |
+| hydroxybutyrat | 1,417 | rejected: chemistry and drugs |
+| biobased plastic | 10 | rejected: all "biobased plasticizer" |
+| absorbable polyester | 33 | rejected: water-absorbable fibres |
+| biodegradable resin | 1,581 | still open: about half noise |
+
+Known noise: "absorbable polymer" also matches "water(-)absorbable polymer" (superabsorbents), at most
+162 of its 626 new families, about 0.2% of the sector. The same kind of risk sits in the v1 keywords
+"bio-based plastic" and "biodegradable plastic", which also match "...plasticizer": not measured yet.
+
+| | v3 | v4 |
+|---|---|---|
+| Families in the sector | 78,219 | 80,487 (+2,268, all by keyword; core and broad unchanged) |
+| Of which `unassigned` / `unspecified` | 32,248 (41%) | 3,734 (4.6%) |
+| Recall, original 8 players | 69.4% | 69.7% |
+| Recall, original 8 without Novamont | 82.4% | 82.6% |
+| Recall, 3 medical players | 53% (114/214) | 64% (138/214) |
+| Recall, all 589 families | 63.3% | 67.7% |
+| Precision, sector (labels of v2/v3) | 72.9% (62.0-83.9%) | 73.3% (62.5-84.1%) |
+| Precision, families analysed | 71.6% (59.6-83.7%) | 71.9% (59.9-83.8%) |
+| Johnson & Johnson families | 224 | 280 |
+
+The precision of v4 rests on the same labels: the 2,268 new families are not labelled, and the 8-title
+screens are the evidence for them. Precision per route on the families analysed (v4): core 64%
+(14/22), broad 75% (18/24), keyword 81% (22/27).
+
+Segments in v4 (one per family, most reliable route first): PLA and polyhydroxy acids 42,795 (17,809
+core, 24,986 keyword), medical resorbable 13,070, bio-packaging 7,140, biodegradable general 5,306,
+bio-sourced monomers 4,127, unspecified 3,734, PHA 3,243, natural polymers 1,072. More than half of PLA
+comes from keywords: state it when Step 2 shows PLA as the largest segment.
 
 ## 5. Decisions for the team
 

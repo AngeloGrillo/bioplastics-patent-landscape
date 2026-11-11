@@ -21,7 +21,17 @@ def load_config(path=CONFIG_FILE):
     years["last_complete"] = years["max"] - years["truncated"]
     for route in ("core", "broad"):
         cfg[f"cpc_{route}"] = [code for seg in cfg["segments"].values() for code in seg.get(route, [])]
+    cfg["keyword_segment"] = keyword_segment(cfg)
     return cfg
+
+
+def keyword_segment(cfg):
+    """Segment of each standalone keyword: from `keyword_segments`, else "unspecified"."""
+    mapped = {term: seg for seg, terms in cfg.get("keyword_segments", {}).items() for term in terms}
+    unknown = set(mapped) - set(cfg["keywords"])
+    if unknown:
+        raise ValueError(f"keyword_segments names terms that are not in keywords: {sorted(unknown)}")
+    return {term: mapped.get(term, "unspecified") for term in cfg["keywords"]}
 
 
 @contextmanager
