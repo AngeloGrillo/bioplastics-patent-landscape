@@ -137,3 +137,21 @@ def test_plasticizer_only_finds_families_that_a_plasticizer_let_in():
     assert sorted(found["docdb_family_id"]) == [1, 3]       # 2 is a real plastic; 4 also says polylactide
     rows_with_code = pd.concat([rows, pd.DataFrame({"docdb_family_id": [1], "route": ["core"], "segment": "x"})])
     assert sorted(validate.plasticizer_only(texts, rows_with_code, keywords)["docdb_family_id"]) == [3]   # a code keeps 1 in
+
+
+def test_spot_sample_draws_the_code_and_the_new_keyword_families():
+    texts = pd.DataFrame({
+        "docdb_family_id": [1, 2, 3, 4, 5, 6],
+        "appln_title": ["Resorbable implant", "PLLA", "PLLA", "Absorbable polymer stent", "Old one", "Cell sheet"],
+        "appln_abstract": ["a", "poly-l-lactic acid film", "poly-l-lactic acid and polylactide", "b", "polylactide", None],
+    })
+    rows = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4, 5, 6], "segment": "x",
+                         "route": ["core", "keyword", "keyword", "keyword", "keyword", "core"]})
+    cpc = pd.DataFrame({"docdb_family_id": [1, 6, 4], "cpc": ["A61L27/58", "A61L27/58", "A61L31/148"]})
+    sample, sizes = validate.spot_sample(texts, rows, cpc, [1, 2, 3, 4, 5, 6], "A61L27/58",
+                                         ["polylact", "poly-l-lactic", "absorbable polymer"],
+                                         ["poly-l-lactic", "absorbable polymer"], n=5, seed=31)
+    groups = sample.groupby("group")["docdb_family_id"].apply(sorted).to_dict()
+    assert groups["A61L27/58"] == [1]                       # 6 has no abstract
+    assert groups["new keywords"] == [2, 4]                 # 3 also has an old keyword, 5 only old ones
+    assert sizes == {"A61L27/58": 1, "new keywords": 2}

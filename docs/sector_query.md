@@ -299,6 +299,54 @@ core, 24,986 keyword), medical resorbable 13,070, bio-packaging 7,140, biodegrad
 bio-sourced monomers 4,127, unspecified 3,734, PHA 3,243, natural polymers 1,072. More than half of PLA
 comes from keywords: state it when Step 2 shows PLA as the largest segment.
 
+**Spot check of v4, by hand, 11 Nov 2026** (`01b_validate_query.py spot`, `validation/spot_check_labelled.csv`).
+40 families the analysis uses, with an English abstract, drawn at random (seed 31) in two groups and
+shown mixed, without the group: 20 carrying A61L27/58 (the weakest core code, text support 30%) and 20
+keyword-only families let in only by the v4 keywords. Karayaz labelled them with the rules of
+`docs/labelling_guide.md`. The decisions were fixed before labelling: new keywords kept if at least 14 of
+20 are bioplastics, dropped if 9 or fewer; A61L27/58 kept in core if at least 12 of 20, else moved to broad.
+
+| Group | Bioplastics, first answer | Bioplastics, final label | Decision |
+|---|---|---|---|
+| New v4 keywords | 19 / 20 | 19 / 20 | kept |
+| A61L27/58 | 9 / 20 | 8 / 20 | moved to broad |
+
+How it was done, to state in the appendix: the labelling was talked through with Claude, which explained
+terms and gave its view after each answer. On 7 of the 40 families the labeller changed his answer after
+hearing that view, so the final labels equal Claude's view on all 40; the first answers agree with it on 33.
+Both decisions are the same with either set. The A61L27/58 zeros are cells, ceramics, metals, natural gels
+and devices whose material is not stated. The labels belong to these families, not to a query version.
+
+**Query v5, PROD, 11 Nov 2026** (A61L27/58 moved to broad). Its families enter only with a context word,
+and the medical segment's broad codes also accept "resorbab" and "absorbab" (`broad_context`), which
+medical texts use; they are not added to the shared list, where "absorbable" would let superabsorbent
+cellulose into C08L1/. On the 20 spot-check families of the code, 7 would stay, 6 of them bioplastics, and
+2 of its 8 bioplastics would leave (an in-sample figure: the same families informed the decision).
+
+| | v4 | v5 |
+|---|---|---|
+| Families in the sector | 80,487 | 76,127 (-4,360, all from A61L27/58) |
+| Precision, sector | 73.3% (62.5-84.1%) | 77.3% (67.0-87.5%) |
+| Precision, families analysed | 71.9% (59.9-83.8%) | 76.6% (65.2-88.1%) |
+| Precision, core | 65% (15/23) | 74% (14/19) |
+| Recall, all 589 families | 67.7% | 67.2% |
+| Recall, 3 medical players | 64% (138/214) | 63% (135/214) |
+| Johnson & Johnson families | 280 | 259 |
+
+The precision gain is partly mechanical: 4 more labelled families of the v2/v3 sample left with the code,
+1 of them a bioplastic (11 labelled families are now outside the sector, 2 of them bioplastics). The decision
+itself rests on the spot check and on text support, not on these labels.
+
+Segments in v5 (one per family, most reliable route first): PLA and polyhydroxy acids 43,331 (18,037 core,
+25,294 keyword), medical resorbable 8,131, bio-packaging 7,143, biodegradable general 5,326, bio-sourced
+monomers 4,131, unspecified 3,734, PHA 3,259, natural polymers 1,072. Routes: core 32,110, broad 9,170,
+keyword only 34,847.
+
+**Labelling rule to settle.** Crosslinked natural gels are read two ways: the rule for modified natural
+biomaterials in medicine says 1, the rule for natural-polymer hydrogels says 0 (the v2 labels gave 1 to
+crosslinked hyaluronate microspheres; the spot check gave 0 to a crosslinked collagen and a polynucleotide
+gel). Decide which rule wins, and write it in `docs/labelling_guide.md`.
+
 ## 5. Decisions for the team
 
 - **Pharma excipients.** Cellulose derivatives in tablet coatings sit in C08L1/ and in A61K. They are

@@ -123,6 +123,30 @@ def test_sector_query_routes(extract, db):
     assert found == EXPECTED
 
 
+def test_segment_context_words_apply_to_that_segment_only(extract, db):
+    cfg = load_config()
+    db.add_all([
+        TLS201_APPLN(appln_id=200, docdb_family_id=20, earliest_filing_year=2015),
+        TLS202_APPLN_TITLE(appln_id=200, appln_title="Implant of absorbable material", appln_title_lg="en"),
+        TLS203_APPLN_ABSTR(appln_id=200, appln_abstract=""),
+        TLS224_APPLN_CPC(appln_id=200, cpc_class_symbol="A61L  27/58"),
+        TLS201_APPLN(appln_id=210, docdb_family_id=21, earliest_filing_year=2015),
+        TLS202_APPLN_TITLE(appln_id=210, appln_title="Absorbable cellulose powder", appln_title_lg="en"),
+        TLS203_APPLN_ABSTR(appln_id=210, appln_abstract=""),
+        TLS224_APPLN_CPC(appln_id=210, cpc_class_symbol="C08L   1/02"),
+        TLS201_APPLN(appln_id=220, docdb_family_id=22, earliest_filing_year=2015),
+        TLS202_APPLN_TITLE(appln_id=220, appln_title="Calcium granules for bone", appln_title_lg="en"),
+        TLS203_APPLN_ABSTR(appln_id=220, appln_abstract=""),
+        TLS224_APPLN_CPC(appln_id=220, cpc_class_symbol="A61L  27/58"),
+    ])
+    db.commit()
+    first, *rest = extract.sector_queries(db, cfg)
+    found = {fam: route for fam, _segment, route in first.union_all(*rest).all()}
+    assert found.get(20) == "broad"          # A61L27/58 with "absorbable": in, by the medical context word
+    assert 21 not in found                   # "absorbable" does not open the cellulose class
+    assert 22 not in found                   # A61L27/58 without any context word: out
+
+
 def test_keyword_families_get_the_segment_of_their_keyword(extract, db):
     first, *rest = extract.sector_queries(db, load_config())
     rows = first.union_all(*rest).all()

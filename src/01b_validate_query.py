@@ -13,6 +13,7 @@ Labelling: a shared sheet that says who labels what, then agreement between labe
     python src/01b_validate_query.py terms      # writes validation/candidate_terms.csv
     python src/01b_validate_query.py names      # PATSTAT spellings of the candidate players, caught or not
     python src/01b_validate_query.py plasticizers   # families in only because "...plastic" matched "...plasticizer"
+    python src/01b_validate_query.py spot       # writes validation/spot_check.csv: families to label by hand
     python src/01b_validate_query.py split      # writes validation/labelling_sheet.csv (local)
     python src/01b_validate_query.py agree      # labelling_sheet.csv -> sample_labelled.csv (local)
 """
@@ -95,6 +96,29 @@ def plasticizer_only(texts, rows, keywords):
     lost = [b - a for b, a in zip(before, after)]
     out = kw.assign(lost=[", ".join(sorted(l)) for l in lost], left=[len(a) for a in after])
     return out[out["lost"].ne("") & out["left"].eq(0)]
+
+
+def spot_sample(texts, rows, cpc, analysed_ids, code, keywords, new_keywords, n, seed):
+    """Two groups of families to label, drawn among the families the analysis uses:
+    `code`: families carrying the CPC code; `new keywords`: keyword-only families that the keywords
+    added in v4 let in (their text has a new keyword and none of the older ones).
+    Only families with an English abstract, so the labeller reads the text the query read.
+    """
+    texts = texts[texts["docdb_family_id"].isin(analysed_ids) & texts["appln_abstract"].notna()]
+    texts = texts.sort_values("docdb_family_id")
+    with_code = cpc.loc[cpc["cpc"].str.replace(" ", "").str.startswith(code.replace(" ", "")), "docdb_family_id"]
+    by_code = rows.loc[rows["route"].ne("keyword"), "docdb_family_id"]
+    lower = (texts["appln_title"].fillna("") + " " + texts["appln_abstract"].fillna("")).str.lower()
+    old = [k.lower() for k in keywords if k not in new_keywords]
+    new = [k.lower() for k in new_keywords]
+    is_new = lower.map(lambda s: any(k in s for k in new) and not any(k in s for k in old))
+    groups = {
+        code: texts[texts["docdb_family_id"].isin(with_code)],
+        "new keywords": texts[is_new & ~texts["docdb_family_id"].isin(by_code)],
+    }
+    picked = [g.sample(n=min(n, len(g)), random_state=seed).assign(group=name) for name, g in groups.items()]
+    sample = pd.concat(picked).sample(frac=1, random_state=seed).reset_index(drop=True)
+    return sample[["docdb_family_id", "group", "appln_title", "appln_abstract"]], {k: len(g) for k, g in groups.items()}
 
 
 def recall_table(known):
@@ -198,6 +222,26 @@ def plasticizers(cfg):
     print(found[["docdb_family_id", "appln_title"]].head(20).to_string(index=False, max_colwidth=100))
     out = VALIDATION_DIR / "plasticizer_only.csv"
     found.to_csv(out, index=False)
+    print(f"-> {out}")
+
+
+def spot(cfg):
+    env = cfg["env"].lower()
+    path = DATA_DIR / "raw" / f"text_{env}.parquet"
+    if not path.exists():
+        sys.exit("Run `python src/01_extract.py text` first")
+    rows = load_sector_rows(cfg)
+    raw = pd.read_parquet(DATA_DIR / "raw" / f"families_{env}.parquet")
+    analysed = in_window(family_routes(rows), raw, cfg["years"])["docdb_family_id"]
+    spec = cfg["validation"]["spot_check"]
+    sample, sizes = spot_sample(
+        pd.read_parquet(path), rows, pd.read_parquet(DATA_DIR / "raw" / f"cpc_{env}.parquet"), analysed,
+        spec["code"], cfg["keywords"], spec["new_keywords"], spec["per_group"], cfg["validation"]["seed"],
+    )
+    print("Families to draw from (in the analysis, with an English abstract):", sizes)
+    print(sample["group"].value_counts().to_string())
+    out = VALIDATION_DIR / "spot_check.csv"
+    sample.to_csv(out, index=False)
     print(f"-> {out}")
 
 
@@ -478,6 +522,7 @@ def main():
         "agree": check_agreement,
         "names": candidate_names,
         "plasticizers": plasticizers,
+        "spot": spot,
     }
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command not in commands:

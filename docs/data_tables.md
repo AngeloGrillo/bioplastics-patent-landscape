@@ -139,7 +139,16 @@ Superseded by the query v4 run below.
 44,102 applicants after harmonisation from 56,475 PATSTAT names, 178 families with no applicant;
 J&J on 280 families (224 in v3: the medical keywords add its resorbable devices). CPC 549,561 rows,
 citations 618,470 forward and 696,170 backward, cited and citing CPC about 1.53 million rows each,
-first patent 56,475 applicants. These are the numbers Steps 1-6 start from.
+first patent 56,475 applicants. Superseded by the query v5 run below.
+
+## Query v5 run, PROD, 11 Nov 2026
+
+76,127 sector families (query v5, `docs/sector_query.md`); 71,907 families of invention patents,
+63,462 in 2000-2025 (8,445 outside the window dropped; 13,236 in the truncated years 2023-2025);
+41,832 applicants after harmonisation from 53,681 PATSTAT names, 168 families with no applicant;
+J&J on 259 families. CPC 497,725 rows, citations 587,317 forward and 647,511 backward, cited CPC
+1,419,560 and citing CPC 1,458,292 rows, first patent 53,681 applicants. These are the numbers Steps 1-6
+start from.
 
 ## Open points
 
