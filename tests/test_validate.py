@@ -22,6 +22,15 @@ def test_hand_decisions_survive_a_rerun_of_agree():
     out = validate.keep_resolved(sheet, previous)
     assert out["is_bioplastic"].tolist() == [1, 0]
     assert out.loc[1, "note"] == "resolved 0"
+    assert out.loc[1, "decision"] == "team"
+
+
+def test_an_old_label_on_a_new_disagreement_stays_provisional():
+    sheet = pd.DataFrame({"docdb_family_id": [1], "note": ["new doubt"], "is_bioplastic": [None]})
+    previous = pd.DataFrame({"docdb_family_id": [1], "is_bioplastic": [1], "note": ["Claude: film"], "decision": ["agreed"]})
+    out = validate.keep_resolved(sheet, previous)
+    assert out.loc[0, "is_bioplastic"] == 1 and out.loc[0, "decision"] == "provisional"
+    assert out.loc[0, "note"] == "new doubt"                 # not a team decision: the old note is not carried
 
 
 def test_labels_follow_the_current_query():

@@ -412,14 +412,24 @@ def consensus(sheet):
 
 
 def keep_resolved(sheet, previous):
-    """Families decided by hand in a previous sample_labelled.csv keep that decision (and its note)
-    while the labellers still disagree on them, so a rerun of `agree` does not undo the discussion."""
+    """Labels for the families the labellers disagree on, taken from a previous sample_labelled.csv.
+
+    A family the team decided ("team" in `decision`, or "resolved" in the note of older files) keeps that
+    decision and its note, so a rerun of `agree` does not undo the discussion. A family with only an
+    older label keeps it as "provisional": usable by `evaluate`, but still to be discussed.
+    """
     previous = previous.set_index("docdb_family_id")
+    if "decision" not in previous:
+        previous["decision"] = ""
+    team = previous["decision"].fillna("").eq("team") | previous["note"].fillna("").str.contains("resolved")
     ids = sheet["docdb_family_id"]
-    decided = sheet["is_bioplastic"].isna() & ids.map(previous["is_bioplastic"]).notna()
+    disputed = sheet["is_bioplastic"].isna() & ids.map(previous["is_bioplastic"]).notna()
+    decided = disputed & ids.map(team).fillna(False).astype(bool)
     sheet = sheet.copy()
-    sheet.loc[decided, "is_bioplastic"] = ids[decided].map(previous["is_bioplastic"])
+    sheet.loc[disputed, "is_bioplastic"] = ids[disputed].map(previous["is_bioplastic"])
     sheet.loc[decided, "note"] = ids[decided].map(previous["note"])
+    sheet.loc[disputed, "decision"] = "provisional"
+    sheet.loc[decided, "decision"] = "team"
     return sheet
 
 
@@ -464,13 +474,15 @@ def check_agreement(cfg):
 
     out = VALIDATION_DIR / "sample_labelled.csv"
     sheet["is_bioplastic"] = consensus(sheet)
+    sheet["decision"] = sheet["is_bioplastic"].notna().map({True: "agreed", False: ""})
     if out.exists():
         sheet = keep_resolved(sheet, pd.read_csv(out))
-    open_rows = sheet[sheet["is_bioplastic"].isna()]
+    open_rows = sheet[sheet["is_bioplastic"].isna() | sheet["decision"].eq("provisional")]
     if len(open_rows):
-        print(f"\n{len(open_rows)} families without a shared label and not decided yet: decide them, then fill")
-        print("is_bioplastic in sample_labelled.csv by hand (write the reason in note).")
-        print(open_rows[["docdb_family_id", "appln_title"]].to_string(index=False, max_colwidth=80))
+        print(f"\n{len(open_rows)} families the labellers disagree on and the team has not decided:")
+        print("decide them, then set is_bioplastic and decision = team in sample_labelled.csv (reason in note).")
+        print("A provisional label (from before) is kept meanwhile.")
+        print(open_rows[["docdb_family_id", "appln_title", "is_bioplastic"]].to_string(index=False, max_colwidth=70))
     sample = pd.read_csv(VALIDATION_DIR / "sample_to_label.csv")[["docdb_family_id", "route", "segment"]]
     sample.merge(sheet, on="docdb_family_id").to_csv(out, index=False)
     print(f"-> {out}")

@@ -72,7 +72,10 @@ would push the label one way. Judge the text only.
    `python src/01b_validate_query.py agree`. It reports agreement and Cohen's kappa over all pairs of
    labels, lists the families without a shared label, and writes `validation/sample_labelled.csv`.
 5. **Resolve.** Decide the open families together and fill `is_bioplastic` in `sample_labelled.csv`,
-   with the reason in `note`. Then `python src/01b_validate_query.py evaluate`.
+   with `decision` = `team` and the reason in `note`. Then `python src/01b_validate_query.py evaluate`.
+   `decision` says where each label comes from: `agreed` (all labellers agree), `team` (decided
+   together; kept when `agree` runs again) or `provisional` (labellers disagree and the team has not
+   decided yet: an older label is kept so `evaluate` still runs).
 
 Report agreement and kappa in the appendix: they show the labels are reproducible. As a rule of thumb,
 a kappa above 0.6 is substantial agreement; below 0.4, the rules need rewriting before the numbers count.
@@ -97,3 +100,34 @@ nine (reported by D'Ettorre). Agreement per pair, from `01b_validate_query.py ag
 How to report it: D'Ettorre's round was the calibration, run while the rules were being fixed, and its
 three disagreements led to the written rules; Grillo's round, after the rules, agrees fully with the
 labels used. Nine rows are few, so kappa 1.00 has a wide margin: state both rounds and the sample size.
+
+## Second check: Zare Maivan, 15 Nov 2026
+
+Zare Maivan labelled her 31 rows of the sheet (the 9 `all` rows, her own block and two cross-checks)
+blind, then re-read this guide and changed 3 labels. Both rounds are kept: `first_zaremaivan` (first
+answers) and `label_zaremaivan` (final), with her notes in `note_zaremaivan`.
+
+| Labels compared with the ones in use | Rows | Agreement | Kappa |
+|---|---|---|---|
+| First round, blind | 31 | 71% (22) | **0.37** |
+| After re-reading the guide | 31 | 81% (25) | 0.59 |
+| Final, on the 9 calibration rows | 9 | 100% | 1.00 |
+
+Report the first round as the independent figure: fair agreement, below the 0.4 mark above. The six
+families still in disagreement are not scattered: in all six she says 0 and the labels in use say 1, and
+they point to rules this guide does not settle yet. They stay `provisional` in `sample_labelled.csv`
+until the team decides.
+
+## Rules to settle (15 Nov 2026)
+
+| Family | Labels: in use / Zare Maivan | The question it raises |
+|---|---|---|
+| Biodegradable device for temporary angioplasty | 1 / 0 | A device, film or material called "biodegradable" whose polymer is not named: bioplastic or not? |
+| Biodegradable film for cigarette packaging | 1 / 0 | same |
+| Biodegradable material (barrier for packaging) | 1 / 0 | same |
+| Cross-linked sodium hyaluronate microspheres | 1 / 0 | Crosslinked natural gels: the rule on modified natural biomaterials says 1, the rule on natural-polymer hydrogels says 0. Karayaz's spot check (`docs/sector_query.md`) met the same conflict |
+| Method for evaluating crystal nucleator concentration in PLA resin | 1 / 0 | A measuring or testing method made for a bioplastic: a process "to make or process" it, or not? |
+| One-piece food container from a starch-based composite | 1 / 0 | A named bio material, but the invention is the container's shape: where does "the material is the point" stop? |
+
+Decide each question once, write the answer in the table of borderline cases above, then relabel the
+six families with `decision` = `team`.

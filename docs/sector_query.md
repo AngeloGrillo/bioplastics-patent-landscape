@@ -370,3 +370,10 @@ gel). Decide which rule wins, and write it in `docs/labelling_guide.md`.
   https://doi.org/10.1016/j.wpi.2024.102298
 - Sarkar, & Bandyopadhyay (2025). Patenting trends in biodegradable implant: An analysis. *World Patent
   Information*, 82, 102378. https://doi.org/10.1016/j.wpi.2025.102378 (medical segment; not read yet)
+
+**Human check of the labels, 15 Nov 2026.** Zare Maivan labelled 31 families of the precision sample
+blind: agreement with the labels in use 71%, kappa 0.37 (0.59 after she re-read the guide). Until now
+the final labels equalled Claude's on all 99 families and humans had checked 9 (Grillo's point in his
+review); her round triples the human check. The six families still in disagreement, all labelled 1 in use
+and 0 by her, open three rules (`docs/labelling_guide.md`, "Rules to settle"). If the team sides with her
+on all six, 6 bioplastics of the sample become non-bioplastics: rerun `evaluate` after the decision.
