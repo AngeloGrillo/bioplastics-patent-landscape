@@ -11,6 +11,9 @@ Labelling: a shared sheet that says who labels what, then agreement between labe
     python src/01b_validate_query.py evaluate   # reads validation/sample_labelled.csv
     python src/01b_validate_query.py codes      # writes validation/code_support.csv
     python src/01b_validate_query.py terms      # writes validation/candidate_terms.csv
+    python src/01b_validate_query.py names      # PATSTAT spellings of the candidate players, caught or not
+    python src/01b_validate_query.py plasticizers   # families in only because "...plastic" matched "...plasticizer"
+    python src/01b_validate_query.py spot       # writes validation/spot_check.csv: families to label by hand
     python src/01b_validate_query.py split      # writes validation/labelling_sheet.csv (local)
     python src/01b_validate_query.py agree      # labelling_sheet.csv -> sample_labelled.csv (local)
 """
@@ -35,15 +38,102 @@ def load_sector_rows(cfg):
 def family_routes(rows):
     """One row per family; a family caught by several routes is assigned to the most reliable one."""
     order = {"core": 0, "broad": 1, "keyword": 2}
-    rows = rows.assign(rank=rows["route"].map(order)).sort_values("rank")
+    # ties broken by name, so a family's route and segment do not depend on the order the database
+    # returned the rows ("unspecified" sorts after the material segments)
+    rows = rows.assign(rank=rows["route"].map(order)).sort_values(["rank", "segment", "docdb_family_id"], kind="stable")
     return rows.drop_duplicates("docdb_family_id")[["docdb_family_id", "route", "segment"]]
 
 
 def stratified_sample(families, n, seed):
     """Equal share of the sample per route, so the risky routes (broad, keyword) are measured too."""
     per_route = max(1, n // families["route"].nunique())
-    shuffled = families.sample(frac=1, random_state=seed)
+    # sorted first: the database returns rows in no fixed order, and the seed only repeats a sample
+    # if the input order is the same
+    shuffled = families.sort_values("docdb_family_id").sample(frac=1, random_state=seed)
     return shuffled.groupby("route").head(per_route).reset_index(drop=True)
+
+
+def in_window(families, raw_families, years):
+    """The families the analysis uses: patents of invention (the `families` table keeps only those)
+    with a priority year inside the window."""
+    kept = raw_families.loc[raw_families["year"].between(years["min"], years["max"]), "docdb_family_id"]
+    return families[families["docdb_family_id"].isin(kept)]
+
+
+def best_text(texts, text_col, lang_col):
+    """One text per family: English first, then the longest, so a blank or short member is not chosen."""
+    rows = texts.dropna(subset=[text_col])
+    rows = rows[rows[text_col].str.strip().ne("")]
+    rows = rows.assign(is_en=rows[lang_col].eq("en"), length=rows[text_col].str.len())
+    rows = rows.sort_values(["is_en", "length", text_col], ascending=[False, False, True], kind="stable")
+    return rows.drop_duplicates("docdb_family_id").set_index("docdb_family_id")[text_col]
+
+
+def player_of(names, patterns):
+    """The benchmark pattern (SQL LIKE, e.g. NOVAMONT%) each applicant name matched first."""
+    regexes = {p: "^" + re.escape(p).replace("%", ".*").replace("_", ".") + "$" for p in patterns}
+    out = pd.Series(pd.NA, index=names.index, dtype="object")
+    for pattern, regex in regexes.items():
+        out = out.where(out.notna() | ~names.str.match(regex), pattern)
+    return out
+
+
+def plasticizer_only(texts, rows, keywords):
+    """Keyword families that are in the sector only because a keyword such as "biodegradable plastic"
+    or "bioplastic" matched inside "plasticizer" ("biodegradable plasticizer", "bioplasticiser").
+
+    texts: one title and abstract per family; rows: the sector rows (family, segment, route).
+    Families that also enter by a CPC code (core or broad) are left out: the code keeps them in.
+    Returns those families with the keywords that matched only inside "plasticizer".
+    """
+    by_code = rows.loc[rows["route"].ne("keyword"), "docdb_family_id"]
+    kw = texts[~texts["docdb_family_id"].isin(by_code)]
+    text = (kw["appln_title"].fillna("") + " " + kw["appln_abstract"].fillna("")).str.lower()
+    masked = text.str.replace(r"plastici[sz]", "\u00a7", regex=True)     # "plasticizer" can no longer match "plastic"
+    terms = [t.lower() for t in keywords]
+    before = text.map(lambda s: {t for t in terms if t in s})
+    after = masked.map(lambda s: {t for t in terms if t in s})
+    lost = [b - a for b, a in zip(before, after)]
+    out = kw.assign(lost=[", ".join(sorted(l)) for l in lost], left=[len(a) for a in after])
+    return out[out["lost"].ne("") & out["left"].eq(0)]
+
+
+def spot_sample(texts, rows, cpc, analysed_ids, code, keywords, new_keywords, n, seed):
+    """Two groups of families to label, drawn among the families the analysis uses:
+    `code`: families carrying the CPC code; `new keywords`: keyword-only families that the keywords
+    added in v4 let in (their text has a new keyword and none of the older ones).
+    Only families with an English abstract, so the labeller reads the text the query read.
+    """
+    texts = texts[texts["docdb_family_id"].isin(analysed_ids) & texts["appln_abstract"].notna()]
+    texts = texts.sort_values("docdb_family_id")
+    with_code = cpc.loc[cpc["cpc"].str.replace(" ", "").str.startswith(code.replace(" ", "")), "docdb_family_id"]
+    by_code = rows.loc[rows["route"].ne("keyword"), "docdb_family_id"]
+    lower = (texts["appln_title"].fillna("") + " " + texts["appln_abstract"].fillna("")).str.lower()
+    old = [k.lower() for k in keywords if k not in new_keywords]
+    new = [k.lower() for k in new_keywords]
+    is_new = lower.map(lambda s: any(k in s for k in new) and not any(k in s for k in old))
+    groups = {
+        code: texts[texts["docdb_family_id"].isin(with_code)],
+        "new keywords": texts[is_new & ~texts["docdb_family_id"].isin(by_code)],
+    }
+    picked = [g.sample(n=min(n, len(g)), random_state=seed).assign(group=name) for name, g in groups.items()]
+    sample = pd.concat(picked).sample(frac=1, random_state=seed).reset_index(drop=True)
+    return sample[["docdb_family_id", "group", "appln_title", "appln_abstract"]], {k: len(g) for k, g in groups.items()}
+
+
+def recall_table(known):
+    """Recall per player, overall, and without each player in turn.
+
+    known: one row per family, with "player" and "caught" (bool). A benchmark player whose portfolio
+    is not all bioplastics pulls recall down for reasons that are not the query's: leaving each one
+    out in turn shows how much the overall figure rests on a single company.
+    """
+    table = known.groupby("player")["caught"].agg(caught="sum", families="size")
+    table["recall"] = table["caught"] / table["families"]
+    total_caught, total = table["caught"].sum(), table["families"].sum()
+    table["recall_without"] = (total_caught - table["caught"]) / (total - table["families"])
+    table.loc["all"] = [total_caught, total, total_caught / total, float("nan")]
+    return table
 
 
 def family_texts(patstat, db, family_ids):
@@ -56,14 +146,20 @@ def family_texts(patstat, db, family_ids):
             TLS202_APPLN_TITLE.appln_title,
             TLS202_APPLN_TITLE.appln_title_lg,
             TLS203_APPLN_ABSTR.appln_abstract,
+            TLS203_APPLN_ABSTR.appln_abstract_lg,
         )
         .outerjoin(TLS202_APPLN_TITLE, TLS201_APPLN.appln_id == TLS202_APPLN_TITLE.appln_id)
         .outerjoin(TLS203_APPLN_ABSTR, TLS201_APPLN.appln_id == TLS203_APPLN_ABSTR.appln_id)
         .filter(TLS201_APPLN.docdb_family_id.in_([int(f) for f in family_ids]))
     )
     texts = patstat.df(q)
-    texts = texts.assign(is_en=texts["appln_title_lg"].eq("en")).sort_values("is_en", ascending=False)
-    return texts.drop_duplicates("docdb_family_id")[["docdb_family_id", "appln_title", "appln_abstract"]]
+    # title and abstract chosen apart: the English title of one application often comes with no
+    # abstract, while another application of the family has the English abstract
+    ids = pd.DataFrame({"docdb_family_id": texts["docdb_family_id"].unique()})
+    return ids.assign(
+        appln_title=ids["docdb_family_id"].map(best_text(texts, "appln_title", "appln_title_lg")),
+        appln_abstract=ids["docdb_family_id"].map(best_text(texts, "appln_abstract", "appln_abstract_lg")),
+    )
 
 
 def make_sample(cfg):
@@ -76,6 +172,77 @@ def make_sample(cfg):
     sample.to_csv(out, index=False)
     print(f"{len(sample)} families to label -> {out}")
     print("Fill is_bioplastic with 1/0, save as validation/sample_labelled.csv")
+
+
+def player_families(db, cfg, patterns):
+    """Families of applicants whose name matches one of the LIKE patterns, in the time window."""
+    from sqlalchemy import or_
+    from epo.tipdata.patstat.database.models import TLS201_APPLN, TLS206_PERSON, TLS207_PERS_APPLN
+
+    return (
+        db.query(TLS201_APPLN.docdb_family_id, TLS206_PERSON.psn_name)
+        .join(TLS207_PERS_APPLN, TLS201_APPLN.appln_id == TLS207_PERS_APPLN.appln_id)
+        .join(TLS206_PERSON, TLS207_PERS_APPLN.person_id == TLS206_PERSON.person_id)
+        .filter(TLS207_PERS_APPLN.applt_seq_nr > 0)
+        .filter(TLS201_APPLN.earliest_filing_year.between(cfg["years"]["min"], cfg["years"]["max"]))
+        .filter(or_(*(TLS206_PERSON.psn_name.like(p) for p in patterns)))
+        .distinct()
+    )
+
+
+def candidate_names(cfg):
+    """How the candidate players are spelled in PATSTAT, how many families each name has, and how many
+    the query catches: read before adding a pattern to known_players (a pattern can catch strangers)."""
+    patterns = cfg["validation"].get("candidate_players", [])
+    if not patterns:
+        sys.exit("No validation.candidate_players in config/sector.yaml")
+    sector = load_sector_rows(cfg)["docdb_family_id"]
+    with patstat_session(cfg) as (patstat, db):
+        found = patstat.df(player_families(db, cfg, patterns))
+    found["caught"] = found["docdb_family_id"].isin(sector)
+    found["player"] = player_of(found["psn_name"], patterns)
+    names = found.groupby(["player", "psn_name"])["caught"].agg(caught="sum", families="size")
+    print(names.to_string())
+    print()
+    print(recall_table(found.drop_duplicates("docdb_family_id")).round(3).to_string())
+
+
+def plasticizers(cfg):
+    path = DATA_DIR / "raw" / f"text_{cfg['env'].lower()}.parquet"
+    if not path.exists():
+        sys.exit("Run `python src/01_extract.py text` first: it downloads the English titles and abstracts")
+    texts, rows = pd.read_parquet(path), load_sector_rows(cfg)
+    found = plasticizer_only(texts, rows, cfg["keywords"])
+    keyword_only = rows.groupby("docdb_family_id")["route"].agg(set).map(lambda r: r == {"keyword"})
+    covered = texts["docdb_family_id"].isin(keyword_only[keyword_only].index).sum()
+    print(f"Keyword-only families with an English abstract: {covered:,} of {keyword_only.sum():,}")
+    print(f"In the sector only through a plasticizer: {len(found):,}")
+    print(found["lost"].value_counts().to_string())
+    print()
+    print(found[["docdb_family_id", "appln_title"]].head(20).to_string(index=False, max_colwidth=100))
+    out = VALIDATION_DIR / "plasticizer_only.csv"
+    found.to_csv(out, index=False)
+    print(f"-> {out}")
+
+
+def spot(cfg):
+    env = cfg["env"].lower()
+    path = DATA_DIR / "raw" / f"text_{env}.parquet"
+    if not path.exists():
+        sys.exit("Run `python src/01_extract.py text` first")
+    rows = load_sector_rows(cfg)
+    raw = pd.read_parquet(DATA_DIR / "raw" / f"families_{env}.parquet")
+    analysed = in_window(family_routes(rows), raw, cfg["years"])["docdb_family_id"]
+    spec = cfg["validation"]["spot_check"]
+    sample, sizes = spot_sample(
+        pd.read_parquet(path), rows, pd.read_parquet(DATA_DIR / "raw" / f"cpc_{env}.parquet"), analysed,
+        spec["code"], cfg["keywords"], spec["new_keywords"], spec["per_group"], cfg["validation"]["seed"],
+    )
+    print("Families to draw from (in the analysis, with an English abstract):", sizes)
+    print(sample["group"].value_counts().to_string())
+    out = VALIDATION_DIR / "spot_check.csv"
+    sample.to_csv(out, index=False)
+    print(f"-> {out}")
 
 
 def check_recall(cfg):
@@ -96,6 +263,9 @@ def check_recall(cfg):
         caught = known["docdb_family_id"].isin(load_sector_rows(cfg)["docdb_family_id"])
         print(f"Recall on known players: {caught.mean():.1%} of {len(known)} families")
         print(known.assign(caught=caught).groupby("psn_name")["caught"].agg(["mean", "size"]).to_string())
+        by_player = known.assign(caught=caught, player=player_of(known["psn_name"], cfg["validation"]["known_players"]))
+        print("\nBy player (recall_without: overall recall if that player left the benchmark)")
+        print(recall_table(by_player).round(3).to_string())
 
         missed = known[~caught]
         missed = missed.merge(family_texts(patstat, db, missed["docdb_family_id"]), how="left")
@@ -325,7 +495,17 @@ def evaluate(cfg):
     if len(gone):
         print(f"{len(gone)} labelled families are no longer in the sector, "
               f"{int(gone['is_bioplastic'].sum())} of them bioplastics")
+    print(f"Sector as extracted ({len(families):,} families)")
     print(route_precision(current, families["route"].value_counts()).to_string())
+
+    # the analysis keeps patents of invention with a priority year in the window: weigh the routes as
+    # they are there, and use only the labelled families that are there
+    raw = pd.read_parquet(DATA_DIR / "raw" / f"families_{cfg['env'].lower()}.parquet")
+    analysed = in_window(families, raw, cfg["years"])
+    used = current[current["docdb_family_id"].isin(analysed["docdb_family_id"])]
+    print(f"\nFamilies the analysis uses ({len(analysed):,}; {len(current) - len(used)} labelled families "
+          f"fall outside: before {cfg['years']['min']} or utility models only)")
+    print(route_precision(used, analysed["route"].value_counts()).to_string())
 
 
 def main():
@@ -340,6 +520,9 @@ def main():
         "terms": term_gain,
         "split": make_sheet,
         "agree": check_agreement,
+        "names": candidate_names,
+        "plasticizers": plasticizers,
+        "spot": spot,
     }
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command not in commands:

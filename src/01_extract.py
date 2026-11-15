@@ -74,10 +74,14 @@ def sector_queries(db, cfg):
                 .filter(symbol_prefix_condition(TLS224_APPLN_CPC.cpc_class_symbol, codes[route]))
             )
             if route == "broad":
-                q = with_text(q).filter(text_matches(cfg["context_keywords"]))
+                context = cfg["context_keywords"] + codes.get("broad_context", [])
+                q = with_text(q).filter(text_matches(context))
             queries.append(q.distinct())
-    if cfg["keywords"]:
-        queries.append(with_text(select("unassigned", "keyword")).filter(text_matches(cfg["keywords"])).distinct())
+    by_segment = {}
+    for term, segment in cfg["keyword_segment"].items():
+        by_segment.setdefault(segment, []).append(term)
+    for segment, terms in by_segment.items():
+        queries.append(with_text(select(segment, "keyword")).filter(text_matches(terms)).distinct())
     return queries
 
 

@@ -90,3 +90,12 @@ def test_route_precision_weights_routes_by_size():
     assert table.loc["core", "precision"] == pytest.approx(1.0)
     assert table.loc["keyword", "precision"] == pytest.approx(0.25)
     assert table.loc["all", "precision"] == pytest.approx(0.9 * 1.0 + 0.1 * 0.25)
+
+
+def test_route_precision_gives_the_overall_figure_an_interval():
+    labelled = pd.DataFrame({"route": ["core"] * 23 + ["broad"] * 36 + ["keyword"] * 33,
+                             "is_bioplastic": [1] * 15 + [0] * 8 + [1] * 22 + [0] * 14 + [1] * 28 + [0] * 5})
+    sizes = pd.Series({"core": 38596, "broad": 7375, "keyword": 32248})
+    row = route_precision(labelled, sizes).loc["all"]
+    assert round(row["precision"], 3) == 0.729               # the v3 figure in docs/sector_query.md
+    assert 0.60 < row["ci_low"] < 0.64 and 0.82 < row["ci_high"] < 0.86

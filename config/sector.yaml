@@ -4,7 +4,7 @@
 
 team: 31
 sector: Bioplastics
-client: Johnson & Johnson
+client_name: Johnson & Johnson   # for titles; `client` below is the applicant name used in the data
 
 # ---------------------------------------------------------------- environment
 env: PROD                    # developed on TEST; PROD since 27 Oct 2026 (query checked on TEST)
@@ -50,9 +50,13 @@ segments:
     core:
       - A61L17/105           # sutures of polyesters other than glycolic/lactic (e.g. polydioxanone)
       - A61L17/12            # sutures of glycolic or lactic acid (co)polymers
-      - A61L27/58            # prostheses: materials at least partially resorbable by the body
       - A61L31/148           # other surgical articles: materials resorbable by the body
       - A61L15/62            # dressings: compostable, hydrosoluble or hydrodegradable materials
+    broad:                   # moved from core on 11 Nov 2026 (v5): hand spot check 8-10 of 20 bioplastics,
+      - A61L27/58            # text support 30%; its zeros are cells, ceramics, metals, natural gels
+    broad_context:           # extra context words for this segment's broad codes only: medical texts say
+      - resorbab             # "resorbable"/"absorbable"; not added to the shared list, where "absorbable"
+      - absorbab             # would let superabsorbent cellulose into C08L1/
   natural_polymers:          # modified cellulose, starch and other natural polymers
     broad:                   # also used for pharma excipients, paper, adhesives: needs a keyword
       - C08L1/               # compositions of cellulose and its derivatives
@@ -92,6 +96,29 @@ keywords:
   - aliphatic-aromatic polyester   # PBAT-type biodegradable copolyesters
   - aliphatic-aromatic copolyester
   - biodegradable thermoplastic
+  # Added 11 Nov 2026 (query v4) after `terms` screens and the recall misses of the medical players
+  # (docs/sector_query.md): other spellings of PLA, biodegradable polyesters named as such, and the
+  # words of resorbable medical polymers ("absorbable", not only "bioabsorbable")
+  - poly-l-lactic
+  - poly (lactic
+  - poly(l-lactic
+  - biodegradable polyester
+  - biodegradable copolyester
+  - resorbable polymer       # also matches "bioresorbable polymer"
+  - absorbable polymer       # also matches "bioabsorbable polymer"
+  - polydioxanone
+  - poly-4-hydroxybutyrat    # Tepha's P4HB: "polyhydroxybutyrat" misses the hyphen (14 new, all P4HB implants)
+
+# Segment of the families that enter by a keyword (route stays "keyword"). Keywords not listed here
+# name no material, e.g. "bioplastic": their families go to `unspecified`. Only the segment label
+# changes, not which families are in the sector.
+keyword_segments:
+  pla_polyhydroxy_acids: [polylact, poly(lactic, lactide, glycolide, poly-l-lactic, poly (lactic, poly(l-lactic]
+  medical_resorbable: [resorbable polymer, absorbable polymer, polydioxanone]
+  pha_bio_production: [polyhydroxyalkanoat, polyhydroxybutyrat, poly-4-hydroxybutyrat]
+  bio_sourced_monomers: [polybutylene succinate, poly(butylene succinate, butylene adipate-co-terephthalate,
+                         polyethylene furanoate, bio-based polyethylene, furandicarboxyl,
+                         aliphatic-aromatic polyester, aliphatic-aromatic copolyester]
 
 # Context: only used to confirm families in the broad classes. They must signal
 # "bio" (origin or end of life): generic words like "film" or "plastic" would let in
@@ -123,6 +150,13 @@ validation:
     - BIOME BIOPLASTICS%
     - BIO-ON S%              # not BIO-ON%: it also matches BIO-ONE SCIENTIFIC INSTRUMENT
     - TOTAL CORBION%
+    # Added 11 Nov 2026 (`names`): resorbable medical polymers, the client's own field, and NatureWorks'
+    # former name. TEPHA% also caught a person (TEPHANIE LITTELL), so Tepha is matched by its own names.
+    - TEPHA
+    - TEPHA INC%
+    - POLY-MED%
+    - BEZWADA%
+    - CARGILL DOW%
   # Dropped after reading their missed families (docs/sector_query.md, PROD 27 Oct 2026):
   # AVANTIUM% (lab equipment, catalysis, CO2 electrochemistry) and PURAC% (lactic acid, food
   # preservatives) are not pure players, so their misses say little about the query.
@@ -133,8 +167,26 @@ validation:
   # about half drug delivery and tracers), biodegradable film (701 new, many machines).
   candidate_keywords:
     - biodegradable resin    # the usual Japanese term for bioplastics; 1,574 new, about half noise
-    - biodegradable polyester    # narrower than "biodegradable poly"
-    - biodegradable copolyester
+    # Screened 11 Nov 2026 (8 new families each) and rejected: polycaprolactone (4,832 new, mostly PU
+    # polyols and lists), polyglycolic (656, gels and pipes), biobased plastic (10, all "biobased
+    # plasticizer"), hydroxybutyrat (1,417, chemistry and drugs). Moved to keywords: see above.
+    # Second round, 11 Nov 2026: poly-4-hydroxybutyrat moved to keywords; absorbable polyester (33 new,
+    # mostly water-absorbable fibres) rejected; absorbable copolyester (2 new) too small to matter.
+    # Known noise of "absorbable polymer": "water(-)absorbable polymer" brings 75 and 87 superabsorbent
+    # families (overlapping), at most 162 of its 626, about 0.2% of the sector.
+  # Spot check of query v4 (`01b_validate_query.py spot`): families labelled by hand, blind to the group
+  spot_check:
+    per_group: 20
+    code: A61L27/58          # weakest core code by text support (30%): how many of its families are bioplastics
+    new_keywords: [poly-l-lactic, poly (lactic, poly(l-lactic, biodegradable polyester, biodegradable copolyester,
+                   resorbable polymer, absorbable polymer, polydioxanone, poly-4-hydroxybutyrat]
+  # Candidates for the recall benchmark, checked with `01b_validate_query.py names` before any is added:
+  # medical resorbable polymers (the client's field) and NatureWorks' former name.
+  candidate_players:
+    - TEPHA%
+    - POLY-MED%
+    - BEZWADA%
+    - CARGILL DOW%
 
 # ---------------------------------------------------------------- time
 years:
