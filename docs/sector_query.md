@@ -372,7 +372,7 @@ A family also caught by another route keeps that route.
 | Families in the sector | 76,127 | 80,168 (+4,041 by ipc, 5.0%) |
 | Families analysed (2000-2025, invention patents) | 63,462 | 66,154 (+2,692) |
 | Applicants after harmonisation | 41,832 | 42,570 |
-| Precision, sector (ipc route not labelled) | 77.3% (67.0-87.5%) | same; the ipc route is left out |
+| Precision, sector | 77.3% (67.0-87.5%), ipc route not labelled | 77.6% (67.8-87.3%) with the ipc route; analysed families 76.9% (65.9-87.9%) |
 | Recall, all 589 families | 67.2% | 67.2% |
 | Applicant share CN / JP / US | 28.5 / 18.8 / 16.4% | 28.5 / 20.1 / 15.7% |
 
@@ -392,10 +392,20 @@ before 2016 (75 to 151 a year in 2008-2015, 25 to 70 after) and Chinese ones fal
 the world about 50%. The IPC gap explains only a small part of it; find the cause (a route, a code, a
 change in PATSTAT) before Step 1 reads it as growth.
 
-**To do before freezing v6:** label 30 ipc-route families by hand (`spot` can draw them); if their
-precision is far below the other routes, tighten the route. Families of the ipc route have no CPC
-code, so CPC-based indicators (CPC mix, originality, CPC recombination) are empty for them: use their
-IPC codes there, or leave them out and say so.
+**Hand check of the ipc route (15 Nov 2026).** 30 random families that only the ipc route brings in,
+among the analysed families with an English abstract (`validation/ipc_spot_check_labelled.csv`,
+random_state 31), labelled by Karayaz with the rules of `labelling_guide.md`. 25 of 30 are bioplastics:
+precision 83% (Wilson 95% interval 66-93%), above core (74%) and broad (61%) and close to keyword (85%), so the route stays
+as it is. The 5 misses carry "biodegradable" but are no plastic: a gamma PGA derivative, an amylose and
+fatty acid complex, a water absorbent crosslinked polymer, a surgical method that names no material and
+an antibacterial additive for polyurethane catheters. Claude labelled the same families and differs on
+one (a PEG derivative with an oligo hydroxy acid end: Karayaz 1, Claude 0); on 15 families Karayaz
+heard Claude's view before deciding (`karayaz_before_claude`), so this agreement is not independent.
+On the 15 decided first, both said 1 for all. `evaluate` now reads these labels too, as the ipc stratum.
+
+**Still to do before freezing v6:** families of the ipc route have no CPC code, so CPC-based indicators
+(CPC mix, originality, CPC recombination) are empty for them: use their IPC codes there, or leave them
+out and say so.
 
 ## 5. Decisions for the team
 

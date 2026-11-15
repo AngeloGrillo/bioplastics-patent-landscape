@@ -8,7 +8,7 @@ Labelling: a shared sheet that says who labels what, then agreement between labe
 
     python src/01b_validate_query.py sample     # writes validation/sample_to_label.csv
     python src/01b_validate_query.py recall     # writes validation/known_players_missed.csv
-    python src/01b_validate_query.py evaluate   # reads validation/sample_labelled.csv
+    python src/01b_validate_query.py evaluate   # reads validation/sample_labelled.csv and EXTRA_LABELS
     python src/01b_validate_query.py codes      # writes validation/code_support.csv
     python src/01b_validate_query.py terms      # writes validation/candidate_terms.csv
     python src/01b_validate_query.py names      # PATSTAT spellings of the candidate players, caught or not
@@ -30,6 +30,8 @@ from config import DATA_DIR, ROOT, ensure_dirs, load_config, patstat_session
 from indicators import cohen_kappa, route_precision
 
 VALIDATION_DIR = ROOT / "validation"
+# hand labels of a single route, added to the stratified sample: the ipc route of v6 came after it
+EXTRA_LABELS = ["ipc_spot_check_labelled.csv"]
 
 
 def load_sector_rows(cfg):
@@ -624,8 +626,16 @@ def current_routes(labelled, families):
     return labelled.drop(columns=["route", "segment"], errors="ignore").merge(families, on="docdb_family_id")
 
 
+def load_labels(directory=None):
+    """The stratified sample plus the extra route samples; a family labelled twice keeps its first label."""
+    directory = directory or VALIDATION_DIR
+    files = ["sample_labelled.csv"] + [f for f in EXTRA_LABELS if (directory / f).exists()]
+    labels = pd.concat([pd.read_csv(directory / f) for f in files], ignore_index=True)
+    return labels.drop_duplicates("docdb_family_id")
+
+
 def evaluate(cfg):
-    labelled = pd.read_csv(VALIDATION_DIR / "sample_labelled.csv")
+    labelled = load_labels()
     if labelled["is_bioplastic"].isna().any():
         sys.exit(f"{labelled['is_bioplastic'].isna().sum()} families have no is_bioplastic yet: fill them first")
     families = family_routes(load_sector_rows(cfg))

@@ -202,3 +202,15 @@ def test_family_routes_put_ipc_last():
     rows = pd.DataFrame({"docdb_family_id": [1, 1, 2], "route": ["ipc", "keyword", "ipc"],
                          "segment": ["pla_polyhydroxy_acids", "unspecified", "bio_packaging"]})
     assert validate.family_routes(rows).set_index("docdb_family_id")["route"].to_dict() == {1: "keyword", 2: "ipc"}
+
+
+def test_load_labels_adds_the_route_samples(tmp_path, monkeypatch):
+    pd.DataFrame({"docdb_family_id": [1, 2], "route": "core", "is_bioplastic": [1, 0]}).to_csv(
+        tmp_path / "sample_labelled.csv", index=False)
+    pd.DataFrame({"docdb_family_id": [2, 3], "route": "ipc", "is_bioplastic": [1, 1]}).to_csv(
+        tmp_path / "ipc_spot_check_labelled.csv", index=False)
+    labels = validate.load_labels(tmp_path).set_index("docdb_family_id")
+    assert list(labels.index) == [1, 2, 3]
+    assert labels.loc[2, "is_bioplastic"] == 0              # the stratified sample's label wins
+    monkeypatch.setattr(validate, "EXTRA_LABELS", ["missing.csv"])
+    assert len(validate.load_labels(tmp_path)) == 2         # a missing extra file is skipped
