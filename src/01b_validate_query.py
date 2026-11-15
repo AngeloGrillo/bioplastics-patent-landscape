@@ -14,6 +14,7 @@ Labelling: a shared sheet that says who labels what, then agreement between labe
     python src/01b_validate_query.py names      # PATSTAT spellings of the candidate players, caught or not
     python src/01b_validate_query.py plasticizers   # families in only because "...plastic" matched "...plasticizer"
     python src/01b_validate_query.py spot       # writes validation/spot_check.csv: families to label by hand
+    python src/01b_validate_query.py ipc        # families our codes would catch in IPC but that have no CPC at all
     python src/01b_validate_query.py split      # writes validation/labelling_sheet.csv (local)
     python src/01b_validate_query.py agree      # labelling_sheet.csv -> sample_labelled.csv (local)
 """
@@ -37,7 +38,7 @@ def load_sector_rows(cfg):
 
 def family_routes(rows):
     """One row per family; a family caught by several routes is assigned to the most reliable one."""
-    order = {"core": 0, "broad": 1, "keyword": 2}
+    order = {"core": 0, "broad": 1, "keyword": 2, "ipc": 3}
     # ties broken by name, so a family's route and segment do not depend on the order the database
     # returned the rows ("unspecified" sorts after the material segments)
     rows = rows.assign(rank=rows["route"].map(order)).sort_values(["rank", "segment", "docdb_family_id"], kind="stable")
@@ -119,6 +120,50 @@ def spot_sample(texts, rows, cpc, analysed_ids, code, keywords, new_keywords, n,
     picked = [g.sample(n=min(n, len(g)), random_state=seed).assign(group=name) for name, g in groups.items()]
     sample = pd.concat(picked).sample(frac=1, random_state=seed).reset_index(drop=True)
     return sample[["docdb_family_id", "group", "appln_title", "appln_abstract"]], {k: len(g) for k, g in groups.items()}
+
+
+def code_routes(cfg):
+    """Every core and broad CPC code of the sector, with its segment and route."""
+    return {code: (segment, route) for segment, routes in cfg["segments"].items()
+            for route in ("core", "broad") for code in routes.get(route, [])}
+
+
+def codes_of(symbols, codes):
+    """For each blank-free classification symbol, the sector codes it starts with ("" if none)."""
+    plain = {c: c.replace(" ", "") for c in codes}
+    return symbols.map(lambda s: ",".join(c for c, p in plain.items() if s.startswith(p)))
+
+
+def ipc_candidates(ipc_rows, has_cpc, sector_ids, texts, cfg):
+    """One row per family that one of our codes catches in IPC and that has no CPC code at all.
+
+    ipc_rows: family, blank-free IPC symbol, filing office; has_cpc: families with any CPC code;
+    texts: English title and abstract of some of these families.
+    `would_enter` applies our own rules: a core code enters alone, a broad code needs a sector or
+    context word (plus the segment's own context words) in the English title or abstract.
+    """
+    routes = code_routes(cfg)
+    rows = ipc_rows[~ipc_rows["docdb_family_id"].isin(has_cpc)].copy()
+    rows["codes"] = codes_of(rows["ipc"], list(routes))
+    rows = rows[rows["codes"].ne("")]
+    fam = rows.groupby("docdb_family_id").agg(
+        codes=("codes", lambda c: ",".join(sorted(set(",".join(c).split(","))))),
+        offices=("appln_auth", lambda a: ",".join(sorted(set(a)))),
+    ).reset_index()
+    first_code = fam["codes"].str.split(",")
+    fam["route"] = first_code.map(lambda cs: "core" if any(routes[c][1] == "core" for c in cs) else "broad")
+    fam["in_sector"] = fam["docdb_family_id"].isin(sector_ids)
+    fam = fam.merge(texts, on="docdb_family_id", how="left")
+    text = (fam["appln_title"].fillna("") + " " + fam["appln_abstract"].fillna("")).str.lower()
+    fam["has_text"] = fam["appln_abstract"].notna()
+
+    def context_words(cs):
+        extra = [w for c in cs for w in cfg["segments"][routes[c][0]].get("broad_context", [])]
+        return [w.lower() for w in cfg["keywords"] + cfg["context_keywords"] + extra]
+
+    fam["context"] = [any(w in t for w in context_words(cs)) for t, cs in zip(text, first_code)]
+    fam["would_enter"] = ~fam["in_sector"] & (fam["route"].eq("core") | (fam["has_text"] & fam["context"]))
+    return fam
 
 
 def recall_table(known):
@@ -243,6 +288,88 @@ def spot(cfg):
     out = VALIDATION_DIR / "spot_check.csv"
     sample.to_csv(out, index=False)
     print(f"-> {out}")
+
+
+def ipc_queries(db, cfg, models):
+    """Per sector code: families with it in CPC and in IPC; and the IPC rows of all our codes.
+
+    Both in the analysis window and patents of invention, so the two counts compare like for like.
+    """
+    from sqlalchemy import func, literal
+
+    extract = importlib.import_module("01_extract")
+    A, C, I = models.TLS201_APPLN, models.TLS224_APPLN_CPC, models.TLS209_APPLN_IPC
+    window = (A.earliest_filing_year.between(cfg["years"]["min"], cfg["years"]["max"]),
+              A.ipr_type == cfg["ipr_type"], A.appln_id < extract.FIRST_DUMMY_APPLN)
+    counts = []
+    for code in code_routes(cfg):
+        for scheme, table, column in (("cpc", C, C.cpc_class_symbol), ("ipc", I, I.ipc_class_symbol)):
+            counts.append(
+                db.query(literal(code).label("code"), literal(scheme).label("scheme"),
+                         func.count(func.distinct(A.docdb_family_id)).label("families"))
+                .join(table, A.appln_id == table.appln_id)
+                .filter(extract.symbol_prefix_condition(column, [code]), *window)
+            )
+    rows = (
+        db.query(A.docdb_family_id, func.replace(I.ipc_class_symbol, " ", "").label("ipc"), A.appln_auth)
+        .join(I, A.appln_id == I.appln_id)
+        .filter(extract.symbol_prefix_condition(I.ipc_class_symbol, list(code_routes(cfg))), *window)
+        .distinct()
+    )
+    return counts, rows
+
+
+def ipc_check(cfg, chunk=5000, examples=15):
+    models = importlib.import_module("epo.tipdata.patstat.database.models")
+    if not hasattr(models, "TLS209_APPLN_IPC"):
+        sys.exit("No TLS209_APPLN_IPC in the PATSTAT models; tables there: "
+                 + ", ".join(n for n in dir(models) if n.startswith("TLS2")))
+    extract = importlib.import_module("01_extract")
+    sector = load_sector_rows(cfg)["docdb_family_id"].unique()
+    routes = code_routes(cfg)
+    with patstat_session(cfg) as (patstat, db):
+        counts, rows = ipc_queries(db, cfg, models)
+        by_code = patstat.df(counts[0].union_all(*counts[1:]))
+        ipc_rows = patstat.df(rows)
+        ids = sorted(ipc_rows["docdb_family_id"].unique().tolist())
+        C, A = models.TLS224_APPLN_CPC, models.TLS201_APPLN
+        has_cpc = pd.concat([
+            patstat.df(db.query(A.docdb_family_id).join(C, A.appln_id == C.appln_id)
+                       .filter(A.docdb_family_id.in_(ids[i:i + chunk])).distinct())
+            for i in range(0, len(ids), chunk)
+        ])["docdb_family_id"]
+        no_cpc = sorted(set(ids) - set(has_cpc) - set(sector))
+        texts = pd.concat([patstat.df(extract.text_query(db, no_cpc[i:i + chunk], cfg))
+                           for i in range(0, len(no_cpc), chunk)] or [pd.DataFrame(
+                           columns=["docdb_family_id", "appln_title", "appln_abstract"])])
+        texts = texts.drop_duplicates("docdb_family_id")
+
+    table = by_code.pivot(index="code", columns="scheme", values="families").fillna(0).astype(int)
+    table["route"] = table.index.map(lambda c: routes[c][1])
+    table["ipc_per_cpc"] = (table["ipc"] / table["cpc"].where(table["cpc"] > 0)).round(2)
+    table = table[["route", "cpc", "ipc", "ipc_per_cpc"]].sort_values("ipc_per_cpc", ascending=False)
+    print(f"Families per code, {cfg['years']['min']}-{cfg['years']['max']}, patents of invention "
+          "(ipc 0: a CPC-only code, such as Y02W or the 2000 series)")
+    print(table.to_string())
+    table.to_csv(VALIDATION_DIR / "ipc_by_code.csv")
+
+    fam = ipc_candidates(ipc_rows, has_cpc, sector, texts, cfg)
+    print(f"\nFamilies one of our codes catches in IPC: {len(ids):,}; with no CPC code at all: {len(fam):,}")
+    print(f"  already in the sector (by keyword): {int(fam['in_sector'].sum()):,}")
+    out = fam[~fam["in_sector"]]
+    print(f"  not in the sector: {len(out):,}, of which with an English abstract {int(out['has_text'].sum()):,}")
+    enter = out[out["would_enter"]]
+    print(f"  would enter under our rules: {len(enter):,} "
+          f"(core code {int(enter['route'].eq('core').sum()):,}, broad code with a context word "
+          f"{int(enter['route'].eq('broad').sum()):,}), {len(enter) / len(sector):.1%} of the sector")
+    offices = enter["offices"].str.split(",").explode().value_counts()
+    print("  their filing offices:", offices.head(6).to_dict())
+    print("  their codes:", enter["codes"].str.split(",").explode().value_counts().head(8).to_dict())
+    print("\nRandom titles of the families that would enter:")
+    show = enter.sample(n=min(examples, len(enter)), random_state=cfg["validation"]["seed"])
+    print(show[["docdb_family_id", "codes", "appln_title"]].to_string(index=False, max_colwidth=90))
+    fam.drop(columns=["appln_abstract"]).to_csv(VALIDATION_DIR / "ipc_only_families.csv", index=False)
+    print(f"-> {VALIDATION_DIR / 'ipc_by_code.csv'}, {VALIDATION_DIR / 'ipc_only_families.csv'}")
 
 
 def check_recall(cfg):
@@ -509,6 +636,10 @@ def evaluate(cfg):
               f"{int(gone['is_bioplastic'].sum())} of them bioplastics")
     print(f"Sector as extracted ({len(families):,} families)")
     print(route_precision(current, families["route"].value_counts()).to_string())
+    unlabelled = families.loc[~families["route"].isin(current["route"]), "route"].value_counts()
+    for route, n in unlabelled.items():
+        print(f"  no labelled family in route {route} ({n:,} families, {n / len(families):.1%}): "
+              "the 'all' row leaves it out")
 
     # the analysis keeps patents of invention with a priority year in the window: weigh the routes as
     # they are there, and use only the labelled families that are there
@@ -535,6 +666,7 @@ def main():
         "names": candidate_names,
         "plasticizers": plasticizers,
         "spot": spot,
+        "ipc": ipc_check,
     }
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command not in commands:

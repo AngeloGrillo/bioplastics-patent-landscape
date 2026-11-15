@@ -77,12 +77,44 @@ def sector_queries(db, cfg):
                 context = cfg["context_keywords"] + codes.get("broad_context", [])
                 q = with_text(q).filter(text_matches(context))
             queries.append(q.distinct())
+    if cfg.get("ipc_route"):
+        # same codes in IPC, with a word in the text; families that have any CPC code are dropped
+        # afterwards (families_with_cpc), so the CPC rules alone decide them
+        from epo.tipdata.patstat.database.models import TLS209_APPLN_IPC
+
+        for segment, codes in cfg["segments"].items():
+            all_codes = codes.get("core", []) + codes.get("broad", [])
+            if not all_codes:
+                continue
+            words = cfg["keywords"] + cfg["context_keywords"] + codes.get("broad_context", [])
+            queries.append(
+                with_text(
+                    select(segment, "ipc")
+                    .join(TLS209_APPLN_IPC, TLS201_APPLN.appln_id == TLS209_APPLN_IPC.appln_id)
+                    .filter(symbol_prefix_condition(TLS209_APPLN_IPC.ipc_class_symbol, all_codes))
+                )
+                .filter(text_matches(words))
+                .distinct()
+            )
     by_segment = {}
     for term, segment in cfg["keyword_segment"].items():
         by_segment.setdefault(segment, []).append(term)
     for segment, terms in by_segment.items():
         queries.append(with_text(select(segment, "keyword")).filter(text_matches(terms)).distinct())
     return queries
+
+
+def families_with_cpc(patstat, db, ids, chunk=5000):
+    """The families among ids that have at least one CPC code, on any of their applications."""
+    from epo.tipdata.patstat.database.models import TLS201_APPLN as A, TLS224_APPLN_CPC as C
+
+    ids = sorted(int(i) for i in ids)
+    parts = [
+        patstat.df(db.query(A.docdb_family_id).join(C, A.appln_id == C.appln_id)
+                   .filter(A.docdb_family_id.in_(ids[i:i + chunk])).distinct())
+        for i in range(0, len(ids), chunk)
+    ]
+    return set(pd.concat(parts)["docdb_family_id"]) if parts else set()
 
 
 # ---------------------------------------------------------------- tables, for a list of family ids
@@ -287,6 +319,13 @@ def extract_sector(patstat, db, cfg):
     query = first.union_all(*rest)
     save_sql(query, "01_sector_families")
     rows = patstat.df(query).drop_duplicates()
+    is_ipc = rows["route"].eq("ipc")
+    if is_ipc.any():
+        with_cpc = families_with_cpc(patstat, db, rows.loc[is_ipc, "docdb_family_id"].unique())
+        drop = is_ipc & rows["docdb_family_id"].isin(with_cpc)
+        print(f"ipc route: {rows.loc[is_ipc, 'docdb_family_id'].nunique():,} families by IPC and a word; "
+              f"{rows.loc[drop, 'docdb_family_id'].nunique():,} have CPC codes and are left to the CPC rules")
+        rows = rows[~drop]
     rows.to_parquet(raw_path("sector_rows", cfg))
 
     by_route = rows.groupby("route")["docdb_family_id"].nunique()

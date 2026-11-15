@@ -123,6 +123,12 @@ keyword_segments:
 # Context: only used to confirm families in the broad classes. They must signal
 # "bio" (origin or end of life): generic words like "film" or "plastic" would let in
 # every PET film through C08L67/02 and every cellulose acetate film through C08L1/.
+# IPC route (query v6, 11/15 Nov 2026): families with none of our CPC codes because they have no CPC
+# code at all (national filings, mostly JP and CN), caught by the same codes in IPC. CPC-only codes (Y02W,
+# B29K, the 2000 series) have no IPC twin. Like broad, a family needs a sector or context word, because
+# the core codes alone let in about 40% noise there (`01b_validate_query.py ipc`, docs/sector_query.md).
+ipc_route: true
+
 context_keywords:
   - biodegradab
   - compostab

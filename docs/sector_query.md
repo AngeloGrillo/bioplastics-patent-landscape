@@ -347,6 +347,56 @@ biomaterials in medicine says 1, the rule for natural-polymer hydrogels says 0 (
 crosslinked hyaluronate microspheres; the spot check gave 0 to a crosslinked collagen and a polynucleotide
 gel). Decide which rule wins, and write it in `docs/labelling_guide.md`.
 
+**IPC route, query v6, PROD, 15 Nov 2026** (Karayaz; the IPC point raised by Angelo). PATSTAT gives
+CPC codes mostly to filings the EPO or the USPTO classified; national filings, above all Chinese ones
+before about 2016 and many Japanese ones, carry only IPC. `01b_validate_query.py ipc` measured it first,
+without changing the query (`validation/ipc_by_code.csv`).
+
+- Per code, in 2000-2025 patents of invention, IPC finds 3 to 6 times the families CPC finds for the general
+  C08L codes (C08L101/16: 7,605 vs 1,320). Most of these families do have CPC codes, only other ones, so
+  the CPC rules already decide them: of 140,134 families our codes catch in IPC, 36,390 have no CPC code.
+  CPC-only codes (Y02W, B29K, the 2000 series, C08G63/823, A61L31/148) have no IPC twin.
+- Of those 36,390, 5,675 are already in the sector by keyword. With the core codes alone, 5,976 more
+  would enter; with a sector or context word required for every code (as for broad), 2,567, mostly JP
+  (1,201) and CN (1,121). Random titles: about 16 of 25 bioplastics with the word, about 8 of 20 among
+  the core-code families without one. The query uses the stricter rule.
+- Recall does not move (67.2% before and after): the benchmark players file at the EPO and their
+  families carry CPC codes, so the benchmark cannot see this gap.
+
+The route (`ipc_route: true`) adds a family by the sector's codes in IPC and a word in its title or
+abstract, and drops it if any of its applications has a CPC code, so the CPC rules alone decide those.
+A family also caught by another route keeps that route.
+
+| | v5 | v6 |
+|---|---|---|
+| Families in the sector | 76,127 | 80,168 (+4,041 by ipc, 5.0%) |
+| Families analysed (2000-2025, invention patents) | 63,462 | 66,154 (+2,692) |
+| Applicants after harmonisation | 41,832 | 42,570 |
+| Precision, sector (ipc route not labelled) | 77.3% (67.0-87.5%) | same; the ipc route is left out |
+| Recall, all 589 families | 67.2% | 67.2% |
+| Applicant share CN / JP / US | 28.5 / 18.8 / 16.4% | 28.5 / 20.1 / 15.7% |
+
+Only one name enters the top 30 applicants (Tsinghua University, 148 families); the largest applicants
+of the ipc route are incumbents already in the sector (Mitsubishi Chemical 82, Toray 66, Chinese Academy
+of Sciences 52, Unitika 41). The route matters for time more than for size: its families come mostly
+before 2016 (75 to 151 a year in 2008-2015, 25 to 70 after) and Chinese ones fall to almost none after 2016.
+
+| Priority year | 2013 | 2014 | 2015 | 2016 | 2017 |
+|---|---|---|---|---|---|
+| All families (v6) | 1,911 | 2,150 | 2,481 | 3,812 | 3,852 |
+| of which ipc route | 130 | 151 | 150 | 25 | 47 |
+| CN applicants, all | 296 | 389 | 377 | 661 | 733 |
+| of which ipc route | 32 | 46 | 28 | 0 | 9 |
+
+**Open: the 2016 jump.** From 2015 to 2016 the sector grows 54%, CN 75% with the ipc route, the rest of
+the world about 50%. The IPC gap explains only a small part of it; find the cause (a route, a code, a
+change in PATSTAT) before Step 1 reads it as growth.
+
+**To do before freezing v6:** label 30 ipc-route families by hand (`spot` can draw them); if their
+precision is far below the other routes, tighten the route. Families of the ipc route have no CPC
+code, so CPC-based indicators (CPC mix, originality, CPC recombination) are empty for them: use their
+IPC codes there, or leave them out and say so.
+
 ## 5. Decisions for the team
 
 - **Pharma excipients.** Cellulose derivatives in tablet coatings sit in C08L1/ and in A61K. They are

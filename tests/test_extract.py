@@ -48,6 +48,12 @@ class TLS224_APPLN_CPC(Base):
     cpc_class_symbol = Column(String, primary_key=True)
 
 
+class TLS209_APPLN_IPC(Base):
+    __tablename__ = "tls209_appln_ipc"
+    appln_id = Column(Integer, primary_key=True)
+    ipc_class_symbol = Column(String, primary_key=True)
+
+
 class TLS206_PERSON(Base):
     __tablename__ = "tls206_person"
     person_id = Column(Integer, primary_key=True)
@@ -70,7 +76,7 @@ class TLS228_DOCDB_FAM_CITN(Base):
     cited_docdb_family_id = Column(Integer, primary_key=True)
 
 
-MODELS = (TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, TLS224_APPLN_CPC,
+MODELS = (TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, TLS224_APPLN_CPC, TLS209_APPLN_IPC,
           TLS206_PERSON, TLS207_PERS_APPLN, TLS228_DOCDB_FAM_CITN)
 
 
@@ -145,6 +151,40 @@ def test_segment_context_words_apply_to_that_segment_only(extract, db):
     assert found.get(20) == "broad"          # A61L27/58 with "absorbable": in, by the medical context word
     assert 21 not in found                   # "absorbable" does not open the cellulose class
     assert 22 not in found                   # A61L27/58 without any context word: out
+
+
+def test_ipc_route_needs_a_word_and_no_cpc(extract, db):
+    import pandas as pd
+
+    db.add_all([
+        # IPC only, with a context word: in by ipc
+        TLS201_APPLN(appln_id=300, docdb_family_id=30, earliest_filing_year=2015, appln_auth="JP"),
+        TLS202_APPLN_TITLE(appln_id=300, appln_title="Biodegradable resin composition", appln_title_lg="en"),
+        TLS203_APPLN_ABSTR(appln_id=300, appln_abstract=""),
+        TLS209_APPLN_IPC(appln_id=300, ipc_class_symbol="C08L  67/04"),
+        # IPC only, no word: out
+        TLS201_APPLN(appln_id=310, docdb_family_id=31, earliest_filing_year=2015, appln_auth="CN"),
+        TLS202_APPLN_TITLE(appln_id=310, appln_title="Resin composition", appln_title_lg="en"),
+        TLS203_APPLN_ABSTR(appln_id=310, appln_abstract=""),
+        TLS209_APPLN_IPC(appln_id=310, ipc_class_symbol="C08L  67/04"),
+        # IPC with a word, but another application of the family has a CPC code: left to the CPC rules
+        TLS201_APPLN(appln_id=320, docdb_family_id=32, earliest_filing_year=2015, appln_auth="CN"),
+        TLS202_APPLN_TITLE(appln_id=320, appln_title="Compostable film", appln_title_lg="en"),
+        TLS203_APPLN_ABSTR(appln_id=320, appln_abstract=""),
+        TLS209_APPLN_IPC(appln_id=320, ipc_class_symbol="C08L   3/02"),
+        TLS201_APPLN(appln_id=321, docdb_family_id=32, earliest_filing_year=2015, appln_auth="US"),
+        TLS224_APPLN_CPC(appln_id=321, cpc_class_symbol="B32B  27/08"),
+    ])
+    db.commit()
+    first, *rest = extract.sector_queries(db, load_config())
+    ipc = {fam for fam, _segment, route in first.union_all(*rest).all() if route == "ipc"}
+    assert ipc == {30, 32}
+
+    class Patstat:
+        def df(self, query):
+            return pd.DataFrame(query.all(), columns=["docdb_family_id"])
+
+    assert extract.families_with_cpc(Patstat(), db, [30, 32]) == {32}
 
 
 def test_keyword_families_get_the_segment_of_their_keyword(extract, db):
