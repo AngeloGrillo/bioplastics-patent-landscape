@@ -256,8 +256,47 @@ citation_window: 5           # forward citations counted within this many years 
 # one: its terms of use (EPO material) limit reproduction, so it is not copied here.
 name_gold_standard: ../innovation-management-datascience26/tutorial_1/PATSTAT_500_label_datav4.csv
 
+# ---------------------------------------------------------------- Step 1 labels
+# Short titles of the CPC subclasses most frequent in the sector, for figure legends and the top-10 table.
+# VERIFIED (13 Nov 2026, CPC scheme versions 2025.01-2026.05): the ten subclasses of the PROD top 10
+# (C08L, A61L, C08G, C08J, C08K, Y02W, A61K, B65D, B29C, A61F), shortened from the official title; the
+# full official title is in the comment. The others are still DRAFTS: check them on the CPC scheme
+# before they appear in the deck (they would if the top 10 changes with the query).
+cpc_subclass_titles:
+  A01G: horticulture, forestry
+  A23L: foods and foodstuffs
+  A61B: diagnosis, surgery
+  A61F: prostheses, stents, implantable filters; dressings   # FILTERS IMPLANTABLE INTO BLOOD VESSELS; PROSTHESES; DEVICES PROVIDING PATENCY ... e.g. STENTS; ... BANDAGES, DRESSINGS OR ABSORBENT PADS; FIRST-AID KITS
+  A61K: preparations for medical, dental or toiletry purposes   # official title, unchanged
+  A61L: sterilisation; materials for dressings and surgical articles   # METHODS OR APPARATUS FOR STERILISING ...; CHEMICAL ASPECTS OF ... SURGICAL ARTICLES; MATERIALS FOR BANDAGES, DRESSINGS, ABSORBENT PADS OR SURGICAL ARTICLES
+  A61P: therapeutic activity of compounds
+  B29C: shaping or joining of plastics   # official title, first part
+  B29K: indexing scheme for moulding materials
+  B32B: layered products
+  B65D: containers and packaging   # CONTAINERS FOR STORAGE OR TRANSPORT OF ARTICLES OR MATERIALS ...; PACKAGING ELEMENTS; PACKAGES
+  C07C: acyclic and carbocyclic compounds
+  C07D: heterocyclic compounds
+  C08B: polysaccharides and their derivatives
+  C08F: polymers from carbon-carbon unsaturated bonds
+  C08G: polymers not obtained by C=C reactions (e.g. polyesters)   # MACROMOLECULAR COMPOUNDS OBTAINED OTHERWISE THAN BY REACTIONS ONLY INVOLVING UNSATURATED CARBON-TO-CARBON BONDS
+  C08H: derivatives of natural macromolecular compounds
+  C08J: working-up, compounding, after-treatment   # WORKING-UP; GENERAL PROCESSES OF COMPOUNDING; AFTER-TREATMENT NOT COVERED BY C08B-C08H
+  C08K: compounding ingredients (additives, fillers)   # USE OF INORGANIC OR NON-MACROMOLECULAR ORGANIC SUBSTANCES AS COMPOUNDING INGREDIENTS
+  C08L: compositions of macromolecular compounds   # official title
+  C09D: coating compositions
+  C09J: adhesives
+  C12N: microorganisms and enzymes
+  C12P: fermentation to make a chemical compound
+  D01F: man-made fibres
+  D21H: paper and pulp compositions
+  Y02A: climate change adaptation technologies
+  Y02P: climate change mitigation in production
+  Y02W: climate mitigation in wastewater and waste   # CLIMATE CHANGE MITIGATION TECHNOLOGIES RELATED TO WASTEWATER TREATMENT OR WASTE MANAGEMENT (incl. Y02W90/10 bio-packaging)
+
 # ---------------------------------------------------------------- counting rules
 ipr_type: PI                 # patents of invention only (excludes utility models)
 top_n: 15                    # rows in the tables of top applicants
 split_year: 2015             # incumbents file before this year, entrants from it on
 window: 3                    # years per window when following concentration over time
+cpc_break_year: 2016         # the Chinese office classifies in CPC in all fields from about 2016: growth
+                             # across this year is partly a classification artefact (docs/step1_landscape.md)

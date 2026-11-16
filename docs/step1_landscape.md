@@ -1,0 +1,150 @@
+# Step 1 · General description of the sector
+
+Draft for the deck and the technical appendix. Code: `src/03_landscape.py` (`step1`); exploration and
+choice of figures: `notebooks/angelo_step1_landscape.ipynb`, which calls the same functions.
+
+```
+python src/01_extract.py            # on TIP: sector + tables, `offices` included (new in Nov 2026)
+python src/02_clean.py
+python src/03_landscape.py step1    # -> outputs/tables/s1_*.csv, outputs/figures/s1_*.png
+```
+
+## What the kickoff asks and where it is
+
+| Kickoff item | Table | Figure |
+|---|---|---|
+| Patent volume per priority year, growth | `s1_volume`, `s1_growth` | `s1_volume.png` |
+| Technology mix over time (CPC) | `s1_cpc_mix`, `s1_top_subclasses` | `s1_cpc_mix.png` |
+| Segments of the sector | `s1_segments` | (table in the deck) |
+| Geography: who invents, where protection is sought | `s1_applicant_countries`, `s1_offices` | `s1_applicant_countries.png`, `s1_offices.png` |
+| Patents vs secrecy (appropriability) | `s1_appropriability` | (paragraph in the deck) |
+
+## Counting rules
+
+- **Unit**: DOCDB family, earliest priority year, years 2000–`years.max`.
+- **Incomplete years**: the last `years.truncated` years are washed out in the figures and left out of
+  every growth rate and share table (18-month publication lag: fewer families, not a decline).
+- **Growth**: compound annual growth rate (CAGR) over all complete years and over the two halves split at
+  `split_year` (the same split as incumbents/entrants in Step 2).
+- **China vs rest**: each family split by the fractional share of its applicants' countries. Shown apart
+  because China dominates recent filings and because part of the Chinese rise is a classification
+  artefact (next points).
+- **Blank applicant countries** (filled in `02_clean.py`, so every step gets them): PATSTAT has no country
+  for about half the applicants after 2015, nearly all on Chinese families. An applicant with no known
+  country takes the national office of its families' first filing, the most frequent one (de Rassenfosse
+  et al., 2013, count priority filings by office for the same reason). `applicants.ctry_source` says where
+  the country comes from (`applicant`, `first_office`, none); `s1_country_source` gives the share by
+  source and year. On v6: 66.2% of applicant rows from PATSTAT, 32.4% from the first office, 1.4% none.
+- **The 2016 jump, the main cause**: up to 2015, 40-49% of the families have no CPC code at all (v6);
+  from 2016, 3-11%. A family without CPC enters only by a keyword or by the ipc route, which needs a word
+  too; with a CPC core code it enters without one. When the Chinese office moved to CPC, families of the
+  same kind became visible to the core codes.
+- **The 2016 jump, numbers**: on v6 families go from 2,481 (2015) to 3,812 (2016), the core route from
+  712 to 1,925 while the keyword route stays flat; with blank countries filled, China goes from 1,481 to
+  2,757 (+86%) and the rest of the world from 971 to 1,023 (+5%). The Chinese office started classifying in CPC in some fields from January 2014 and aimed
+  at all fields by January 2016 (EPO-SIPO agreement, June 2013). The ipc route (v6) brings back
+  pre-2016 families with IPC codes only, but only with a sector word in the text, which CPC core codes do
+  not require (core codes alone would add 5,976 families instead of 2,567, `docs/sector_query.md`): part of
+  the jump stays an artefact. Quote growth within 2016-2022 (`cpc_break_year` in `sector.yaml`, the last
+  row of `s1_growth` and the `cagr_2016-2022_pct` column of `s1_segments`) and outside China.
+- **Robustness**: growth per route (`route_*` columns of `s1_volume`). A trend present in the core route
+  does not come from the noisier broad or keyword routes.
+- **CPC mix**: each family weighs 1, split over its distinct subclasses, so shares add up to 100.
+  `families_any` is the plain count (families with at least one symbol in the subclass).
+  **Families without any CPC code take their IPC codes** (`02_clean.clean_cpc`, column `scheme`). They are
+  not only the ipc route: on v6, 12,425 of the 52,526 families of the complete years have no CPC code
+  (2,300 ipc route, 10,125 keyword route; 5,948 CN and 5,335 JP), 40-49% of each year up to 2015 and
+  3-11% from 2016. Without them the mix before 2016 would show mostly non-Asian families. IPC and CPC share
+  their subclasses, so shares stay comparable, but CPC-only schemes (Y02W, B29K, the 2000 series) have no
+  IPC twin: their share before 2016 is understated. `s1_cpc_coverage` gives, per year, the families
+  classified by CPC, by IPC and by neither.
+  Titles come from `cpc_subclass_titles` in `config/sector.yaml`: the ten subclasses of the PROD top 10
+  were checked on the official CPC scheme on 13 Nov 2026 (official title in a comment next to each); the
+  others are drafts, to check if they enter the top 10.
+- **Segments**: full count, a family can belong to several; keyword-only families have none.
+- **Applicant countries**: fractional (1/k per applicant), most frequent known country of each applicant.
+- **Offices**: full count, share of families filed at each office. WO (PCT route) is a row of its own,
+  not a market. The `families.n_offices` column keeps excluding WO.
+
+## Results on query v6 (PROD, 16 Nov 2026)
+
+66,154 families in 2000-2025, 52,526 in the complete years 2000-2022. Applicant countries: 66.2% of
+applicant rows from PATSTAT, 32.4% from the office of first filing, 1.4% unknown (0.5% of 2022 families).
+
+| | Total | China | Rest of the world |
+|---|---|---|---|
+| CAGR 2000-2022 | 8.2% | 25.2% | 3.3% |
+| CAGR 2000-2015 | 7.6% | 32.5% | 1.3% |
+| **CAGR 2016-2022** (after the CPC break, the figure to quote) | **3.6%** | **1.7%** | **8.1%** |
+| Families 2015 / 2016 | 2,481 / 3,812 (+54%) | 1,481 / 2,757 (+86%) | 971 / 1,023 (+5%) |
+| Share of 2022 families | | 64.9% | |
+
+- **Volume.** The rest of the world is almost flat from 2000 to 2015 (about 800 to 970 families a year),
+  then grows to 1,630 in 2022. China rises from 2.6% of families (2000) to 59.7% (2015) and 64.9% (2022); its
+  2016 jump comes with the core route (712 to 1,925 families) while the keyword route stays flat (1,433 to
+  1,387) and the ipc route falls (150 to 25): a classification change, not a jump in invention. After 2016
+  China is flat (2,757 to 3,059) and the growth is elsewhere.
+- **Applicant countries** (fractional, complete years): CN 48.6%, JP 17.6%, US 10.7%, KR 7.8%, DE 2.4%,
+  TW 1.6%. **Filing offices** (% of families filed there): CN 59.9%, JP 24.4%, US 24.0%,
+  WO 22.9%, EP 17.2%, KR 13.1%.
+- **Technology.** C08L compositions lead every year (12-20% of families, fractional), then C08G, A61L,
+  C08K, C08J. Y02W falls before 2016 partly because it is CPC-only (families classified by IPC cannot
+  carry it).
+- **Segments** (complete years, a family can be in several): PLA and polyhydroxy acids 63.1% of the sector,
+  biodegradable general 17.2%, medical resorbable 12.0%, bio-sourced monomers 9.2%, bio-packaging 8.6%,
+  natural polymers 7.5%, PHA 5.5%. Growth per segment: read `cagr_2016-2022_pct` in `s1_segments`; the
+  2015-2022 column straddles the CPC break.
+- **Appropriability** (below): Chinese families 2.5% filed abroad and 41.7% granted; the others 38.3% and
+  61.9%. Without China the ranking of segments holds: medical resorbable (72.5% granted, 54.9% abroad) and
+  PHA (70.8%, 52.9%) on top; bio-packaging (50.5%, 35.1%) and biodegradable general (53.0%, 25.0%) at the
+  bottom.
+
+## Appropriability: what the numbers can and cannot say
+
+`s1_appropriability`, per group (all, main applicant China / not China, each segment), complete years:
+share granted among families at least 5 years old (`indicators.grant_rate` once written, the same rule
+inline until then), share filed at 2+ offices, median family size, fractional share of firms,
+universities and individuals.
+
+The paragraph in the deck should place bioplastics in the literature on appropriability (Levin et al.,
+1987; Cohen, Nelson & Walsh, 2000; Arundel, 2001; Hall et al., 2014): patents work best in chemicals and
+pharma, where an invention is a defined composition or molecule; process know-how (fermentation,
+compounding, processing conditions) is more often kept secret. Patent data see only what was patented,
+so they cannot measure secrecy: the indicators show *how* the sector uses patents (international
+protection, grants, who files), not how much is kept secret.
+
+## Open points
+
+- Run on PROD again if the query changes after v6, and update the results above.
+- If the query changes the top 10, check the titles of any new subclass.
+- **Done on v6: appropriability by segment without China.** Chinese families are almost all domestic,
+  so a segment with many of them looks less international. The ranking holds on non-Chinese families
+  (results above), so the last sentence of the paragraph stays. Rerun the cell below if the query changes.
+
+  ```python
+  fam = data["families"]
+  not_cn = fam["docdb_family_id"].map(landscape.family_country(data["applicants"])).ne("CN")
+  landscape.appropriability(fam[not_cn], data["applicants"], data["segments"], cfg)
+  ```
+- Individuals are 15% of applicant share (20% in medical): PCT filings named inventors as US applicants
+  until 2012. A technical note for the appendix, not a finding.
+
+## Draft paragraph for the deck (query v6 numbers)
+
+> **Patents or secrecy?** Survey evidence shows that in most industries firms rely more on secrecy and
+> lead time than on patents (Levin et al., 1987; Cohen, Nelson & Walsh, 2000; Arundel, 2001; Hall et al.,
+> 2014), with pharmaceuticals and discrete-product chemicals as the main exceptions. Bioplastics sits on
+> that boundary: polymer compositions (C08L, C08G) are discrete chemical inventions that patents protect
+> well, while fermentation and compounding know-how is the kind of process knowledge firms tend to keep
+> secret. Patent data cannot observe secrecy, but they show how the sector uses patents. Outside China,
+> 38% of families are filed in two or more countries and 62% are granted; Chinese families are almost all
+> domestic (3% filed abroad) and granted less often (42%). Among non-Chinese families, medical resorbables
+> (73% granted, 55% abroad) and PHA (71%, 53%) protect most, bio-packaging (51%, 35%) and generic
+> biodegradable materials (53%, 25%) least. For the client, patents are a strong appropriation tool in the
+> medical segment, where competitors protect internationally; in packaging, know-how and speed to market
+> are likely to matter more than the patent portfolio.
+
+References: de Rassenfosse, Dernis, Guellec, Picci & van Pottelsberghe de la Potterie (2013), Research
+Policy 42(3): 720-737. Levin, Klevorick, Nelson & Winter (1987), Brookings Papers on Economic Activity 3: 783-820.
+Cohen, Nelson & Walsh (2000), NBER Working Paper 7552. Arundel (2001), Research Policy 30(4): 611-624.
+Hall, Helmers, Rogers & Sena (2014), Journal of Economic Literature 52(2): 375-423.
