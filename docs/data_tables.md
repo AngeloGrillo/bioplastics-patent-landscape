@@ -170,6 +170,13 @@ applicant; J&J on 259 families. CPC 497,725 rows (unchanged: the ipc-route famil
 citations 602,188 forward and 653,704 backward, cited CPC 1,427,049 and citing CPC 1,486,941 rows,
 first patent 54,662 applicants. These are the numbers Steps 1-6 start from, once v6 is frozen.
 
+**Rerun with the country and IPC rules (16 Nov 2026, D'Ettorre).** Same sector and same counts as above;
+the new tables are `ipc` (524,496 rows) and `offices` (153,026 rows). 16,377 applicants with no known
+country take the office of first filing of their families: 1.4% of applicant rows still have no
+country (57% of the 2016 families had none before). 14,287 families with no CPC code take their IPC
+codes, among them all the families of the ipc route. On the v3 data the same rules gave 16,205
+applicants, 1.5% and 10,929 families: the rules behave the same on both queries.
+
 ## Open points
 
 - `applicant_groups` holds the client, Medtronic, BASF and the pure players. The first top-25 is led by
