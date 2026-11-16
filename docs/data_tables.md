@@ -147,8 +147,16 @@ first patent 56,475 applicants. Superseded by the query v5 run below.
 63,462 in 2000-2025 (8,445 outside the window dropped; 13,236 in the truncated years 2023-2025);
 41,832 applicants after harmonisation from 53,681 PATSTAT names, 168 families with no applicant;
 J&J on 259 families. CPC 497,725 rows, citations 587,317 forward and 647,511 backward, cited CPC
-1,419,560 and citing CPC 1,458,292 rows, first patent 53,681 applicants. These are the numbers Steps 1-6
-start from.
+1,419,560 and citing CPC 1,458,292 rows, first patent 53,681 applicants. Superseded by the query v6 run below.
+
+## Query v6 run, PROD, 15 Nov 2026
+
+80,168 sector families (query v6 with the ipc route, `docs/sector_query.md`); 75,859 families of
+invention patents, 66,154 in 2000-2025 (9,705 outside the window dropped; 13,628 in the truncated years
+2023-2025); 42,570 applicants after harmonisation from 54,662 PATSTAT names, 172 families with no
+applicant; J&J on 259 families. CPC 497,725 rows (unchanged: the ipc-route families have none),
+citations 602,188 forward and 653,704 backward, cited CPC 1,427,049 and citing CPC 1,486,941 rows,
+first patent 54,662 applicants. These are the numbers Steps 1-6 start from, once v6 is frozen.
 
 ## Open points
 

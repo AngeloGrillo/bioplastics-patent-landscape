@@ -164,3 +164,53 @@ def test_spot_sample_draws_the_code_and_the_new_keyword_families():
     assert groups["A61L27/58"] == [1]                       # 6 has no abstract
     assert groups["new keywords"] == [2, 4]                 # 3 also has an old keyword, 5 only old ones
     assert sizes == {"A61L27/58": 1, "new keywords": 2}
+
+
+def test_ipc_candidates_apply_our_rules_to_families_without_cpc():
+    cfg = {
+        "keywords": ["polylact"], "context_keywords": ["biodegradab"],
+        "segments": {
+            "pla": {"core": ["C08L67/04"]},
+            "medical": {"broad": ["A61L27/58"], "broad_context": ["resorbab"]},
+            "pack": {"broad": ["B65D65/466"]},
+        },
+    }
+    ipc_rows = pd.DataFrame({
+        "docdb_family_id": [1, 2, 3, 4, 5, 6, 6],
+        "ipc": ["C08L67/04", "A61L27/58", "A61L27/58", "B65D65/466", "C08L67/04", "B65D65/466", "C08L67/04"],
+        "appln_auth": ["CN", "CN", "CN", "KR", "CN", "CN", "CN"],
+    })
+    texts = pd.DataFrame({
+        "docdb_family_id": [2, 3, 4],
+        "appln_title": ["Bone screw", "Bone screw", "Box"],
+        "appln_abstract": ["of a resorbable copolymer", "of titanium", "made of resorbable pulp"],
+    })
+    fam = validate.ipc_candidates(ipc_rows, has_cpc=[5], sector_ids=[6], texts=texts, cfg=cfg).set_index("docdb_family_id")
+    assert 5 not in fam.index                               # has CPC: our CPC rules already decide it
+    assert fam.loc[1, "would_enter"]                        # core code alone, even without English text
+    assert fam.loc[2, "would_enter"]                        # broad code, the segment's own context word
+    assert not fam.loc[3, "would_enter"]                    # broad code without a context word
+    assert not fam.loc[4, "would_enter"]                    # "resorbab" counts for the medical segment only
+    assert fam.loc[6, "in_sector"] and not fam.loc[6, "would_enter"]   # already in by keyword
+    assert fam.loc[6, "route"] == "core" and fam.loc[6, "codes"] == "B65D65/466,C08L67/04"
+
+
+def test_codes_of_needs_the_whole_code():
+    symbols = pd.Series(["A61L31/14", "A61L31/148", "C08L67/04", "C08L67/02"])
+    assert validate.codes_of(symbols, ["A61L31/148", "C08L67/04"]).tolist() == ["", "A61L31/148", "C08L67/04", ""]
+def test_family_routes_put_ipc_last():
+    rows = pd.DataFrame({"docdb_family_id": [1, 1, 2], "route": ["ipc", "keyword", "ipc"],
+                         "segment": ["pla_polyhydroxy_acids", "unspecified", "bio_packaging"]})
+    assert validate.family_routes(rows).set_index("docdb_family_id")["route"].to_dict() == {1: "keyword", 2: "ipc"}
+
+
+def test_load_labels_adds_the_route_samples(tmp_path, monkeypatch):
+    pd.DataFrame({"docdb_family_id": [1, 2], "route": "core", "is_bioplastic": [1, 0]}).to_csv(
+        tmp_path / "sample_labelled.csv", index=False)
+    pd.DataFrame({"docdb_family_id": [2, 3], "route": "ipc", "is_bioplastic": [1, 1]}).to_csv(
+        tmp_path / "ipc_spot_check_labelled.csv", index=False)
+    labels = validate.load_labels(tmp_path).set_index("docdb_family_id")
+    assert list(labels.index) == [1, 2, 3]
+    assert labels.loc[2, "is_bioplastic"] == 0              # the stratified sample's label wins
+    monkeypatch.setattr(validate, "EXTRA_LABELS", ["missing.csv"])
+    assert len(validate.load_labels(tmp_path)) == 2         # a missing extra file is skipped
