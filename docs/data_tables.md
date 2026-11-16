@@ -14,6 +14,8 @@ The SQL of each query, with three example ids, is saved in `queries/`.
 | `sector_rows` | family × segment × route | how the family entered the sector | tls201, 202, 203, 224 |
 | `families` | family | priority year, granted, offices, applications, family size, citing families | tls201 |
 | `cpc` | family × CPC symbol | symbol without blanks | tls224 |
+| `ipc` | family × IPC symbol | symbol without blanks (used for the families with no CPC code) | tls209 |
+| `offices` | family × filing office | first filing date at that office | tls201 |
 | `applicants` | family × applicant | PSN id and name, sector, country | tls206, 207 |
 | `forward_citations` | citing family × cited family | the citing family's priority year | tls228, tls201 |
 | `backward_citations` | family × cited family | | tls228 |
@@ -61,7 +63,17 @@ Rules applied in the database:
   (sold to Cardinal Health in 2015) and McNeil (consumer health, now Kenvue) are not J&J today, so they
   stay apart. The group was checked against every PATSTAT name with JOHNSON, ETHICON, DEPUY, SYNTHES,
   JANSSEN, CILAG, BIOSENSE, MCNEIL, CORDIS or MENTOR in the sector.
-- **Country** of an applicant = its most frequent known country (tutorial 11).
+- **Country** of an applicant = its most frequent known country (tutorial 11). PATSTAT gives none for
+  many applicants, above all Chinese ones (57% of the 2016 families had no applicant country): an
+  applicant with no known country anywhere takes the office of first filing of its families, the most
+  frequent one (`ctry_source` = `first_office`, else `applicant`). The office of first filing is the
+  national office of the family's earliest filing; none when that filing went to WO, EP or another
+  regional office, when two national offices share the first date, or when the date is unknown. The
+  same office is kept per family as `first_office` in `families`.
+- **Classes of the families with no CPC code.** The families of the ipc route (query v6) and a few others
+  have IPC codes only: in `cpc` they take their IPC symbols, marked `scheme` = `ipc`. Subclasses and main
+  groups are the same in the two schemes, so they count in the technology breakdowns. Originality and
+  generality still use the CPC codes of the families on the other side of a citation.
 - **Fractional share.** A family with k applicants gives 1/k to each, so firm shares add up to the
   sector. Full counts are still possible: one row per family and applicant.
 
@@ -157,6 +169,13 @@ invention patents, 66,154 in 2000-2025 (9,705 outside the window dropped; 13,628
 applicant; J&J on 259 families. CPC 497,725 rows (unchanged: the ipc-route families have none),
 citations 602,188 forward and 653,704 backward, cited CPC 1,427,049 and citing CPC 1,486,941 rows,
 first patent 54,662 applicants. These are the numbers Steps 1-6 start from, once v6 is frozen.
+
+**Rerun with the country and IPC rules (16 Nov 2026, D'Ettorre).** Same sector and same counts as above;
+the new tables are `ipc` (524,496 rows) and `offices` (153,026 rows). 16,377 applicants with no known
+country take the office of first filing of their families: 1.4% of applicant rows still have no
+country (57% of the 2016 families had none before). 14,287 families with no CPC code take their IPC
+codes, among them all the families of the ipc route. On the v3 data the same rules gave 16,205
+applicants, 1.5% and 10,929 families: the rules behave the same on both queries.
 
 ## Open points
 

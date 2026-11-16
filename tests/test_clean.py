@@ -76,3 +76,46 @@ def test_forward_citations_count_only_inside_the_window():
     assert counts.iloc[0] == 2                             # 2016 is six years after 2010: not counted
     assert counts.iloc[1] == 1
     assert np.isnan(counts.iloc[2])                        # 2020 + 5 > 2022: window not over yet
+
+
+def test_first_office_is_the_national_office_of_the_first_filing():
+    offices = pd.DataFrame({
+        "docdb_family_id": [1, 1, 2, 2, 3, 3, 4, 4, 5],
+        "appln_auth": ["CN", "US", "WO", "JP", "CN", "WO", "JP", "KR", "CN"],
+        "first_filing": ["2014-03-01", "2015-01-01", "2014-01-01", "2014-06-01", "2014-03-01", "2014-03-01",
+                         "2014-03-01", "2014-03-01", "9999-12-31"],
+    })
+    first = clean.first_office(offices)
+    assert first.to_dict() == {1: "CN", 3: "CN"}
+    # 2: first filed as a PCT application, which says nothing of where the applicant is
+    # 3: a national filing and a PCT one on the same day: the national one counts
+    # 4: two national offices on the first date: no way to tell; 5: placeholder date
+
+
+def test_applicants_without_a_country_take_the_office_of_first_filing():
+    raw = pd.DataFrame({
+        "docdb_family_id": [1, 2, 3, 3, 4],
+        "psn_id": [10, 10, 10, 11, 12],
+        "psn_name": ["TSINGHUA UNIV", "TSINGHUA UNIV", "TSINGHUA UNIV", "NOVAMONT SPA", "LONE INVENTOR"],
+        "psn_sector": ["UNIVERSITY", "UNIVERSITY", "UNIVERSITY", "COMPANY", "INDIVIDUAL"],
+        "ctry": [None, None, None, "IT", None],
+    })
+    offices = pd.Series({1: "CN", 2: "CN", 3: "US"})
+    out = clean.clean_applicants(raw, load_config(), offices).set_index(["docdb_family_id", "applicant"])
+    tsinghua = out.xs("TSINGHUA UNIVERSITY", level="applicant")    # alias of TSINGHUA UNIV
+    assert set(tsinghua["ctry"]) == {"CN"}                 # one country per applicant: its usual office
+    assert set(tsinghua["ctry_source"]) == {"first_office"}
+    assert out.loc[(3, "NOVAMONT"), ["ctry", "ctry_source"]].tolist() == ["IT", "applicant"]   # known: kept
+    assert pd.isna(out.loc[(4, "LONE INVENTOR"), "ctry"])  # family 4 has no first office either
+    assert "ctry" in clean.clean_applicants(raw, load_config())   # without offices: as before
+
+
+def test_families_without_cpc_take_their_ipc_codes():
+    families = pd.DataFrame({"docdb_family_id": [1, 2, 3]})
+    cpc = pd.DataFrame({"docdb_family_id": [1, 9], "cpc": ["C08L67/04", "C08L3/02"]})
+    ipc = pd.DataFrame({"docdb_family_id": [1, 2, 2], "ipc": ["C08K5/00", "C08L3/02", "B65D65/46"]})
+    out = clean.clean_cpc(cpc, families, ipc)
+    assert out[["docdb_family_id", "cpc", "scheme"]].values.tolist() == [
+        [1, "C08L67/04", "cpc"], [2, "C08L3/02", "ipc"], [2, "B65D65/46", "ipc"]]   # 1 keeps its CPC only
+    assert out["subclass"].tolist() == ["C08L", "C08L", "B65D"]
+    assert clean.clean_cpc(cpc, families)["scheme"].eq("cpc").all()
