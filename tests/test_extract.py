@@ -8,7 +8,9 @@ import sys
 import types
 
 import pytest
-from sqlalchemy import Column, Integer, String, create_engine
+from datetime import date
+
+from sqlalchemy import Column, Date, Integer, String, create_engine
 from sqlalchemy.orm import Session, declarative_base
 
 from config import load_config
@@ -22,6 +24,7 @@ class TLS201_APPLN(Base):
     docdb_family_id = Column(Integer)
     earliest_filing_year = Column(Integer)
     appln_auth = Column(String, default="EP")
+    appln_filing_date = Column(Date, default=date(2015, 1, 1))
     granted = Column(String, default="N")
     ipr_type = Column(String, default="PI")
     docdb_family_size = Column(Integer, default=1)
@@ -217,11 +220,16 @@ def full_db(db):
     """The sector cases plus what the table queries must handle: several offices, a grant, a PCT
     filing, a dummy application, a utility model, an inventor, citations in and out."""
     db.add_all([
-        TLS201_APPLN(appln_id=11, docdb_family_id=1, earliest_filing_year=2014, appln_auth="US", granted="Y"),
-        TLS201_APPLN(appln_id=12, docdb_family_id=1, earliest_filing_year=2014, appln_auth="WO"),
+        TLS201_APPLN(appln_id=11, docdb_family_id=1, earliest_filing_year=2014, appln_auth="US", granted="Y",
+                     appln_filing_date=date(2014, 3, 1)),
+        TLS201_APPLN(appln_id=12, docdb_family_id=1, earliest_filing_year=2014, appln_auth="WO",
+                     appln_filing_date=date(2015, 2, 1)),
+        TLS201_APPLN(appln_id=13, docdb_family_id=1, earliest_filing_year=2014, appln_auth="US",
+                     appln_filing_date=date(2016, 5, 1)),                                   # a US continuation
         TLS201_APPLN(appln_id=950_000_000, docdb_family_id=1, earliest_filing_year=2000),   # dummy
         TLS201_APPLN(appln_id=90, docdb_family_id=9, earliest_filing_year=2019),           # outside the sector
         TLS224_APPLN_CPC(appln_id=11, cpc_class_symbol="C08G  63/08"),
+        TLS209_APPLN_IPC(appln_id=11, ipc_class_symbol="C08G  63/08"),
         TLS206_PERSON(person_id=1, psn_id=100, psn_name="ETHICON INC", psn_sector="COMPANY", person_ctry_code="US "),
         TLS206_PERSON(person_id=2, psn_id=200, psn_name="SMITH JOHN", psn_sector="INDIVIDUAL", person_ctry_code="US"),
         TLS207_PERS_APPLN(person_id=1, appln_id=10, applt_seq_nr=1),
@@ -242,7 +250,7 @@ def test_family_table(extract, full_db):
     assert set(by_family) == {1, 3}                     # family 4 is a utility model only
     one = by_family[1]
     assert one.year == 2014                             # earliest priority, the dummy application ignored
-    assert (one.is_granted, one.n_offices, one.n_applications) == (1, 2, 3)   # EP + US; WO is not an office
+    assert (one.is_granted, one.n_offices, one.n_applications) == (1, 2, 4)   # EP + US; WO is not an office
     assert (by_family[3].year, by_family[3].is_granted) == (2015, 0)
 
 
@@ -260,3 +268,11 @@ def test_cpc_of_cited_and_citing_families(extract, full_db):
     cfg = load_config()
     assert extract.cited_cpc_query(full_db, [1], cfg).all() == [(1, 5, "C08L")]         # family 1 cites 5
     assert set(extract.citing_cpc_query(full_db, [1], cfg).all()) == {(1, 3, "C08L")}  # 3 cites 1; 9 has no CPC
+
+
+def test_ipc_and_offices_tables(extract, full_db):
+    cfg = load_config()
+    assert extract.ipc_query(full_db, [1], cfg).all() == [(1, "C08G63/08")]
+    offices = {(auth, first) for _fam, auth, first in extract.office_query(full_db, [1], cfg).all()}
+    # the first date per office; the dummy application (EP, 2015 by default) is left out
+    assert offices == {("EP", date(2015, 1, 1)), ("US", date(2014, 3, 1)), ("WO", date(2015, 2, 1))}

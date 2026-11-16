@@ -14,6 +14,8 @@ The SQL of each query, with three example ids, is saved in `queries/`.
 | `sector_rows` | family × segment × route | how the family entered the sector | tls201, 202, 203, 224 |
 | `families` | family | priority year, granted, offices, applications, family size, citing families | tls201 |
 | `cpc` | family × CPC symbol | symbol without blanks | tls224 |
+| `ipc` | family × IPC symbol | symbol without blanks (used for the families with no CPC code) | tls209 |
+| `offices` | family × filing office | first filing date at that office | tls201 |
 | `applicants` | family × applicant | PSN id and name, sector, country | tls206, 207 |
 | `forward_citations` | citing family × cited family | the citing family's priority year | tls228, tls201 |
 | `backward_citations` | family × cited family | | tls228 |
@@ -61,7 +63,17 @@ Rules applied in the database:
   (sold to Cardinal Health in 2015) and McNeil (consumer health, now Kenvue) are not J&J today, so they
   stay apart. The group was checked against every PATSTAT name with JOHNSON, ETHICON, DEPUY, SYNTHES,
   JANSSEN, CILAG, BIOSENSE, MCNEIL, CORDIS or MENTOR in the sector.
-- **Country** of an applicant = its most frequent known country (tutorial 11).
+- **Country** of an applicant = its most frequent known country (tutorial 11). PATSTAT gives none for
+  many applicants, above all Chinese ones (57% of the 2016 families had no applicant country): an
+  applicant with no known country anywhere takes the office of first filing of its families, the most
+  frequent one (`ctry_source` = `first_office`, else `applicant`). The office of first filing is the
+  national office of the family's earliest filing; none when that filing went to WO, EP or another
+  regional office, when two national offices share the first date, or when the date is unknown. The
+  same office is kept per family as `first_office` in `families`.
+- **Classes of the families with no CPC code.** The families of the ipc route (query v6) and a few others
+  have IPC codes only: in `cpc` they take their IPC symbols, marked `scheme` = `ipc`. Subclasses and main
+  groups are the same in the two schemes, so they count in the technology breakdowns. Originality and
+  generality still use the CPC codes of the families on the other side of a citation.
 - **Fractional share.** A family with k applicants gives 1/k to each, so firm shares add up to the
   sector. Full counts are still possible: one row per family and applicant.
 

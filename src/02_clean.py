@@ -10,11 +10,12 @@
     python src/02_clean.py names   # checks of the name harmonisation (runs where the raw data is)
 
 Output, one parquet each:
-  families     one row per family: year, flags, route and main segment, grant, offices, citations,
-               originality and generality
+  families     one row per family: year, flags, route and main segment, grant, offices, office of
+               first filing, citations, originality and generality
   segments     one row per (family, segment) the family belongs to
-  applicants   one row per (family, applicant): name, group, type, country, fractional share
-  cpc          one row per (family, CPC symbol), with subclass and main group
+  applicants   one row per (family, applicant): name, group, type, country and its source, fractional share
+  cpc          one row per (family, CPC symbol), with subclass and main group; IPC symbols for the
+               families with no CPC code (scheme = ipc)
 """
 
 import importlib
@@ -80,7 +81,24 @@ def owner_group(names, types, groups, aliases=None):
     return owner
 
 
-def clean_applicants(raw, cfg):
+REGIONAL_OFFICES = {"WO", "EP", "EA", "AP", "OA", "GC"}   # PCT and regional offices: no single country
+
+
+def first_office(offices):
+    """The national office of each family's first filing, from one row per (family, office, first
+    filing date there). No office when the first filing went to a regional office (a PCT filing says
+    nothing of where the applicant is), when two national offices share the first date, or when the
+    date is PATSTAT's placeholder (9999-12-31)."""
+    df = offices.assign(first_filing=pd.to_datetime(offices["first_filing"], errors="coerce"))
+    df = df[df["first_filing"].dt.year < 9999]          # NaT and the placeholder out
+    first = df[df["first_filing"].eq(df.groupby("docdb_family_id")["first_filing"].transform("min"))]
+    national = first[~first["appln_auth"].isin(REGIONAL_OFFICES)]
+    # a regional filing on the first date leaves the national one alone (priority and PCT filed together)
+    one = national.groupby("docdb_family_id")["appln_auth"].agg(lambda a: a.iloc[0] if a.nunique() == 1 else None)
+    return one.dropna()
+
+
+def clean_applicants(raw, cfg, first_offices=None):
     df = raw.copy()
     # a name in another script (Chinese, Cyrillic...) cleans to nothing: keep it as PATSTAT writes it,
     # or the PSN id, so that unrelated applicants are not merged into one blank "firm"
@@ -97,11 +115,21 @@ def clean_applicants(raw, cfg):
     known = df[df["ctry"].fillna("").str.len() == 2].drop_duplicates(["docdb_family_id", "applicant", "ctry"])
     main_country = known.groupby("applicant")["ctry"].agg(lambda c: c.value_counts().index[0])
     df["ctry"] = df["applicant"].map(main_country)
+    df["ctry_source"] = df["ctry"].notna().map({True: "applicant", False: None})
 
     df = df.drop_duplicates(["docdb_family_id", "applicant"])
+    if first_offices is not None:
+        # no country anywhere for this applicant (many Chinese ones): the office where its families were
+        # first filed, the most frequent one, ties broken by name. One country per applicant, as above
+        office = df["docdb_family_id"].map(first_offices)
+        counts = office.groupby(df["applicant"]).value_counts()
+        guess = counts.sort_index().groupby(level=0).idxmax().str[1] if len(counts) else pd.Series(dtype=object)
+        fill = df["ctry"].isna() & df["applicant"].isin(guess.index)
+        df.loc[fill, "ctry"] = df.loc[fill, "applicant"].map(guess)
+        df.loc[fill, "ctry_source"] = "first_office"
     # fractional count: a family with k applicants gives 1/k to each, so firm shares sum to the sector
     df["share"] = 1 / df.groupby("docdb_family_id")["applicant"].transform("size")
-    return df[["docdb_family_id", "applicant", "psn_id", "type", "ctry", "is_client", "share"]]
+    return df[["docdb_family_id", "applicant", "psn_id", "type", "ctry", "ctry_source", "is_client", "share"]]
 
 
 def forward_citations_within(families, citations, window, last_complete):
@@ -141,8 +169,15 @@ def clean_families(raw, sector_rows, citations, cfg):
     return df
 
 
-def clean_cpc(raw, families):
-    df = raw[raw["docdb_family_id"].isin(families["docdb_family_id"])].copy()
+def clean_cpc(raw, families, ipc=None):
+    """One row per (family, symbol). A family with no CPC code at all (the ipc route) takes its IPC
+    symbols instead, marked `scheme` = ipc: at subclass and main-group level the two schemes share
+    their codes, so it still counts in the technology breakdowns."""
+    df = raw[raw["docdb_family_id"].isin(families["docdb_family_id"])].assign(scheme="cpc")
+    if ipc is not None:
+        without = families.loc[~families["docdb_family_id"].isin(df["docdb_family_id"]), "docdb_family_id"]
+        extra = ipc[ipc["docdb_family_id"].isin(without)].rename(columns={"ipc": "cpc"}).assign(scheme="ipc")
+        df = pd.concat([df, extra], ignore_index=True)
     df["subclass"] = df["cpc"].str[:4]
     df["main_group"] = df["cpc"].str.split("/").str[0]
     return df
@@ -202,19 +237,31 @@ def main():
         path = DATA_DIR / "raw" / f"{name}_{env}.parquet"
         if path.exists():      # extracted since 9 Nov 2026: rerun `01_extract.py tables` if missing
             families[column] = families["docdb_family_id"].map(citation_diversity(pd.read_parquet(path), other))
+    optional = {name: DATA_DIR / "raw" / f"{name}_{env}.parquet" for name in ("offices", "ipc")}
+    optional = {name: pd.read_parquet(p) for name, p in optional.items() if p.exists()}  # since 16 Nov 2026
+    if len(optional) < 2:
+        print("no raw offices or ipc table: rerun `01_extract.py tables` for the country and IPC fallbacks")
+    first_offices = first_office(optional["offices"]) if "offices" in optional else None
+    if first_offices is not None:
+        families["first_office"] = families["docdb_family_id"].map(first_offices)
     keep = raw["families"]["docdb_family_id"].isin(families["docdb_family_id"])
     print(f"families: {len(families):,} in {cfg['years']['min']}-{cfg['years']['max']} "
           f"({(~keep).sum():,} outside the window dropped), {families['truncated'].sum():,} in truncated years")
 
     in_window = lambda df: df[df["docdb_family_id"].isin(families["docdb_family_id"])]
     segments = in_window(raw["sector_rows"])[["docdb_family_id", "segment", "route"]].drop_duplicates()
-    applicants = clean_applicants(in_window(raw["applicants"]), cfg)
-    cpc = clean_cpc(raw["cpc"], families)
+    applicants = clean_applicants(in_window(raw["applicants"]), cfg, first_offices)
+    cpc = clean_cpc(raw["cpc"], families, optional.get("ipc"))
 
     no_applicant = ~families["docdb_family_id"].isin(applicants["docdb_family_id"])
     print(f"applicants: {applicants['applicant'].nunique():,} after harmonisation "
           f"(from {raw['applicants']['psn_id'].nunique():,} PATSTAT names); "
           f"{no_applicant.sum():,} families without a known applicant")
+    filled = applicants["ctry_source"].eq("first_office")
+    print(f"countries: {applicants.loc[filled, 'applicant'].nunique():,} applicants without one take the office "
+          f"of first filing; {applicants['ctry'].isna().mean():.1%} of applicant rows still have none")
+    by_ipc = cpc.loc[cpc["scheme"].eq("ipc"), "docdb_family_id"].nunique()
+    print(f"classes: {by_ipc:,} families without CPC codes take their IPC codes")
     client = applicants.loc[applicants["is_client"], "docdb_family_id"].nunique()
     print(f"client: {cfg['client']} on {client:,} families")
 

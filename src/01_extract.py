@@ -156,6 +156,31 @@ def cpc_query(db, ids, cfg):
     )
 
 
+def ipc_query(db, ids, cfg):
+    """One row per (family, IPC symbol), blanks removed: the classes of the families with no CPC code
+    (the ipc route, national filings), used in their place by 02_clean.py."""
+    from epo.tipdata.patstat.database.models import TLS201_APPLN as A, TLS209_APPLN_IPC as I
+
+    return (
+        db.query(A.docdb_family_id, func.replace(I.ipc_class_symbol, " ", "").label("ipc"))
+        .join(I, A.appln_id == I.appln_id)
+        .filter(A.docdb_family_id.in_(ids))
+        .distinct()
+    )
+
+
+def office_query(db, ids, cfg):
+    """One row per (family, filing office): the first filing date there. The office of a family's
+    first filing stands in for the applicant's country when PATSTAT gives none (02_clean.py)."""
+    from epo.tipdata.patstat.database.models import TLS201_APPLN as A
+
+    return (
+        db.query(A.docdb_family_id, A.appln_auth, func.min(A.appln_filing_date).label("first_filing"))
+        .filter(A.docdb_family_id.in_(ids), A.ipr_type == cfg["ipr_type"], A.appln_id < FIRST_DUMMY_APPLN)
+        .group_by(A.docdb_family_id, A.appln_auth)
+    )
+
+
 def applicant_query(db, ids, cfg):
     """One row per (family, applicant person): PATSTAT standardised name, sector and country."""
     from epo.tipdata.patstat.database.models import (
@@ -286,6 +311,8 @@ def text_query(db, ids, cfg):
 TABLES = {
     "families": family_query,
     "cpc": cpc_query,
+    "ipc": ipc_query,
+    "offices": office_query,
     "applicants": applicant_query,
     "forward_citations": forward_citation_query,
     "backward_citations": backward_citation_query,
