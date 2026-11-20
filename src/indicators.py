@@ -107,5 +107,7 @@ def grant_rate(families, as_of_year, min_age):
 
     Returns a float in [0, 1], or NaN if no family is old enough.
     """
-    # TODO(team): implement the eligibility rule and the ratio.
-    raise NotImplementedError
+    eligible = families[families["year"] <= as_of_year - min_age]   # old enough to have been decided
+    if eligible.empty:
+        return float("nan")
+    return float(eligible["is_granted"].mean())
