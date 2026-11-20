@@ -201,6 +201,18 @@ years:
   truncated: 3               # last priority years still incomplete (18-month publication lag)
 family_time_column: earliest_filing_year   # earliest priority year: the PW rule for families
 
+# ---------------------------------------------------------------- Step 3 · present score (04_present_score)
+# Four areas per firm, each turned into a percentile among the firms scored, then averaged.
+present_score:
+  first_year: 2016           # window first_year .. last complete year: from 2016 Chinese families carry
+                             # CPC codes, so earlier years are not comparable (docs/sector_query.md)
+  min_families: 20           # families (full count) in the window, below which a firm's rates are noise
+  top: 50                    # firms scored: the largest by fractional families, plus the client as benchmark
+  types: [firm, university, government / non-profit, hospital, unknown]   # who can be bought or partnered
+                             # with; individuals are left out. "unknown" stays: PATSTAT leaves some firms blank
+  min_age: 5                 # success: only families at least this old count (indicators.grant_rate)
+  weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
+
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
 # owner: a firm whose cleaned name is a group's prefix, as a whole word, takes the group's name.

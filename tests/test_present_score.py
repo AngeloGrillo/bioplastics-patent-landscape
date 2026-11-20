@@ -1,0 +1,89 @@
+import importlib
+import math
+
+import pandas as pd
+import pytest
+
+from config import load_config
+
+score = importlib.import_module("04_present_score")
+
+
+@pytest.fixture
+def cfg():
+    cfg = load_config()
+    cfg["present_score"] = dict(cfg["present_score"], min_families=2, top=2)
+    return cfg
+
+
+def make_data():
+    """Three firms, an individual and the client, families 1-9 in 2016-2018 and one in 2010."""
+    families = pd.DataFrame({
+        "docdb_family_id": range(1, 11),
+        "year":       [2016, 2016, 2017, 2016, 2017, 2018, 2016, 2017, 2016, 2010],
+        "fwd_cites":  [10, 2, 4, 0, 4, 1, 6, 6, 3, 50],
+        "is_granted": [1, 1, 0, 0, 1, 0, 1, 1, 1, 1],
+        "n_offices":  [4, 2, 3, 1, 1, 1, 5, 5, 2, 9],
+    })
+    applicants = pd.DataFrame({
+        "docdb_family_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10],
+        "applicant": ["NOVAMONT"] * 3 + ["SMALL CO"] * 3 + ["JOHNSON & JOHNSON"] * 2 + ["LONE FIRM", "A PERSON",
+                      "NOVAMONT"],
+        "type": ["firm"] * 3 + ["unknown"] * 3 + ["firm"] * 2 + ["firm", "individual", "firm"],
+        "ctry": ["IT", "IT", None, "CN", "CN", "CN", "US", "US", "DE", "DE", "IT"],
+        "is_client": [False] * 6 + [True] * 2 + [False] * 3,
+        "share": [1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 1],
+    })
+    cpc = pd.DataFrame({"docdb_family_id": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                        "subclass": ["C08L", "C08G", "C08L", "C08L", "C08L", "C08L", "C08L", "A61L", "A61L", "C08L"]})
+    return families, applicants, cpc
+
+
+def test_selection_keeps_large_targets_and_the_client(cfg):
+    families, applicants, _ = make_data()
+    firms = score.select_firms(applicants, score.window_families(families, cfg), cfg)
+    assert list(firms.index) == ["NOVAMONT", "SMALL CO", "JOHNSON & JOHNSON"]   # LONE FIRM: 1 family < 2
+    assert firms.loc["NOVAMONT", "families"] == 3            # the 2010 family is outside the window
+    assert firms.loc["NOVAMONT", "country"] == "IT"
+    assert "A PERSON" not in firms.index                      # individuals are never targets
+
+
+def test_influence_is_relative_to_the_cohort():
+    families, _, cpc = make_data()
+    infl = score.family_influence(families, cpc)
+    # family 7 (A61L, 2016) is alone in its cohort: exactly as cited as its cohort
+    assert infl[7] == pytest.approx(1.0)
+    # C08L 2016 cohort = families 1 (10 cites; C08G ties with C08L, C08G sorts first), 2, 4, 9
+    assert score.main_subclass(cpc)[1] == "C08G"
+    assert infl[2] == pytest.approx(2 / ((2 + 0 + 3) / 3))
+
+
+def test_percentile_uses_mid_ranks_and_places_the_client_against_targets():
+    reference = pd.Series([1.0, 2.0, 2.0, 4.0])
+    values = pd.Series([2.0, 5.0, float("nan")])
+    out = score.percentile_against(values, reference)
+    assert out[0] == pytest.approx(0.25 + 0.5 * 0.5)          # one below, two tied
+    assert out[1] == pytest.approx(1.0)
+    assert math.isnan(out[2])
+
+
+def test_combine_gives_an_undefined_area_weight_to_the_others():
+    pct = pd.DataFrame({"influence": [1.0, 0.5], "volume": [0.0, 0.5],
+                        "success": [float("nan"), 0.5], "globalisation": [0.5, 0.5]})
+    weights = {"influence": 0.25, "volume": 0.25, "success": 0.25, "globalisation": 0.25}
+    out = score.combine(pct, weights)
+    assert out[0] == pytest.approx((1.0 + 0.0 + 0.5) / 3)
+    assert out[1] == pytest.approx(0.5)
+
+
+def test_present_score_table(cfg):
+    families, applicants, cpc = make_data()
+    table = score.present_score(applicants, families, cpc, cfg)
+    assert table.index[-1] == "JOHNSON & JOHNSON"            # the client last, without a rank
+    assert pd.isna(table.loc["JOHNSON & JOHNSON", "rank"])
+    assert table.loc["NOVAMONT", "volume"] == pytest.approx(3 / 9)
+    assert table.loc["NOVAMONT", "globalisation"] == pytest.approx(3.0)
+    assert table["present_score"].between(0, 1).all()
+    assert set(table["rank"].dropna()) == {1, 2}
+    sens = score.sensitivity(table, cfg["present_score"]["weights"])
+    assert len(sens) == 8 and sens["same_top10"].le(2).all()
