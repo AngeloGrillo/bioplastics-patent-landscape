@@ -208,6 +208,10 @@ present_score:
                              # CPC codes, so earlier years are not comparable (docs/sector_query.md)
   min_families: 20           # families (full count) in the window, below which a firm's rates are noise
   top: 50                    # firms scored: the largest by fractional families, plus the client as benchmark
+  segment_top: 5             # ... plus the largest of each segment, so medical, PHA and packaging have their
+  segment_min_families: 10   # players even when the 50 largest are mostly Chinese universities (first run)
+  cohort_offices: [CN]       # offices whose families form their own citation cohort: Chinese examiners cite
+                             # mostly Chinese patents, which inflates the influence of Chinese families
   types: [firm, university, government / non-profit, hospital, unknown]   # who can be bought or partnered
                              # with; individuals are left out. "unknown" stays: PATSTAT leaves some firms blank
   min_age: 5                 # success: only families at least this old count (indicators.grant_rate)
@@ -254,6 +258,7 @@ applicant_groups:
   KIMBERLY CLARK: [KIMBERLY CLARK]
   CANON: [CANON]
   RICOH: [RICOH]
+  3M: [3M, MINNESOTA MINING AND MANUFACTURING]   # Step 3 run, 20 Nov 2026: "3M INNOVATIVE PROPERTIES COMPANY ..." stood alone
 # Exact spellings of one organisation, where a prefix would also catch another one
 # (ZHEJIANG UNIVERSITY OF TECHNOLOGY is not ZHEJIANG UNIVERSITY). Research institutes of a
 # university or of the Chinese Academy of Sciences stay apart: they license on their own.

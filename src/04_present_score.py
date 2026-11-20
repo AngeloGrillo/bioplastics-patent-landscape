@@ -4,12 +4,14 @@
 
 Firms: the `present_score.top` largest applicants by fractional families in the window
 (`present_score.first_year` to the last complete year), of the types in `present_score.types`, with at
-least `min_families` families; the client is added as a benchmark and never counts as a target.
+least `min_families` families, plus the `segment_top` largest of each segment; the client is added as
+a benchmark and never counts as a target.
 
 Four areas, one indicator each, computed on the firm's families in the window (full count):
-- Influence: mean forward citations relative to the cohort of the same main CPC subclass and priority
-  year (Hall, Jaffe & Trajtenberg, 2001). The cohort removes the age effect: a 2021 family is compared
-  with other 2021 families, so recent firms are not penalised for having had less time to be cited.
+- Influence: mean forward citations relative to the cohort of the same main CPC subclass, priority
+  year and office group (Hall, Jaffe & Trajtenberg, 2001). The cohort removes the age effect: a 2021
+  family is compared with other 2021 families, so recent firms are not penalised for having had less
+  time to be cited; families first filed in China form their own cohort (`cohort_offices`).
 - Volume: fractional families of the firm / all sector families in the window.
 - Success: grant rate on the families old enough to have been decided (indicators.grant_rate).
 - Globalisation: mean number of distinct filing offices per family (WO not counted).
@@ -28,7 +30,7 @@ from indicators import grant_rate, relative_citations
 AREAS = ("influence", "volume", "success", "globalisation")
 
 
-def load_processed(cfg, names=("families", "applicants", "cpc")):
+def load_processed(cfg, names=("families", "applicants", "cpc", "segments")):
     env = cfg["env"].lower()
     return {name: pd.read_parquet(DATA_DIR / "processed" / f"{name}_{env}.parquet") for name in names}
 
@@ -46,42 +48,64 @@ def main_subclass(cpc):
     return counts.drop_duplicates("docdb_family_id").set_index("docdb_family_id")["subclass"]
 
 
-def family_influence(families, cpc):
-    """Forward citations of each family relative to its cohort (main subclass x priority year).
+def family_influence(families, cpc, cohort_offices=()):
+    """Forward citations of each family relative to its cohort (main subclass x priority year x office).
 
-    Families without a class form a cohort of their own per year, so they are not dropped.
+    The office part keeps apart the families first filed at `cohort_offices` (e.g. CN), whose
+    examiners cite mostly domestic patents; all other families share one cohort. Families without a
+    class form a cohort of their own per year, so they are not dropped.
     """
     df = families[["docdb_family_id", "year", "fwd_cites"]].copy()
     df["cpc_subclass"] = df["docdb_family_id"].map(main_subclass(cpc)).fillna("none")
-    df["influence"] = relative_citations(df, cites_col="fwd_cites", cohort_cols=("cpc_subclass", "year"))
+    office = families["first_office"] if "first_office" in families else pd.Series(None, index=families.index)
+    df["office"] = office.where(office.isin(list(cohort_offices)), "other")
+    df["influence"] = relative_citations(df, cites_col="fwd_cites", cohort_cols=("cpc_subclass", "year", "office"))
     return df.set_index("docdb_family_id")["influence"]
 
 
-def select_firms(applicants, families, cfg):
+def largest(table, n, min_families):
+    """The n largest rows by fractional families, among those with at least min_families (full count)."""
+    eligible = table[table["families"] >= min_families]
+    return eligible.sort_values(["families_fractional", "families"], ascending=False).head(n)
+
+
+def select_firms(applicants, families, cfg, segments=None):
     """Applicants scored: one row each with type, main country, client flag, full and fractional families.
 
-    Targets are the `top` largest by fractional families among those with at least `min_families`;
-    the client is appended whatever its size.
+    Targets: the `top` largest by fractional families (at least `min_families`), plus the
+    `segment_top` largest of each segment (at least `segment_min_families` in it), so that small
+    segments keep their players; `selected_by` says why each is there. The client is appended
+    whatever its size.
     """
     p = cfg["present_score"]
     rows = applicants[applicants["docdb_family_id"].isin(families["docdb_family_id"])]
     rows = rows[rows["type"].isin(p["types"]) | rows["is_client"]]
-    firms = rows.groupby("applicant").agg(families=("docdb_family_id", "nunique"),
-                                          families_fractional=("share", "sum"),
-                                          is_client=("is_client", "any"))
+    count = lambda r: r.groupby("applicant").agg(families=("docdb_family_id", "nunique"),
+                                                 families_fractional=("share", "sum"))
+    firms = count(rows).join(rows.groupby("applicant")["is_client"].any())
     firms["type"] = rows.groupby("applicant")["type"].agg(lambda t: t.value_counts().index[0])
     by_country = rows.dropna(subset=["ctry"]).groupby(["applicant", "ctry"])["share"].sum().reset_index()
     by_country = by_country.sort_values(["applicant", "share", "ctry"], ascending=[True, False, True])
     firms["country"] = by_country.drop_duplicates("applicant").set_index("applicant")["ctry"]   # largest share
-    eligible = firms[~firms["is_client"] & (firms["families"] >= p["min_families"])]
-    targets = eligible.sort_values(["families_fractional", "families"], ascending=False).head(p["top"])
-    return pd.concat([targets, firms[firms["is_client"]]])
+
+    others = firms[~firms["is_client"]]
+    reasons = {firm: ["top"] for firm in largest(others, p["top"], p["min_families"]).index}
+    if segments is not None and p.get("segment_top"):
+        member = rows[~rows["is_client"]].merge(segments[["docdb_family_id", "segment"]].drop_duplicates(),
+                                                on="docdb_family_id")
+        for seg in cfg["segments"]:
+            in_seg = count(member[member["segment"] == seg])
+            for firm in largest(in_seg, p["segment_top"], p["segment_min_families"]).index:
+                reasons.setdefault(firm, []).append(seg)
+    targets = others.loc[list(reasons)].assign(selected_by=[", ".join(r) for r in reasons.values()])
+    targets = targets.sort_values(["families_fractional", "families"], ascending=False)
+    return pd.concat([targets, firms[firms["is_client"]].assign(selected_by="client")])
 
 
 def area_values(firms, applicants, families, cpc, cfg):
     """Raw value of the four areas for each selected firm (columns of AREAS)."""
     p = cfg["present_score"]
-    influence = family_influence(families, cpc)
+    influence = family_influence(families, cpc, p.get("cohort_offices", ()))
     fam = families.set_index("docdb_family_id")
     rows = applicants[applicants["applicant"].isin(firms.index)
                       & applicants["docdb_family_id"].isin(families["docdb_family_id"])]
@@ -114,11 +138,11 @@ def combine(percentiles, weights):
     return (percentiles.fillna(0) * w).sum(axis=1) / (available * w).sum(axis=1).where(lambda s: s > 0)
 
 
-def present_score(applicants, families, cpc, cfg):
+def present_score(applicants, families, cpc, cfg, segments=None):
     """The Step 3 table: one row per selected firm, raw areas, percentiles, score and rank."""
     p = cfg["present_score"]
     fam = window_families(families, cfg)
-    firms = select_firms(applicants, fam, cfg)
+    firms = select_firms(applicants, fam, cfg, segments)
     raw = area_values(firms, applicants, fam, cpc, cfg)
     targets = ~firms["is_client"]
     pct = pd.DataFrame({a: percentile_against(raw[a], raw.loc[targets, a]) for a in AREAS})
@@ -149,19 +173,24 @@ def sensitivity(table, weights):
 def main():
     cfg = load_config()
     data = load_processed(cfg)
-    table = present_score(data["applicants"], data["families"], data["cpc"], cfg)
+    table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"])
     sens = sensitivity(table, cfg["present_score"]["weights"])
     ensure_dirs()
     table.to_csv(TABLES_DIR / "present_score.csv")
     sens.to_csv(TABLES_DIR / "present_score_sensitivity.csv", index=False)
 
     p, last = cfg["present_score"], cfg["years"]["last_complete"]
-    print(f"Step 3 | {cfg['sector']} | env {cfg['env']} | window {p['first_year']}-{last} | "
-          f"{(~table['is_client']).sum()} firms with {p['min_families']}+ families, plus the client")
-    cols = ["type", "country", "families", "influence", "success", "globalisation", "present_score"]
-    with pd.option_context("display.width", 160, "display.max_columns", 20, "display.precision", 2):
-        print(table[cols].head(15))
-        print(table.loc[table["is_client"], cols + ["areas_scored"]])
+    targets = table[~table["is_client"]]
+    by_segment = (~targets["selected_by"].str.startswith("top")).sum()
+    print(f"Step 3 | {cfg['sector']} | env {cfg['env']} | window {p['first_year']}-{last} | {len(targets)} firms: "
+          f"the {p['top']} largest plus {by_segment} segment leaders, and the client")
+    cols = ["type", "country", "families", "influence", "success", "globalisation", "present_score", "rank"]
+    short = table.assign(applicant=table.index.str.slice(0, 40)).set_index("applicant")
+    with pd.option_context("display.width", 200, "display.max_columns", 20, "display.max_rows", 200,
+                           "display.precision", 2):
+        print(short[cols + ["selected_by"]])
+    print(f"by country: {targets['country'].value_counts().head(6).to_dict()}; "
+          f"by type: {targets['type'].value_counts().to_dict()}")
     print(f"ranking robust to the weights: Spearman {sens['spearman'].min():.2f} at worst, "
           f"{sens['same_top10'].min()} of the top 10 kept at worst")
     print(f"-> {TABLES_DIR}/present_score.csv, present_score_sensitivity.csv")

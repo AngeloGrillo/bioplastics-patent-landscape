@@ -58,6 +58,28 @@ def test_influence_is_relative_to_the_cohort():
     assert infl[2] == pytest.approx(2 / ((2 + 0 + 3) / 3))
 
 
+def test_segment_leaders_join_the_selection(cfg):
+    families, applicants, _ = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], top=1, segment_top=1, segment_min_families=1)
+    segments = pd.DataFrame({"docdb_family_id": [4, 5, 9], "segment": ["pha", "pha", "medical_resorbable"]})
+    cfg["segments"] = {"pha": {}, "medical_resorbable": {}}
+    firms = score.select_firms(applicants, score.window_families(families, cfg), cfg, segments)
+    assert firms.loc["NOVAMONT", "selected_by"] == "top"
+    assert firms.loc["SMALL CO", "selected_by"] == "pha"
+    assert firms.loc["LONE FIRM", "selected_by"] == "medical_resorbable"   # 1 family, kept as segment leader
+    assert firms.loc["JOHNSON & JOHNSON", "selected_by"] == "client"
+
+
+def test_chinese_families_form_their_own_citation_cohort():
+    families = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "year": [2016] * 4, "fwd_cites": [8, 4, 1, 3],
+                             "first_office": ["CN", "CN", "US", None]})
+    cpc = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "subclass": ["C08L"] * 4})
+    infl = score.family_influence(families, cpc, cohort_offices=["CN"])
+    assert infl[1] == pytest.approx(8 / 6) and infl[3] == pytest.approx(1 / 2)   # CN vs CN, the rest together
+    pooled = score.family_influence(families, cpc)
+    assert pooled[1] == pytest.approx(8 / 4)
+
+
 def test_percentile_uses_mid_ranks_and_places_the_client_against_targets():
     reference = pd.Series([1.0, 2.0, 2.0, 4.0])
     values = pd.Series([2.0, 5.0, float("nan")])

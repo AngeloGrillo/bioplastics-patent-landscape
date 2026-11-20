@@ -15,7 +15,7 @@ office classifies in CPC, so earlier years are not comparable, and 2023-2025 are
 ## Which firms
 
 The 50 largest applicants by fractional families in the window, with at least 20 families (full count),
-of any type that can be bought or partnered with: firms, universities, public research bodies,
+plus the 5 largest of each segment (at least 10 families in it), of any type that can be bought or partnered with: firms, universities, public research bodies,
 hospitals, and applicants whose type PATSTAT leaves blank (some firms, e.g. "ETHICON INC."). Individuals
 are left out. Johnson & Johnson is added as a benchmark: scored with the same rules, placed against
 the targets, never ranked among them.
@@ -24,7 +24,7 @@ the targets, never ranked among them.
 
 | Area | Indicator | Why this one |
 |---|---|---|
-| Influence | mean forward citations of the firm's families, each divided by the mean of its cohort (same main CPC subclass and priority year) | Hall, Jaffe & Trajtenberg (2001): the cohort removes the age and field effects, so a 2021 family is compared with other 2021 families |
+| Influence | mean forward citations of the firm's families, each divided by the mean of its cohort (same main CPC subclass, priority year, and first filed in China or not) | Hall, Jaffe & Trajtenberg (2001): the cohort removes the age and field effects, so a 2021 family is compared with other 2021 families; Chinese families apart, because Chinese examiners cite mostly Chinese patents |
 | Volume | the firm's fractional families / all sector families in the window | size of the portfolio; fractional, so co-filed families are not counted twice |
 | Success | share of granted families among those at least 5 years old (`indicators.grant_rate`) | Guellec & van Pottelsberghe (2000): a grant is an external check on quality; young families are still under examination |
 | Globalisation | mean number of distinct filing offices per family, WO not counted | protection bought abroad is a costly signal of expected value (Putnam, 1996; Harhoff et al., 2003) |
@@ -48,8 +48,26 @@ the targets, never ranked among them.
    variant left unmerged (two lines for one firm)?
 3. The sensitivity line: the worst Spearman and the worst top-10 overlap.
 
+## First run, PROD, 20 Nov 2026, and what changed after it
+
+50 firms plus J&J. Kaneka first (0.88), then Zhejiang University, BASF, CJ CheilJedang, Sichuan
+University; J&J at 0.84 would rank second. The ranking held when an area was dropped or doubled
+(Spearman 0.93 at worst, 7 of the top 10 kept). Three problems, fixed:
+
+- **38 of the 50 were Chinese, 37 universities**, and no medical-resorbable player was in. The 50
+  largest are still in, but now the 5 largest of each segment join them (`segment_top`), so medical,
+  PHA and packaging have their own players; `selected_by` says why each firm is there.
+- **Chinese influence was inflated.** Chinese universities had influence 1.4-2.0 with globalisation
+  close to 1: Chinese examiners cite mostly Chinese patents. Families first filed in China now form
+  their own citation cohort (`cohort_offices: [CN]`), so they are compared with each other.
+- **3M was not grouped** ("3M INNOVATIVE PROPERTIES COMPANY ..." stood alone): `applicant_groups`
+  now has 3M. Rerun `02_clean.py` for it.
+
+Low grant rates flag mass filers: Shandong University of Technology (215 families, 3% granted),
+Heilongjiang Xinda (8%), Chengdu New Keli (14%). The score already puts them at the bottom.
+
 ## Open points
 
-- Results on PROD: to be filled after the first run.
+- Results of the second run: to be filled.
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
   (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window.
