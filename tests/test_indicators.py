@@ -47,6 +47,18 @@ def test_grant_rate_ignores_families_too_young():
     assert rate == pytest.approx(0.5)         # the 2024 family is still pending
 
 
+def test_grant_rate_counts_a_family_exactly_min_age_years_old():
+    families = pd.DataFrame({"year": [2020, 2021], "is_granted": [1, 1]})
+    assert grant_rate(families, as_of_year=2025, min_age=5) == pytest.approx(1.0)   # 2020 in, 2021 out
+    assert math.isnan(grant_rate(families, as_of_year=2015, min_age=5))              # backtest at T = 2015
+
+
+def test_grant_rate_is_nan_without_old_families():
+    families = pd.DataFrame({"year": [2023, 2024], "is_granted": [1, 0]})
+    assert math.isnan(grant_rate(families, as_of_year=2025, min_age=5))
+    assert math.isnan(grant_rate(families.iloc[:0], as_of_year=2025, min_age=5))     # no rows at all
+
+
 def test_cohen_kappa_corrects_for_chance():
     try:
         kappa = cohen_kappa([1, 1, 0, 0], [1, 0, 0, 0])
