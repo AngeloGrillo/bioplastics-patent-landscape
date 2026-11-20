@@ -14,6 +14,8 @@ def test_clean_name_drops_legal_forms_at_both_ends():
     assert clean.clean_name("Kabushiki Kaisha Toshiba") == "TOSHIBA"
     assert clean.clean_name("JOHNSON & JOHNSON") == clean.clean_name("Johnson and Johnson") == "JOHNSON AND JOHNSON"
     assert clean.clean_name("Novamont S.p.A.") == "NOVAMONT"
+    assert clean.clean_name("SOCIÉTÉ DES PRODUITS NESTLÉ S.A.") == "SOCIETE DES PRODUITS NESTLE"
+    assert clean.clean_name("清华大学") == ""                  # other scripts still clean to nothing
 
 
 def test_owner_group_matches_whole_words_and_firms_only():

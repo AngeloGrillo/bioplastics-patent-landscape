@@ -83,8 +83,61 @@ does not buy a portfolio it cannot use. International families are the usual qua
 who enters the comparison changes. To say in the deck: Chinese players that file abroad stay; those
 that file only at home leave the selection, by choice and not by the data.
 
+## Third run, PROD, 20 Nov 2026
+
+33 firms: only 22 have 20 or more international families, plus 11 segment leaders. 30 firms, CNRS
+and two of unknown type; 10 Japanese, 7 American, 4 Korean, 3 Chinese. The pure players and the
+client's field are in: Danimer (2nd), Tepha (6th), Novamont, Bio-on, Furanix (Avantium), Medtronic,
+Gunze. Nestle first (0.78); J&J at 0.70 would rank 4th. Spearman 0.86 at worst, 7 of the top 10 kept.
+No university reaches 20 international families: partners among universities come from Step 4 or
+from the segment tables, not from this list.
+
+Name fixes found in this run (rerun `02_clean.py`):
+
+- **Accents.** `clean_name` turned "SOCIÉTÉ DES PRODUITS NESTLÉ" into "SOCI T DES PRODUITS NESTL":
+  accented letters were dropped as non-letters. Accents are now removed and the letters kept; this
+  changes every accented name, not only Nestle.
+- **Nestle** was listed twice (the firm and its IP holding): grouped with Nestec.
+- **Fujifilm and Fuji Xerox** are one owner since 2019: grouped.
+- **LG and LG Chem** were two lines. The PATSTAT names under "LG" are LG Chem in Japanese
+  ("LG化学株式会社", "株式会社LG化学"): the Japanese characters are dropped and a bare "LG" is left.
+  `applicant_aliases` now maps the exact name LG to LG CHEM (LG Electronics and LG Display stay apart).
+
+## Fourth run, PROD, 20 Nov 2026 (accents fixed, Nestle and Fujifilm grouped)
+
+31 firms (21 largest plus 10 segment leaders); 42,270 applicants after harmonisation (42,567 before
+the accent fix); J&J on 260 families. Nestle first (0.81), Danimer, BASF, P&G, Tepha; J&J 0.70.
+Spearman 0.84 at worst, 7 of the top 10 kept. LG Chem was still split: fixed after this run.
+
+## Fifth run, PROD, 20 Nov 2026: the results for validation
+
+LG Chem merged: its families did not change (188, 78 international), because the Japanese name sat on
+the JP filings of families LG Chem already owned. "LG", 6th in the fourth run, was a phantom firm.
+
+30 firms: the 20 largest by international families plus 10 segment leaders; 9 Japanese, 7 American,
+3 Korean, 3 Chinese, 2 Italian, 2 French. Spearman 0.83 at worst, 6 of the top 10 kept.
+
+| Rank | Firm | Country | Families (intl) | Score | Why it is strong |
+|---|---|---|---|---|---|
+| 1 | Nestle | CH | 49 (49) | 0.81 | 8 offices per family, 89% granted |
+| 2 | Danimer Scientific | US | 36 (32) | 0.72 | PHA pure player, 7 offices per family |
+| 3 | BASF | DE | 55 (46) | 0.69 | most cited of the large firms (2.27) |
+| 4 | Procter & Gamble | US | 31 (26) | 0.68 | influence 4.00 |
+| 5 | Tepha | US | 18 (17) | 0.68 | resorbable PHA for medicine: influence 4.26, all granted |
+| 6 | CJ CheilJedang | KR | 63 (43) | 0.60 | PHA |
+| 6 | Sumitomo Chemical | JP | 40 (38) | 0.60 | |
+| 8 | Kaneka | JP | 142 (94) | 0.58 | largest international portfolio |
+| 8 | Kuraray | JP | 30 (23) | 0.58 | |
+| 10 | Ecovance, Ticona, Huhtamaki | KR, US, NL | | 0.57 | |
+| - | Johnson & Johnson (benchmark) | US | 60 (42) | 0.71 | would rank 2nd |
+
+In the medical-resorbable segment, the client's own field: Tepha 5th, Medtronic 19th, Biotyx 22nd,
+Gunze 28th, Lifetech 29th.
+
 ## Open points
 
-- Results of the third run: to be filled.
+- Validation by the team.
+- Mixed-script names in general: a name with Latin and CJK characters keeps only the Latin part.
+  Harmless when the Latin part is the firm's name (LG); to check on the top applicants of Step 2.
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
   (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window.

@@ -262,6 +262,8 @@ applicant_groups:
   CANON: [CANON]
   RICOH: [RICOH]
   3M: [3M, MINNESOTA MINING AND MANUFACTURING]   # Step 3 run, 20 Nov 2026: "3M INNOVATIVE PROPERTIES COMPANY ..." stood alone
+  NESTLE: [NESTLE, SOCIETE DES PRODUITS NESTLE, NESTEC]  # third Step 3 run: Nestle twice; Nestec = its former IP arm
+  FUJIFILM: [FUJIFILM, FUJI XEROX]               # Fujifilm owns Fuji Xerox since 2019 (Fujifilm Business Innovation)
 # Exact spellings of one organisation, where a prefix would also catch another one
 # (ZHEJIANG UNIVERSITY OF TECHNOLOGY is not ZHEJIANG UNIVERSITY). Research institutes of a
 # university or of the Chinese Academy of Sciences stay apart: they license on their own.
@@ -271,6 +273,9 @@ applicant_aliases:
   TIANJIN UNIVERSITY: [TIANJIN UNIV]
   SOUTH CHINA NORMAL UNIVERSITY: [SOUTH CHINA NORMAL UNIVERSITIY, SOUTH CHINA NORMAL UNIV]
   SOUTH CHINA AGRICULTURAL UNIVERSITY: [SOUTH CHINA AGRICULTURE UNIVERSITY]
+  # Third Step 3 run: "LG化学株式会社" and "株式会社LG化学" (LG Chem in Japanese) clean to a bare "LG".
+  # By exact name, not as a prefix: LG Electronics and LG Display stay apart.
+  LG CHEM: [LG]
 citation_window: 5           # forward citations counted within this many years of the priority year
 # Course gold standard of harmonised names (tutorial 11), read from the course repo cloned next to this
 # one: its terms of use (EPO material) limit reproduction, so it is not copied here.

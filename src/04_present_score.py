@@ -192,10 +192,10 @@ def main():
 
     p, last = cfg["present_score"], cfg["years"]["last_complete"]
     targets = table[~table["is_client"]]
-    by_segment = (~targets["selected_by"].str.startswith("top")).sum()
+    by_size = targets["selected_by"].str.startswith("top").sum()
     print(f"Step 3 | {cfg['sector']} | env {cfg['env']} | window {p['first_year']}-{last} | {len(targets)} firms: "
-          f"the {p['top']} largest plus {by_segment} segment leaders "
-          f"(by {p.get('select_by', 'all')} families), and the client")
+          f"{by_size} largest with {p['min_families']}+ families (of at most {p['top']}) plus "
+          f"{len(targets) - by_size} segment leaders, by {p.get('select_by', 'all')} families; and the client")
     cols = ["type", "country", "families", "families_international", "influence", "success", "globalisation", "present_score", "rank"]
     short = table.assign(applicant=table.index.str.slice(0, 40)).set_index("applicant")
     with pd.option_context("display.width", 200, "display.max_columns", 20, "display.max_rows", 200,
