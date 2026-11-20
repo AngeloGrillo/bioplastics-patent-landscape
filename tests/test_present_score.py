@@ -12,7 +12,7 @@ score = importlib.import_module("04_present_score")
 @pytest.fixture
 def cfg():
     cfg = load_config()
-    cfg["present_score"] = dict(cfg["present_score"], min_families=2, top=2)
+    cfg["present_score"] = dict(cfg["present_score"], min_families=2, top=2, select_by="all")
     return cfg
 
 
@@ -46,6 +46,16 @@ def test_selection_keeps_large_targets_and_the_client(cfg):
     assert firms.loc["NOVAMONT", "families"] == 3            # the 2010 family is outside the window
     assert firms.loc["NOVAMONT", "country"] == "IT"
     assert "A PERSON" not in firms.index                      # individuals are never targets
+
+
+def test_international_selection_counts_families_filed_abroad(cfg):
+    families, applicants, _ = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], select_by="international", min_offices=2, min_families=1)
+    firms = score.select_firms(applicants, score.window_families(families, cfg), cfg)
+    # SMALL CO files only at home (1 office each): out; LONE FIRM's one family is at 2 offices: in
+    assert list(firms.index) == ["NOVAMONT", "LONE FIRM", "JOHNSON & JOHNSON"]
+    assert firms.loc["NOVAMONT", "families_international"] == 3
+    assert firms.loc["LONE FIRM", "families"] == 1
 
 
 def test_influence_is_relative_to_the_cohort():

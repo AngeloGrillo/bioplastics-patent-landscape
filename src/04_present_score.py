@@ -4,8 +4,10 @@
 
 Firms: the `present_score.top` largest applicants by fractional families in the window
 (`present_score.first_year` to the last complete year), of the types in `present_score.types`, with at
-least `min_families` families, plus the `segment_top` largest of each segment; the client is added as
-a benchmark and never counts as a target.
+least `min_families` families, plus the `segment_top` largest of each segment; with `select_by:
+international` (the default since the second run) "largest" counts only the families filed at
+`min_offices` or more offices, the ones that can protect the client in its markets. The client is
+added as a benchmark and never counts as a target.
 
 Four areas, one indicator each, computed on the firm's families in the window (full count):
 - Influence: mean forward citations relative to the cohort of the same main CPC subclass, priority
@@ -69,36 +71,45 @@ def largest(table, n, min_families):
     return eligible.sort_values(["families_fractional", "families"], ascending=False).head(n)
 
 
+def count_families(rows):
+    """Full and fractional families per applicant."""
+    return rows.groupby("applicant").agg(families=("docdb_family_id", "nunique"), families_fractional=("share", "sum"))
+
+
 def select_firms(applicants, families, cfg, segments=None):
     """Applicants scored: one row each with type, main country, client flag, full and fractional families.
 
-    Targets: the `top` largest by fractional families (at least `min_families`), plus the
-    `segment_top` largest of each segment (at least `segment_min_families` in it), so that small
-    segments keep their players; `selected_by` says why each is there. The client is appended
+    Targets: the `top` largest (at least `min_families`), plus the `segment_top` largest of each
+    segment (at least `segment_min_families` in it), so that small segments keep their players;
+    `selected_by` says why each is there. With `select_by: international`, "largest" counts only the
+    families filed at `min_offices` or more offices (`families_international`). The client is appended
     whatever its size.
     """
     p = cfg["present_score"]
     rows = applicants[applicants["docdb_family_id"].isin(families["docdb_family_id"])]
     rows = rows[rows["type"].isin(p["types"]) | rows["is_client"]]
-    count = lambda r: r.groupby("applicant").agg(families=("docdb_family_id", "nunique"),
-                                                 families_fractional=("share", "sum"))
-    firms = count(rows).join(rows.groupby("applicant")["is_client"].any())
+    abroad = families.loc[families["n_offices"] >= p.get("min_offices", 2), "docdb_family_id"]
+    intl = count_families(rows[rows["docdb_family_id"].isin(abroad)]).add_suffix("_international")
+    firms = count_families(rows).join(intl).fillna({"families_international": 0, "families_fractional_international": 0})
+    firms = firms.join(rows.groupby("applicant")["is_client"].any())
+    international = p.get("select_by", "all") == "international"
+    pool = rows[rows["docdb_family_id"].isin(abroad)] if international else rows
     firms["type"] = rows.groupby("applicant")["type"].agg(lambda t: t.value_counts().index[0])
     by_country = rows.dropna(subset=["ctry"]).groupby(["applicant", "ctry"])["share"].sum().reset_index()
     by_country = by_country.sort_values(["applicant", "share", "ctry"], ascending=[True, False, True])
     firms["country"] = by_country.drop_duplicates("applicant").set_index("applicant")["ctry"]   # largest share
 
-    others = firms[~firms["is_client"]]
-    reasons = {firm: ["top"] for firm in largest(others, p["top"], p["min_families"]).index}
+    others = pool[~pool["is_client"]]
+    reasons = {firm: ["top"] for firm in largest(count_families(others), p["top"], p["min_families"]).index}
     if segments is not None and p.get("segment_top"):
-        member = rows[~rows["is_client"]].merge(segments[["docdb_family_id", "segment"]].drop_duplicates(),
-                                                on="docdb_family_id")
+        member = others.merge(segments[["docdb_family_id", "segment"]].drop_duplicates(), on="docdb_family_id")
         for seg in cfg["segments"]:
-            in_seg = count(member[member["segment"] == seg])
+            in_seg = count_families(member[member["segment"] == seg])
             for firm in largest(in_seg, p["segment_top"], p["segment_min_families"]).index:
                 reasons.setdefault(firm, []).append(seg)
-    targets = others.loc[list(reasons)].assign(selected_by=[", ".join(r) for r in reasons.values()])
-    targets = targets.sort_values(["families_fractional", "families"], ascending=False)
+    targets = firms.loc[list(reasons)].assign(selected_by=[", ".join(r) for r in reasons.values()])
+    key = "families_fractional_international" if international else "families_fractional"
+    targets = targets.sort_values([key, "families"], ascending=False)
     return pd.concat([targets, firms[firms["is_client"]].assign(selected_by="client")])
 
 
@@ -183,8 +194,9 @@ def main():
     targets = table[~table["is_client"]]
     by_segment = (~targets["selected_by"].str.startswith("top")).sum()
     print(f"Step 3 | {cfg['sector']} | env {cfg['env']} | window {p['first_year']}-{last} | {len(targets)} firms: "
-          f"the {p['top']} largest plus {by_segment} segment leaders, and the client")
-    cols = ["type", "country", "families", "influence", "success", "globalisation", "present_score", "rank"]
+          f"the {p['top']} largest plus {by_segment} segment leaders "
+          f"(by {p.get('select_by', 'all')} families), and the client")
+    cols = ["type", "country", "families", "families_international", "influence", "success", "globalisation", "present_score", "rank"]
     short = table.assign(applicant=table.index.str.slice(0, 40)).set_index("applicant")
     with pd.option_context("display.width", 200, "display.max_columns", 20, "display.max_rows", 200,
                            "display.precision", 2):

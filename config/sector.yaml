@@ -206,7 +206,10 @@ family_time_column: earliest_filing_year   # earliest priority year: the PW rule
 present_score:
   first_year: 2016           # window first_year .. last complete year: from 2016 Chinese families carry
                              # CPC codes, so earlier years are not comparable (docs/sector_query.md)
-  min_families: 20           # families (full count) in the window, below which a firm's rates are noise
+  select_by: international   # rank firms by families filed at min_offices+ offices (WO not counted), not by all
+  min_offices: 2             # families: a patent valid in one country only cannot protect the client in its
+                             # markets (second run: 40 of 57 firms were Chinese, filing almost only at home)
+  min_families: 20           # families (full count, of the kind in select_by) below which a firm's rates are noise
   top: 50                    # firms scored: the largest by fractional families, plus the client as benchmark
   segment_top: 5             # ... plus the largest of each segment, so medical, PHA and packaging have their
   segment_min_families: 10   # players even when the 50 largest are mostly Chinese universities (first run)

@@ -14,8 +14,9 @@ office classifies in CPC, so earlier years are not comparable, and 2023-2025 are
 
 ## Which firms
 
-The 50 largest applicants by fractional families in the window, with at least 20 families (full count),
-plus the 5 largest of each segment (at least 10 families in it), of any type that can be bought or partnered with: firms, universities, public research bodies,
+The 50 largest applicants by **international** fractional families in the window (families filed at
+2 or more offices, WO not counted), with at least 20 such families, plus the 5 largest of each segment
+(at least 10 international families in it), of any type that can be bought or partnered with: firms, universities, public research bodies,
 hospitals, and applicants whose type PATSTAT leaves blank (some firms, e.g. "ETHICON INC."). Individuals
 are left out. Johnson & Johnson is added as a benchmark: scored with the same rules, placed against
 the targets, never ranked among them.
@@ -66,8 +67,24 @@ University; J&J at 0.84 would rank second. The ranking held when an area was dro
 Low grant rates flag mass filers: Shandong University of Technology (215 families, 3% granted),
 Heilongjiang Xinda (8%), Chengdu New Keli (14%). The score already puts them at the bottom.
 
+## Second run, PROD, 20 Nov 2026
+
+57 firms: the 50 largest plus 7 segment leaders (Eastman, Huhtamaki, Ecovance, Daicel, DNP, Gunze,
+Kyungpook). Kaneka first (0.85), then CJ CheilJedang, BASF, Zhejiang University, Nestle; J&J 0.81.
+Spearman 0.90 at worst, 6 of the top 10 kept. Still 40 of 57 Chinese and 37 universities, and the
+medical-resorbable leaders were Chinese universities too: the citation cohort changed little, because
+Chinese universities are more cited than the rest of the Chinese cohort (many small firms and
+individuals nobody cites).
+
+**Change: firms are selected by international families.** A family filed at one office only
+protects the invention in one country: it cannot protect the client in its markets, and an acquirer
+does not buy a portfolio it cannot use. International families are the usual quality-adjusted count
+(OECD triadic families; de Rassenfosse et al., 2013). The four areas and the score are unchanged; only
+who enters the comparison changes. To say in the deck: Chinese players that file abroad stay; those
+that file only at home leave the selection, by choice and not by the data.
+
 ## Open points
 
-- Results of the second run: to be filled.
+- Results of the third run: to be filled.
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
   (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window.
