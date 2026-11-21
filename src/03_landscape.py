@@ -28,6 +28,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 from config import DATA_DIR, FIGURES_DIR, TABLES_DIR, ensure_dirs, load_config
@@ -78,6 +79,17 @@ def cagr(series, first, last):
     return (b / a) ** (1 / (last - first)) - 1
 
 
+def trend(series, first, last):
+    """Yearly growth of a log-linear fit over every year from first to last: unlike cagr, it does not
+    hang on the two end years. Years with no family are left out (log undefined); NaN with fewer than 3."""
+    s = series.reindex(range(first, last + 1))
+    s = s[s > 0]
+    if len(s) < 3:
+        return float("nan")
+    slope = np.polyfit(s.index.to_numpy(dtype=float), np.log(s.to_numpy(dtype=float)), 1)[0]
+    return float(np.exp(slope) - 1)
+
+
 def family_country(applicants):
     """Main country of each family: the country with the largest summed fractional share (unknown -> '??')."""
     df = applicants.assign(ctry=applicants["ctry"].fillna("??").replace("", "??"))
@@ -126,14 +138,17 @@ def since_break(cfg):
 
 def growth_rates(volume, cfg):
     """CAGR of total, China and rest over the complete years, over each half and since cpc_break_year
-    (the figure to quote: the halves straddle the 2016 classification jump). Truncated years excluded."""
+    (the figure to quote: the halves straddle the 2016 classification jump), and the log-linear trend
+    over the same years (`trend_*`, the safer figure when one end year is odd). Truncated years excluded."""
     spans = [(f"{cfg['years']['min']}-{cfg['years']['last_complete']}", cfg["years"]["min"],
               cfg["years"]["last_complete"])] + periods(cfg) + [since_break(cfg)]
-    rows = {label: {col: round(100 * cagr(volume[col], first, last), 1) for col in ("families", "china", "rest_known")}
+    cols = ("families", "china", "rest_known")
+    rows = {label: {**{f"cagr_{c}_pct": round(100 * cagr(volume[c], first, last), 1) for c in cols},
+                    **{f"trend_{c}_pct": round(100 * trend(volume[c], first, last), 1) for c in cols}}
             for label, first, last in spans}
     table = pd.DataFrame(rows).T
     table.index.name = "period"
-    return table.rename(columns=lambda c: f"cagr_{c}_pct")
+    return table
 
 
 # ---------------------------------------------------------------- technology
@@ -206,14 +221,20 @@ def top_subclasses(cpc, families, cfg, top=10):
 
 # ---------------------------------------------------------------- segments
 
-def segment_table(segments, families, cfg):
+def segment_table(segments, families, cfg, applicants=None):
     """Families per segment (full count: a family in two segments counts in both), with growth.
 
-    Only segments of config/sector.yaml; keyword families have no segment of their own.
+    Only segments of config/sector.yaml; keyword families have no segment of their own. With the
+    applicants, growth since cpc_break_year is also split by the main applicant country (China or the
+    rest, `family_country`), with the log-linear trend next to the CAGR, and `china_share_pct` gives
+    the Chinese share of the segment's families over those years: China is two thirds of the sector
+    and flat after 2016, so the total hides how the rest of the world moves.
     """
     known = list(cfg["segments"])
     df = segments[segments["segment"].isin(known)][["docdb_family_id", "segment"]].drop_duplicates()
     df = df.merge(families[["docdb_family_id", "year"]], on="docdb_family_id")
+    if applicants is not None:
+        df["cn"] = df["docdb_family_id"].map(family_country(applicants)).eq("CN")
     last = cfg["years"]["last_complete"]
     per_year = df.groupby(["segment", "year"]).size().unstack(fill_value=0)
     rows = []
@@ -226,6 +247,14 @@ def segment_table(segments, families, cfg):
             row[f"cagr_{label}_pct"] = round(100 * cagr(series, first, end), 1)
         label, first, end = since_break(cfg)
         row[f"cagr_{label}_pct"] = round(100 * cagr(series, first, end), 1)
+        row[f"trend_{label}_pct"] = round(100 * trend(series, first, end), 1)
+        if applicants is not None:
+            recent = df[(df["segment"] == seg) & df["year"].between(first, end)]
+            for name, part in (("china", recent[recent["cn"]]), ("rest", recent[~recent["cn"]])):
+                counts = part.groupby("year").size()
+                row[f"cagr_{label}_{name}_pct"] = round(100 * cagr(counts, first, end), 1)
+                row[f"trend_{label}_{name}_pct"] = round(100 * trend(counts, first, end), 1)
+            row["china_share_pct"] = round(100 * recent["cn"].mean(), 1) if len(recent) else float("nan")
         rows.append(row)
     table = pd.DataFrame(rows).set_index("segment").sort_values("families", ascending=False)
     complete = families[families["year"] <= last]["docdb_family_id"].nunique()
@@ -402,7 +431,7 @@ def step1(cfg, data=None, offices=None, save=True):
     t["cpc_mix"] = cpc_mix(cpc, fam, cfg)
     t["cpc_coverage"] = cpc_coverage(cpc, fam, cfg)
     t["top_subclasses"] = top_subclasses(cpc, fam, cfg)
-    t["segments"] = segment_table(segs, fam, cfg)
+    t["segments"] = segment_table(segs, fam, cfg, apps)
     t["applicant_countries"] = applicant_countries(apps, fam, cfg)
     if offices is not None:
         t["offices"] = filing_offices(offices, fam, cfg)
@@ -427,7 +456,13 @@ def step1(cfg, data=None, offices=None, save=True):
           f"({v.loc[:last, 'families'].sum():,} in complete years)")
     b = g.iloc[-1]
     print(f"CAGR {g.index[-1]} (after the CPC break): {b['cagr_families_pct']}% (China {b['cagr_china_pct']}%, "
-          f"rest {b['cagr_rest_known_pct']}%)")
+          f"rest {b['cagr_rest_known_pct']}%); log-linear trend {b['trend_families_pct']}% (China "
+          f"{b['trend_china_pct']}%, rest {b['trend_rest_known_pct']}%)")
+    label = since_break(cfg)[0]
+    seg = t["segments"]
+    cols = [f"trend_{label}_pct", f"trend_{label}_china_pct", f"trend_{label}_rest_pct", "china_share_pct"]
+    print(f"segments, log-linear trend {label} (% a year): all, China, rest; Chinese share of their families")
+    print(seg[[c for c in cols if c in seg]].to_string())
     print(f"CAGR {g.index[0]}: {g.iloc[0]['cagr_families_pct']}% (China {g.iloc[0]['cagr_china_pct']}%, "
           f"rest {g.iloc[0]['cagr_rest_known_pct']}%); China {v.loc[last, 'china_pct']}% of {last} families, "
           f"country unknown {100 * v.loc[last, 'unknown_country'] / v.loc[last, 'families']:.1f}%")

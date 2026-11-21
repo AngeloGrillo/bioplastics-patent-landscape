@@ -55,6 +55,15 @@ def test_cagr():
     assert np.isnan(landscape.cagr(s, 2010, 2011))      # a year with no family: undefined, not -100%
 
 
+def test_trend():
+    s = pd.Series({2016: 100, 2017: 110, 2018: 121, 2019: 133.1})
+    assert landscape.trend(s, 2016, 2019) == pytest.approx(0.10)
+    odd_end = s.copy()
+    odd_end[2019] = 200                              # one odd end year moves the CAGR far more than the trend
+    assert abs(landscape.trend(odd_end, 2016, 2019) - 0.10) < abs(landscape.cagr(odd_end, 2016, 2019) - 0.10)
+    assert np.isnan(landscape.trend(pd.Series({2016: 5, 2017: 0, 2018: 7}), 2016, 2018))   # fewer than 3 years
+
+
 def test_volume_splits_china_fractionally(cfg, data):
     v = landscape.volume_by_year(data["families"], data["applicants"], cfg)
     assert v.loc[2010, "families"] == 2 and v.loc[2010, "china"] == 0.5 and v.loc[2010, "rest"] == 1.5
@@ -97,6 +106,21 @@ def test_segment_table(cfg, data):
     s = landscape.segment_table(data["segments"], data["families"], cfg)
     assert s.loc["seg_a", "families"] == 4 and s.loc["seg_a", "families_complete_years"] == 3
     assert s.loc["seg_b", "families_2012-2014"] == 1
+
+
+def test_segment_table_splits_china_and_rest(cfg, data):
+    cfg["cpc_break_year"] = 2012
+    s = landscape.segment_table(data["segments"], data["families"], cfg, data["applicants"])
+    # 2012-2014, seg_a: family 3 (CN) only; seg_b: family 5 (no country, so the rest)
+    assert s.loc["seg_a", "china_share_pct"] == 100.0 and s.loc["seg_b", "china_share_pct"] == 0.0
+    assert {"trend_2012-2014_pct", "cagr_2012-2014_china_pct", "trend_2012-2014_rest_pct"} <= set(s.columns)
+    without = landscape.segment_table(data["segments"], data["families"], cfg)
+    assert "china_share_pct" not in without          # the split needs the applicants
+
+
+def test_growth_rates_have_a_trend(cfg, data):
+    g = landscape.growth_rates(landscape.volume_by_year(data["families"], data["applicants"], cfg), cfg)
+    assert {"trend_families_pct", "trend_china_pct", "trend_rest_known_pct"} <= set(g.columns)
 
 
 def test_countries_and_offices(cfg, data):
