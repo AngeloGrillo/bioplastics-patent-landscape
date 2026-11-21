@@ -25,7 +25,10 @@ python src/03_landscape.py step1    # -> outputs/tables/s1_*.csv, outputs/figure
 - **Incomplete years**: the last `years.truncated` years are washed out in the figures and left out of
   every growth rate and share table (18-month publication lag: fewer families, not a decline).
 - **Growth**: compound annual growth rate (CAGR) over all complete years and over the two halves split at
-  `split_year` (the same split as incumbents/entrants in Step 2).
+  `split_year` (the same split as incumbents/entrants in Step 2). Next to it, the **log-linear trend**
+  (`trend_*` columns): the yearly growth of a line fitted to the log of every year's count. The CAGR
+  uses only the two end years, so one odd year moves it; the trend is the figure to quote when the two
+  differ.
 - **China vs rest**: each family split by the fractional share of its applicants' countries. Shown apart
   because China dominates recent filings and because part of the Chinese rise is a classification
   artefact (next points).
@@ -92,12 +95,40 @@ applicant rows from PATSTAT, 32.4% from the office of first filing, 1.4% unknown
   carry it).
 - **Segments** (complete years, a family can be in several): PLA and polyhydroxy acids 63.1% of the sector,
   biodegradable general 17.2%, medical resorbable 12.0%, bio-sourced monomers 9.2%, bio-packaging 8.6%,
-  natural polymers 7.5%, PHA 5.5%. Growth per segment: read `cagr_2016-2022_pct` in `s1_segments`; the
-  2015-2022 column straddles the CPC break.
+  natural polymers 7.5%, PHA 5.5%. Growth per segment: next section; the 2015-2022 column of
+  `s1_segments` straddles the CPC break.
 - **Appropriability** (below): Chinese families 2.5% filed abroad and 41.7% granted; the others 38.3% and
   61.9%. Without China the ranking of segments holds: medical resorbable (72.5% granted, 54.9% abroad) and
   PHA (70.8%, 52.9%) on top; bio-packaging (50.5%, 35.1%) and biodegradable general (53.0%, 25.0%) at the
   bottom.
+
+## Segment growth since the CPC break (PROD, 21 Nov 2026)
+
+`s1_segments`, 2016-2022, log-linear trend in % a year. A family belongs to China or the rest by its main
+applicant country (`family_country`). Over the whole sector the trend is 3.9% a year: China 1.6%, the
+rest 9.6% (CAGR 3.6%, 1.7%, 8.0%).
+
+| Segment | Share of sector | All | China | Rest | Chinese share of its families |
+|---|---|---|---|---|---|
+| Bio-packaging | 8.6% | **+23.2** | +25.5 | +19.1 | 46.5% |
+| Bio-sourced monomers | 9.2% | +12.3 | +7.0 | +25.4 | 65.7% |
+| Natural polymers | 7.5% | +7.4 | -9.5 | **+27.5** | 44.6% |
+| PHA | 5.5% | +7.0 | 0.0 | +19.2 | 59.1% |
+| PLA and polyhydroxy acids | 63.1% | +2.8 | +1.4 | +7.2 | 74.8% |
+| Biodegradable general | 17.2% | +2.8 | -6.7 | +21.1 | 59.5% |
+| **Medical resorbable** | 12.0% | **-4.5** | -1.9 | **-8.5** | 58.1% |
+
+- **Outside China every segment grows fast, except medical.** From +7% (PLA) to +27.5% (natural
+  polymers). The total hides it: China is two thirds of the families and flat after 2016.
+- **Medical resorbable shrinks, and most outside China.** 538 families in 2017, 371 in 2022, falling
+  every year since 2017; outside China 205 in 2016, 118 in 2022. Not an end year effect (CAGR -4.0%,
+  trend -4.5%). It is the client's own field, so before the deck uses it: check which CPC codes carry
+  the decline (a change in classification practice would show in a few codes; Step 2, subfields), and
+  read it with the consolidation of the field (Step 2, concentration).
+- **In China only packaging grows** (+25.5%); natural polymers and biodegradable general shrink.
+- **PLA**, the core of the sector, grows slowly everywhere (+2.8%): a mature segment.
+- CAGR and trend differ where an end year is odd: packaging outside China, 10.5% with the end years,
+  19.1% with the trend; biodegradable general, 0.0% and 2.8%.
 
 ## Appropriability: what the numbers can and cannot say
 
@@ -114,6 +145,8 @@ so they cannot measure secrecy: the indicators show *how* the sector uses patent
 protection, grants, who files), not how much is kept secret.
 
 ## Open points
+
+- **Medical resorbable decline** (segment growth above): check the CPC codes behind it before the deck.
 
 - Run on PROD again if the query changes after v6, and update the results above.
 - If the query changes the top 10, check the titles of any new subclass.
