@@ -14,8 +14,10 @@ office classifies in CPC, so earlier years are not comparable, and 2023-2025 are
 
 ## Which firms
 
-The 50 largest applicants by **international** fractional families in the window (families filed at
-2 or more offices, WO not counted), with at least 20 such families, plus the 5 largest of each segment
+All applicants with at least 20 **international** families in the window (families filed at 2 or
+more offices, WO not counted), up to the 50 largest by fractional count. Fewer than 50 reach 20, so
+the cap does not bind and the deck states the rule as "all firms with 20+ international families".
+Plus the 5 largest of each segment
 (at least 10 international families in it), of any type that can be bought or partnered with: firms, universities, public research bodies,
 hospitals, and applicants whose type PATSTAT leaves blank (some firms, e.g. "ETHICON INC."). Individuals
 are left out. Johnson & Johnson is added as a benchmark: scored with the same rules, placed against
@@ -32,7 +34,7 @@ the targets, never ranked among them.
 
 ## From areas to one score
 
-- Each area becomes a **percentile** among the target firms (mid-rank for ties): 1 = best of the 50.
+- Each area becomes a **percentile** among the target firms (mid-rank for ties): close to 1 = best.
   Percentiles, not min-max, because one giant (the Chinese Academy of Sciences in volume) would flatten
   the others; the price is that distances are lost, only the order counts.
 - The **score** is the mean of the four percentiles, equal weights (25% each). An area that is
@@ -40,7 +42,15 @@ the targets, never ranked among them.
   `areas_scored` says so.
 - **Sensitivity** (`present_score_sensitivity.csv`): the ranking is recomputed with each area dropped
   or doubled; the table reports the rank correlation with the base ranking and how many of the top 10
-  stay. If the top 10 changes a lot with one area, the deck must say which.
+  stay. Ties at rank 10 are kept on both sides (`top10_size` says how many firms the base top 10
+  holds), so the overlap does not depend on row order. If the top 10 changes a lot with one area, the
+  deck must say which.
+- **Rank intervals** (`present_score_bootstrap.csv`): each firm's families are resampled with
+  replacement, 1000 times (seed 31), and the score and rank recomputed. Cohort means and the sector
+  total stay fixed, so the interval measures how much a firm's rank rests on a few of its families.
+  The file gives the 90% interval of rank and score and the share of replicates in the top 5 and 10.
+  The median rank of the leaders is usually a little worse than their observed rank: a firm ranked
+  first is partly first by luck, and the resampling takes that luck away.
 
 ## What the team validates
 
@@ -48,6 +58,7 @@ the targets, never ranked among them.
 2. On TIP: run the command and read the top 15 and the J&J line. Do the names make sense? Any name
    variant left unmerged (two lines for one firm)?
 3. The sensitivity line: the worst Spearman and the worst top-10 overlap.
+4. The rank intervals: which firms are clearly ahead, and where the order stops meaning anything.
 
 ## First run, PROD, 20 Nov 2026, and what changed after it
 
@@ -134,9 +145,86 @@ the JP filings of families LG Chem already owned. "LG", 6th in the fourth run, w
 In the medical-resorbable segment, the client's own field: Tepha 5th, Medtronic 19th, Biotyx 22nd,
 Gunze 28th, Lifetech 29th.
 
+## Review, 21 Nov 2026 (Alper): owners, ties, rank intervals
+
+Each change below was run on TIP (PROD) on its own before the next one.
+
+**Today's owners.** Groups follow today's ownership, and four firms of the fifth run had a larger
+owner. The variants were read from the raw PATSTAT names first; only names found there were added.
+
+| Group | PATSTAT names grouped | Effect on PROD |
+|---|---|---|
+| BECTON DICKINSON | TEPHA; BECTON, DICKINSON & COMPANY; C. R. Bard, Inc.; C.R. BARD; BARD PERIPHERAL VASCULAR; BARD SHANNON | BD bought Tepha (2021) and C. R. Bard (2017). 25 families (21 intl), 0.70: Tepha, 5th, is no longer a standalone firm |
+| SKC | ECOVANCE CO., LTD.; SK LEAVEO (three spellings); SKC COMPANY | Ecovance, renamed SK Leaveo in 2024, is 57.8% SKC. 50 families (33 intl), as some are co-filed; 6th (0.65), Ecovance was 10th |
+| CELANESE | TICONA; CELANESE INTERNATIONAL CORPORATION | Ticona is Celanese's engineered materials business. 33 families (27 intl), 14th (0.54), Ticona was 11th |
+| MEDTRONIC | adds SOFRADIM PRODUCTION | Sofradim (surgical meshes) is Covidien's French unit. 19 families (17 intl), 18th, was 19th |
+
+Celanese also moved BASF from 5th to 2nd without any change in BASF's own families: Ticona sat just
+above BASF in influence and globalisation, Celanese sits below. Percentiles keep only the order, so
+a neighbour's change moves a firm; the rank intervals below show how much that matters.
+
+BD is a direct competitor of J&J in MedTech. It stays in the scoring (the slide leaves the choice of
+firms to the team, and it is the strongest player in the client's own field); Step 6 marks it as a
+competitor, not a target.
+
+**Ties at rank 10.** `sensitivity` took the top 10 with `nlargest`, which broke the three way tie at
+rank 10 of the fifth run (Ecovance, Ticona, Huhtamaki) by row order. Fixed; with the groups above
+there is no tie at rank 10 and the result is Spearman 0.84 at worst, 6 of the top 10 kept.
+
+**Do the areas measure the same thing?** Spearman between the four percentiles, after the BD group:
+success and globalisation 0.15, influence and globalisation 0.48, volume and success -0.47 (large
+portfolios are granted less often), volume and globalisation -0.29, the other two pairs below 0.1. With 30 firms, values
+below about 0.36 cannot be told from zero. Equal weights do not count anything twice. Success is
+defined per family (granted at any office), adapted from the slide's per application ratio.
+
+**Rank intervals, PROD, after the groups.** 30 firms: the 21 largest by international families plus
+9 segment leaders (BD now enters by size). Spearman 0.84 at worst, 6 of the top 10 kept.
+
+| Rank | Firm | Score | 90% rank interval | Top 5 in |
+|---|---|---|---|---|
+| 1 | Nestle | 0.80 | 1-5 | 97% |
+| 2 | BASF | 0.71 | 1-10 | 73% |
+| 2 | Danimer Scientific | 0.71 | 1-8 | 80% |
+| 4 | Procter & Gamble | 0.70 | 1-9 | 73% |
+| 5 | Becton Dickinson | 0.70 | 2-7 | 83% |
+| 6 | SKC | 0.65 | 2-11 | 42% |
+| 7 | CJ CheilJedang | 0.60 | 2-15 | 22% |
+| 8 | Sumitomo Chemical | 0.59 | 4-15 | 10% |
+| 9 to 15 | Kaneka, Kuraray, Novamont, Huhtamaki, Eastman, Celanese, Kingfa | 0.57 or less | from 5-6 to 15-23 | 7% or less |
+| - | Johnson & Johnson (benchmark) | 0.71 | | |
+
+J&J (60 families, 42 international) would share 2nd place with BASF and Danimer.
+
+**Robust influence, tried and not adopted.** Citations are skewed: in BASF, P&G and BD the 3 most
+cited families give 41-43% of the firm's relative citations. Influence was recomputed as the median,
+the mean of log(1 + relative citations) and the mean winsorised at the firm's 90th percentile, the
+other areas unchanged. Spearman with the current ranking: 0.955, 0.980 and 0.991; the same top 5
+with the log and the winsorised mean, 4 of 5 with the median (BASF 7th). The decision rule, set
+before the run, was to keep the mean if every variant stayed above 0.9 and kept 4 of the top 5: kept.
+BASF moves most (5th under log and winsorised) and CJ CheilJedang falls under the median (14th): its
+mean rests on a minority of well cited families.
+
+To say in the deck: five firms are clearly ahead today (Nestle, BD, Danimer, BASF, P&G), and the
+order among them cannot be told apart; SKC, CJ CheilJedang and Sumitomo follow; from the 9th place on
+the order carries no information.
+
 ## Open points
 
 - Validation by the team.
+- **EP counts as one office.** A family filed only at EP (with or without WO) has `n_offices = 1`, so
+  it is not international and its globalisation is 1, although EP covers about 39 countries. To count
+  on TIP before deciding: how many families of the scored firms are EP only.
+- **Self citations** are in `fwd_cites` (PATSTAT's `nb_citing_docdb_fam`). They matter most where a
+  few families carry the influence (BASF, P&G, BD: 41-43% from their top 3); worth counting before
+  the deck relies on those values.
+- **Success has a ceiling**: BD, SKC, Medtronic and Biotyx are at 1.00, so the area does not separate
+  the leaders. One sentence in the deck.
+- **SKC's type is `unknown`**: a group takes its most frequent type, and the Ecovance rows have none.
+  The score is not affected (unknown is a scored type); the label in the table is.
+- **Glued legal forms**: "GmbH & Co. KG" cleans to "... GMBH AND COKG" and "Co.Ltd." to "COLTD". On
+  PROD, 8 names and 21 families; one match is a person (ANDJELIC SASA = SA + SA), so the legal form
+  list is left as it is. Bio-Tec Biologische Naturverpackungen is split in four names (about 7
+  families), too small for any table; group it by hand if it appears in Step 2.
 - Mixed-script names in general: a name with Latin and CJK characters keeps only the Latin part.
   Harmless when the Latin part is the firm's name (LG); to check on the top applicants of Step 2.
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
