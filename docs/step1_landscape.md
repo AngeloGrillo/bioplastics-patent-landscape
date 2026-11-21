@@ -133,8 +133,8 @@ rest 9.6% (CAGR 3.6%, 1.7%, 8.0%).
 ## Appropriability: what the numbers can and cannot say
 
 `s1_appropriability`, per group (all, main applicant China / not China, each segment), complete years:
-share granted among families at least 5 years old (`indicators.grant_rate` once written, the same rule
-inline until then), share filed at 2+ offices, median family size, fractional share of firms,
+share granted among families at least 5 years old at the data year (`indicators.grant_rate`: priority up
+to `years.max` minus 5, the same rule as Step 3), share filed at 2+ offices, median family size, fractional share of firms,
 universities and individuals.
 
 The paragraph in the deck should place bioplastics in the literature on appropriability (Levin et al.,

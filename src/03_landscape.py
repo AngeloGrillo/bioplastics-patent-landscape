@@ -308,8 +308,9 @@ def appropriability(families, applicants, segments, cfg, min_age=5):
     """Indicators of how much the sector protects its inventions with patents, per group of families.
 
     Groups: all, main applicant country China vs rest, and each segment. Only complete years.
-    - granted_pct: families with at least one grant, among those at least `min_age` years old
-      (a younger family may still be under examination);
+    - granted_pct: families with at least one grant, among those at least `min_age` years old at the
+      data year `years.max` (`indicators.grant_rate`, as in Step 3; a younger family may still be
+      under examination);
     - multi_office_pct: families filed at 2+ offices (WO not counted): protection bought abroad;
     - family_size_median: applications in the DOCDB family;
     - firm / university / individual: fractional share of the applicants' types.
@@ -328,11 +329,7 @@ def appropriability(families, applicants, segments, cfg, min_age=5):
 
     rows = []
     for name, g in groups.items():
-        old = g[g["year"] <= last - min_age]
-        try:
-            granted = grant_rate(g, as_of_year=cfg["years"]["max"], min_age=min_age)
-        except NotImplementedError:    # indicators.grant_rate still a TODO(team): same rule, inline
-            granted = old["is_granted"].mean() if len(old) else float("nan")
+        granted = grant_rate(g, as_of_year=cfg["years"]["max"], min_age=min_age)   # same rule as Step 3
         t = types.reindex(g["docdb_family_id"]).sum()
         row = {"group": name, "families": len(g), "granted_pct": round(100 * granted, 1),
                "multi_office_pct": round(100 * (g["n_offices"] >= 2).mean(), 1) if len(g) else float("nan"),
