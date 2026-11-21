@@ -165,19 +165,29 @@ def present_score(applicants, families, cpc, cfg, segments=None):
     return table.sort_values(["is_client", "present_score"], ascending=[True, False])
 
 
+def top_n(score, n=10):
+    """Firms ranked n or better, ties included: a tie at rank n keeps all its firms, so the set can
+    hold more than n (nlargest kept the first ones in row order)."""
+    return set(score.index[score.rank(ascending=False, method="min") <= n])
+
+
 def sensitivity(table, weights):
-    """Spearman correlation of the targets' ranking with the base one, each area dropped or doubled."""
+    """Spearman correlation of the targets' ranking with the base one, each area dropped or doubled.
+
+    same_top10: firms of the base top 10 still in the top 10, ties at rank 10 kept on both sides;
+    top10_size: how many firms the base top 10 holds (more than 10 when rank 10 is shared).
+    """
     targets = table[~table["is_client"]]
     pct = targets[[f"{a}_pct" for a in AREAS]].set_axis(list(AREAS), axis=1)
     base = targets["present_score"]
+    base_top = top_n(base)
     rows = []
     for area in AREAS:
         for label, factor in (("dropped", 0.0), ("doubled", 2.0)):
             w = dict(weights, **{area: weights[area] * factor})
-            alt = combine(pct, w)
-            top10 = set(base.nlargest(10).index) & set(alt.nlargest(10).index)
+            alt = combine(pct, w).round(3)                   # rounded as the base score, so ties match
             rows.append({"area": area, "change": label, "spearman": round(base.rank().corr(alt.rank()), 3),   # Pearson on ranks
-                         "same_top10": len(top10)})
+                         "same_top10": len(base_top & top_n(alt)), "top10_size": len(base_top)})
     return pd.DataFrame(rows)
 
 
@@ -204,7 +214,7 @@ def main():
     print(f"by country: {targets['country'].value_counts().head(6).to_dict()}; "
           f"by type: {targets['type'].value_counts().to_dict()}")
     print(f"ranking robust to the weights: Spearman {sens['spearman'].min():.2f} at worst, "
-          f"{sens['same_top10'].min()} of the top 10 kept at worst")
+          f"{sens['same_top10'].min()} of the top 10 ({sens['top10_size'].iloc[0]} firms with ties) kept at worst")
     print(f"-> {TABLES_DIR}/present_score.csv, present_score_sensitivity.csv")
 
 
