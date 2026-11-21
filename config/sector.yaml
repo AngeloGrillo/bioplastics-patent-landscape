@@ -219,6 +219,8 @@ present_score:
                              # with; individuals are left out. "unknown" stays: PATSTAT leaves some firms blank
   min_age: 5                 # success: only families at least this old count (indicators.grant_rate)
   weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
+  bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
+  seed: 31                   # fixed, so every run gives the same intervals
 
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
