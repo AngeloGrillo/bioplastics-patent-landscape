@@ -97,10 +97,12 @@ applicant rows from PATSTAT, 32.4% from the office of first filing, 1.4% unknown
   biodegradable general 17.2%, medical resorbable 12.0%, bio-sourced monomers 9.2%, bio-packaging 8.6%,
   natural polymers 7.5%, PHA 5.5%. Growth per segment: next section; the 2015-2022 column of
   `s1_segments` straddles the CPC break.
-- **Appropriability** (below): Chinese families 2.5% filed abroad and 41.7% granted; the others 38.3% and
-  61.9%. Without China the ranking of segments holds: medical resorbable (72.5% granted, 54.9% abroad) and
-  PHA (70.8%, 52.9%) on top; bio-packaging (50.5%, 35.1%) and biodegradable general (53.0%, 25.0%) at the
-  bottom.
+- **Appropriability** (below; granted shares rerun on 21 Nov 2026 with `indicators.grant_rate`, families
+  up to 2020): Chinese families 2.5% filed abroad and 40.9% granted; the others 38.3% and 63.0%. Without
+  China the ranking of segments holds: medical resorbable (71.7% granted, 54.9% abroad) and PHA (71.3%,
+  52.9%) on top; bio-packaging (55.1%, 35.1%) and biodegradable general (55.4%, 25.0%) at the bottom.
+  Before the rerun the shares counted families up to 2017 (medical 72.5%, packaging 50.5%): the ranking
+  did not change.
 
 ## Segment growth since the CPC break (PROD, 21 Nov 2026)
 
@@ -170,10 +172,10 @@ protection, grants, who files), not how much is kept secret.
 > that boundary: polymer compositions (C08L, C08G) are discrete chemical inventions that patents protect
 > well, while fermentation and compounding know-how is the kind of process knowledge firms tend to keep
 > secret. Patent data cannot observe secrecy, but they show how the sector uses patents. Outside China,
-> 38% of families are filed in two or more countries and 62% are granted; Chinese families are almost all
-> domestic (3% filed abroad) and granted less often (42%). Among non-Chinese families, medical resorbables
-> (73% granted, 55% abroad) and PHA (71%, 53%) protect most, bio-packaging (51%, 35%) and generic
-> biodegradable materials (53%, 25%) least. For the client, patents are a strong appropriation tool in the
+> 38% of families are filed in two or more countries and 63% are granted; Chinese families are almost all
+> domestic (3% filed abroad) and granted less often (41%). Among non-Chinese families, medical resorbables
+> (72% granted, 55% abroad) and PHA (71%, 53%) protect most, bio-packaging (55%, 35%) and generic
+> biodegradable materials (55%, 25%) least. For the client, patents are a strong appropriation tool in the
 > medical segment, where competitors protect internationally; in packaging, know-how and speed to market
 > are likely to matter more than the patent portfolio.
 
