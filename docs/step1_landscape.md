@@ -124,13 +124,44 @@ rest 9.6% (CAGR 3.6%, 1.7%, 8.0%).
   polymers). The total hides it: China is two thirds of the families and flat after 2016.
 - **Medical resorbable shrinks, and most outside China.** 538 families in 2017, 371 in 2022, falling
   every year since 2017; outside China 205 in 2016, 118 in 2022. Not an end year effect (CAGR -4.0%,
-  trend -4.5%). It is the client's own field, so before the deck uses it: check which CPC codes carry
-  the decline (a change in classification practice would show in a few codes; Step 2, subfields), and
-  read it with the consolidation of the field (Step 2, concentration).
+  trend -4.5%). Checked below, because it is the client's own field.
 - **In China only packaging grows** (+25.5%); natural polymers and biodegradable general shrink.
 - **PLA**, the core of the sector, grows slowly everywhere (+2.8%): a mature segment.
 - CAGR and trend differ where an end year is odd: packaging outside China, 10.5% with the end years,
   19.1% with the trend; biodegradable general, 0.0% and 2.8%.
+
+## The medical resorbable decline, checked (PROD, 23 Nov 2026)
+
+The decline is real, not a change in classification practice:
+
+- **Every code falls, except dressings.** Trend 2016-2022: A61L31/148 (resorbable surgical articles,
+  1,532 families) -3.8% a year, -13.0% outside China; A61L27/58 (broad) -4.4%; the two suture codes
+  -11.3% and -22.8%; A61L15/62 (dressings) flat.
+- **Every route falls**: core 313 to 242 families, broad 153 to 96, keyword 41 to 23.
+- **No move to IPC**: the share of families with IPC codes only stays between 2.5% and 9.7%.
+
+**Outside China the segment is flat until 2019 and falls from 2020**: 205, 233, 203, 229 families
+(2016-2019), then 177, 164, 118. The fall is spread over many players, not a few: the largest losses
+between 2016-2018 and 2020-2022 are Toray, KIST, Becton Dickinson (8 to 3 fractional families, Tepha and
+Bard included), Boston Scientific, Samyang and PolyNovo, 3.5 to 5.3 fractional families each. Small and new
+players grow (206 Ortho 0 to 7, Ultra V 1 to 7, Axogen 0 to 4, Purac 0 to 4), and so does the client,
+Johnson & Johnson (12.5 to 17). Possible causes for the deck, to check with sources (Step 2, PEST): the
+pandemic, and the EU Medical Device Regulation, applied from May 2021, which raised the cost of bringing
+implants to market.
+
+**In China** the fall comes from universities and mass filers that stop filing (Shandong University of
+Technology, 20 fractional families in 2016-2018, none in 2020-2022).
+
+Two caveats:
+
+- **2022 is the lowest year in every group.** Codes can be added to a family after its first
+  publication, so the last complete year may still rise a little in later PATSTAT editions; the other
+  segments grow in 2022, so it is not a general lag. In the deck: "declining since 2020", not the
+  2022 value alone.
+- **Applicant types after 2019 are not reliable.** PATSTAT leaves many recent applicants without a
+  sector (`unknown`: 11 fractional families in 2016, 129 in 2022), and they are firms, universities and
+  individuals alike (Xi'an Jiaotong University, Zhongshan University, a Brazilian inventor). A fall of
+  "firms" after 2019 is partly a fall in labelled firms. Step 2 adds a name-based type for them.
 
 ## Appropriability: what the numbers can and cannot say
 
@@ -148,7 +179,8 @@ protection, grants, who files), not how much is kept secret.
 
 ## Open points
 
-- **Medical resorbable decline** (segment growth above): check the CPC codes behind it before the deck.
+- **Medical resorbable decline**: checked (section above). Its causes (pandemic, EU MDR) still need
+  sources, in the PEST of Step 2.
 
 - Run on PROD again if the query changes after v6, and update the results above.
 - If the query changes the top 10, check the titles of any new subclass.
