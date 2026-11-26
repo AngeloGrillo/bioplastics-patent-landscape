@@ -222,6 +222,18 @@ present_score:
   bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
   seed: 31                   # fixed, so every run gives the same intervals
 
+# ---------------------------------------------------------------- Step 4 · future score (05_future_score)
+# Six signals a firm shows at a year T, each computed only from what was public at T, turned into
+# percentiles and averaged. Tested by freezing time at past years and checking what happened next.
+future_score:
+  recent_years: 3            # the firm's recent families: T-2..T (momentum, hot fields, novelty, originality)
+  early_window: 2            # early impact: citations received within 2 years of the priority year
+  backtest_years: [2013, 2015, 2017]   # T of the backtests; outcome over the next `horizon` years
+  horizon: 5                 # T+1..T+5 must be complete years, so T <= 2017
+  min_families: 10           # backtest sample: firms with 10+ international families in T-5..T (known at T)
+  top_share: 0.2             # hit rate: share of the real top 20% found in the predicted top 20%
+  weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1}
+
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
 # owner: a firm whose cleaned name is a group's prefix, as a whole word, takes the group's name.
