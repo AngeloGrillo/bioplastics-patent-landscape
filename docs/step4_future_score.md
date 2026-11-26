@@ -108,4 +108,40 @@ Changes, all fixed before seeing their results:
   above 0 means better beyond noise; one that straddles 0 means we cannot tell.
 - **Growth and impact apart**: the signals may predict one and not the other.
 
-Results: to be filled.
+### Results, PROD, 26 Nov 2026 (156, 163 and 173 firms)
+
+Spearman, mean of the three backtests:
+
+| Predictor | Outcome | Growth | Impact | Hit rate top 20% |
+|---|---|---|---|---|
+| Future score (equal weights) | 0.14 | 0.07 | 0.21 | 0.27 |
+| Past impact plus our signals | 0.17 | 0.02 | 0.36 | 0.31 |
+| Baseline: past impact | 0.14 | -0.04 | 0.41 | 0.27 |
+| Baseline: size | 0.03 | -0.04 | -0.02 | 0.24 |
+| Baseline: trend (momentum) | 0.11 | 0.10 | 0.03 | 0.14 |
+
+Gap to past impact, pooled, 90% interval:
+
+| Candidate | Growth | Impact | Outcome |
+|---|---|---|---|
+| Future score | **+0.10 [+0.03, +0.18]** | -0.20 [-0.28, -0.12] | -0.00 [-0.08, +0.07] |
+| Past impact plus our signals | **+0.06 [+0.02, +0.10]** | -0.05 [-0.09, -0.01] | +0.03 [-0.01, +0.06] |
+| Learned weights (fitted on 2013) | +0.07 [-0.00, +0.14] | -0.16 [-0.23, -0.08] | -0.03 [-0.10, +0.05] |
+
+What the numbers say:
+
+1. **On the outcome fixed beforehand (growth and impact together) the future score ties the
+   best baseline**: the gap is 0.00, interval -0.08 to +0.07. Adding our signals to past impact
+   gives +0.03, interval -0.01 to +0.06: a small gain, not beyond noise.
+2. **The two parts of the outcome go opposite ways.** Past impact predicts later impact well (0.41),
+   because quality persists, but it does not predict growth (-0.04). Our signals predict growth
+   better than past impact, beyond noise (+0.10, interval +0.03 to +0.18), and impact worse.
+   Momentum and novelty carry the growth signal; early impact and global intent the impact one.
+3. **Size predicts nothing**: big firms do not grow or get cited more after T.
+4. **2017 is the weakest year for every predictor** (outcome close to 0): its outcome window, 2018-2022,
+   ends at the last complete year, so the impact of the newest families rests on few citations.
+5. The learned weights do not beat equal weights out of time: equal weights stay.
+
+How to read it for the quadrant: the present score (Step 3) already holds influence, the persistence
+of quality; the future score adds what past impact cannot see, which firms will grow. The two axes
+measure different things, which is what a quadrant needs.
