@@ -230,8 +230,11 @@ future_score:
   early_window: 2            # early impact: citations received within 2 years of the priority year
   backtest_years: [2013, 2015, 2017]   # T of the backtests; outcome over the next `horizon` years
   horizon: 5                 # T+1..T+5 must be complete years, so T <= 2017
-  min_families: 10           # backtest sample: firms with 10+ international families in T-5..T (known at T)
+  min_families: 5            # backtest sample: firms with 5+ international families in T-5..T-1 (known at T);
+                             # 10 in the first run gave 50-65 firms, too few to tell predictors apart
   top_share: 0.2             # hit rate: share of the real top 20% found in the predicted top 20%
+  bootstrap: 1000            # firm resamples for the intervals on the gap to the past-impact baseline
+  seed: 31
   weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1}
 
 # ---------------------------------------------------------------- applicants (02_clean)

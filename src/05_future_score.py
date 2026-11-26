@@ -212,8 +212,19 @@ def learned_weights(pct, outcome):
     return dict(zip(pct.columns, coef / coef.sum()))
 
 
+def rank_pct(x):
+    """Percentile of each value among the others (mid-rank ties), NaN kept."""
+    return present.percentile_against(x, x)
+
+
 def backtest(data, cfg, flags):
-    """Score at each T, compare with what happened next; returns (metrics, firm table)."""
+    """Score at each T, compare with what happened next.
+
+    Returns (metrics, firms): one metrics row per T and predictor, plus a pooled row (the mean over the
+    T's), and one firm row per T with every predictor and outcome, for the intervals of `compare`.
+    `past_plus` is past impact and the future score averaged (50/50, fixed beforehand): it tests whether
+    our signals add anything to the best baseline.
+    """
     f = cfg["future_score"]
     rows = firm_rows(data["applicants"], cfg)
     metrics, firms, learned = [], [], None
@@ -221,11 +232,13 @@ def backtest(data, cfg, flags):
         sig = signals_at(T, rows, data["families"], data["cpc"], flags, data["forward_citations"], cfg)
         sample = sig[~sig["is_client"].fillna(False) & sig["families_international"].ge(f["min_families"])]
         out = outcomes_after(T, rows, data["families"], data["cpc"], cfg).reindex(sample.index)
-        out["outcome"] = present.combine(pd.DataFrame(
-            {o: present.percentile_against(out[o], out[o]) for o in ("growth", "impact")}), {"growth": 1, "impact": 1})
+        out["outcome"] = present.combine(pd.DataFrame({o: rank_pct(out[o]) for o in ("growth", "impact")}),
+                                         {"growth": 1, "impact": 1})
         targets = pd.Series(True, index=sample.index)
         pct, sc = score(sample, f["weights"], targets)
         predictors = {"future_score": sc, **{s: pct[s] for s in SIGNALS}, **{b: sample[b] for b in BASELINES}}
+        predictors["past_plus"] = present.combine(pd.DataFrame({"a": rank_pct(sc), "b": rank_pct(sample["past_impact"])}),
+                                                  {"a": 1, "b": 1})
         if learned is not None:
             predictors["future_score_learned"] = present.combine(pct, learned)
         for name, pred in predictors.items():
@@ -238,8 +251,52 @@ def backtest(data, cfg, flags):
             learned = learned_weights(pct, out["outcome"])
             metrics.append({"T": T, "predictor": "learned weights: " + ", ".join(
                 f"{k} {v:.2f}" for k, v in learned.items() if v > 0)})
-        firms.append(sample.join(pct.add_suffix("_pct")).assign(T=T, future_score=sc).join(out))
-    return pd.DataFrame(metrics), pd.concat(firms)
+        firms.append(pd.DataFrame(predictors).join(sample[["families_international"]]).join(out).assign(T=T))
+    metrics = pd.DataFrame(metrics)
+    scored = metrics.dropna(subset=["firms"])
+    pooled = scored.groupby("predictor").agg({c: "mean" for c in scored.columns if c.startswith(("spearman", "hit"))})
+    pooled = pooled.round(3).assign(T="mean", firms=scored.groupby("predictor")["firms"].sum()).reset_index()
+    return pd.concat([metrics, pooled], ignore_index=True), pd.concat(firms)
+
+
+def compare(firms, against="past_impact", candidates=("future_score", "past_plus", "future_score_learned"),
+            n=1000, seed=31):
+    """Spearman of each candidate minus the baseline's, per outcome, with a 90% interval.
+
+    Firms are resampled with replacement within each T (one resample serves every candidate and
+    outcome); the pooled gap is the mean of the per-T gaps over the T's where the candidate exists.
+    An interval above 0 means the candidate ranks the firms better than the baseline beyond sampling
+    noise.
+    """
+    rng = np.random.default_rng(seed)
+    years = sorted(firms["T"].unique())
+    cands = [c for c in candidates if c in firms]
+    keys = [(c, o) for c in cands for o in OUTCOMES]
+
+    def gaps(d):
+        return {(c, o): spearman(d[c], d[o]) - spearman(d[against], d[o]) for c, o in keys}
+
+    point = {T: gaps(firms[firms["T"] == T]) for T in years}
+    draws = {T: {k: np.empty(n) for k in keys} for T in years}
+    for T in years:
+        d = firms[firms["T"] == T].reset_index(drop=True)
+        for b in range(n):
+            g = gaps(d.iloc[rng.integers(0, len(d), len(d))])
+            for k in keys:
+                draws[T][k][b] = g[k]
+    rows = []
+    for c, o in keys:
+        valid = [T for T in years if np.isfinite(point[T][(c, o)])]
+        for T in years + ["mean"]:
+            if T == "mean":
+                est = np.mean([point[t][(c, o)] for t in valid]) if valid else np.nan
+                sims = np.nanmean(np.array([draws[t][(c, o)] for t in valid]), axis=0) if valid else np.array([np.nan])
+            else:
+                est, sims = point[T][(c, o)], draws[T][(c, o)]
+            lo, hi = np.nanpercentile(sims, [5, 95]) if np.isfinite(sims).any() else (np.nan, np.nan)
+            rows.append({"candidate": c, "baseline": against, "outcome": o, "T": T,
+                         "gap": round(float(est), 3), "low": round(float(lo), 3), "high": round(float(hi), 3)})
+    return pd.DataFrame(rows)
 
 
 def live_score(data, cfg, flags, firms):
@@ -270,28 +327,41 @@ def main():
     step3 = pd.read_csv(path, index_col=0) if path.exists() else present.present_score(
         data["applicants"], fam, data["cpc"], cfg, present.load_processed(cfg, ("segments",))["segments"])
     live = live_score(data, cfg, flags, step3)
+    f = cfg["future_score"]
+    gaps = compare(firms, n=f.get("bootstrap", 1000), seed=f.get("seed", 31))
     ensure_dirs()
+    gaps.to_csv(TABLES_DIR / "future_score_compare.csv", index=False)
     live.to_csv(TABLES_DIR / "future_score.csv")
     metrics.to_csv(TABLES_DIR / "future_score_backtest.csv", index=False)
     firms.to_csv(TABLES_DIR / "future_score_backtest_firms.csv")
 
-    f = cfg["future_score"]
     print(f"Step 4 | {cfg['sector']} | env {cfg['env']} | backtest at T = {f['backtest_years']}, "
           f"horizon {f['horizon']} years, firms with {f['min_families']}+ international families")
-    show = metrics.dropna(subset=["firms"]).pivot(index="predictor", columns="T", values="spearman_outcome")
-    hits = metrics.dropna(subset=["firms"]).pivot(index="predictor", columns="T", values="hit_rate_outcome")
-    order = ["future_score", "future_score_learned", *SIGNALS, *BASELINES]
+    scored = metrics.dropna(subset=["firms"]).assign(T=lambda d: d["T"].astype(str))
+    order = ["future_score", "future_score_learned", "past_plus", *SIGNALS, *BASELINES]
+    table = lambda col: scored.pivot(index="predictor", columns="T", values=col).reindex(
+        [o for o in order if o in set(scored["predictor"])])
     with pd.option_context("display.width", 200, "display.precision", 2):
-        print("Spearman with the outcome (growth and impact after T):")
-        print(show.reindex([o for o in order if o in show.index]))
-        print(f"hit rate in the top {f['top_share']:.0%} (chance = {f['top_share']:.2f}):")
-        print(hits.reindex([o for o in order if o in hits.index]))
+        print("firms per T:", scored[scored["predictor"] == "future_score"].set_index("T")["firms"].to_dict())
+        for col, title in (("spearman_outcome", "Spearman with the outcome (growth and impact after T)"),
+                           ("spearman_growth", "Spearman with growth only"),
+                           ("spearman_impact", "Spearman with impact only"),
+                           ("hit_rate_outcome", f"hit rate in the top {f['top_share']:.0%} (chance = {f['top_share']:.2f})")):
+            print(f"{title}:")
+            print(table(col))
+        print("gap to the past-impact baseline (Spearman difference, 90% interval, pooled over T):")
+        pooled = gaps[gaps["T"].eq("mean")].pivot(index="candidate", columns="outcome", values=["gap", "low", "high"])
+        for cand in pooled.index:
+            cells = [f"{o} {pooled.loc[cand, ('gap', o)]:+.2f} [{pooled.loc[cand, ('low', o)]:+.2f}, "
+                     f"{pooled.loc[cand, ('high', o)]:+.2f}]" for o in OUTCOMES]
+            print(f"  {cand:<22} " + "   ".join(cells))
         for line in metrics.loc[metrics["firms"].isna(), "predictor"]:
             print(line)
         print(f"\nfuture score at T = {cfg['years']['last_complete']}, Step 3 firms:")
         print(live[["future_score", "rank", "signals_scored", *[f"{s}_pct" for s in SIGNALS]]].rename(
             index=lambda s: s[:34]).round(2).to_string())
-    print(f"-> {TABLES_DIR}/future_score.csv, future_score_backtest.csv, future_score_backtest_firms.csv")
+    print(f"-> {TABLES_DIR}/future_score.csv, future_score_backtest.csv, future_score_backtest_firms.csv, "
+          f"future_score_compare.csv")
 
 
 if __name__ == "__main__":

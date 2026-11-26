@@ -93,3 +93,19 @@ so differences of 0.05-0.10 between predictors cannot be told apart yet.
 
 Live ranking at 2022: Teknor Apex, Eastman, Celanese, P&G, Nestle; BD 25th (strong today, little
 momentum); J&J 0.29; Bio-on scores on 3 signals only (no filings after its 2019 bankruptcy).
+
+## Second round (26 Nov 2026): the right test against the best baseline
+
+Changes, all fixed before seeing their results:
+
+- **Larger sample**: 5 international families instead of 10, so each backtest has more firms, and a
+  pooled row (the mean over the three T's).
+- **Past impact plus our signals** (`past_plus`): past impact and the future score averaged 50/50.
+  "Beating the literature" means this: do our signals add anything to the best baseline? If
+  `past_plus` ranks the firms better than past impact alone, they do.
+- **Intervals on the gap**: the Spearman of each candidate minus that of past impact, with a 90%
+  interval from 1,000 resamples of the firms within each T (`future_score_compare.csv`). An interval
+  above 0 means better beyond noise; one that straddles 0 means we cannot tell.
+- **Growth and impact apart**: the signals may predict one and not the other.
+
+Results: to be filled.
