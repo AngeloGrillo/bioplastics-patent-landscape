@@ -237,6 +237,28 @@ future_score:
   seed: 31
   weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1}
 
+# ---------------------------------------------------------------- Step 5 · Magic Quadrant (06_quadrant)
+quadrant:
+  split: median              # the lines between quadrants: the median of the targets on each axis
+  recommended: null          # Step 6: the applicant to highlight in orange
+  names:                     # labels on the figure (otherwise the applicant name in title case)
+    P AND G PROCTER AND GAMBLE: P&G
+    TEKNOR APEX: Teknor Apex (Danimer)
+    BECTON DICKINSON: BD (Tepha, Bard)
+    SKC: SKC (Ecovance)
+    CNRS CENTRE NATIONAL DE LA RECHERCHE SCIENTIFIQUE: CNRS
+    HUHTAMAKI MOLDED FIBER TECHNOLOGY: Huhtamaki
+    BIOTYX MEDICAL SHENZHEN: Biotyx Medical
+    LIFETECH SCIENTIFIC SHENZHEN: Lifetech Scientific
+    FURANIX TECHNOLOGIES: Furanix (Avantium)
+    CJ CHEILJEDANG: CJ CheilJedang
+    JOHNSON & JOHNSON: J&J (client)
+    LG CHEM: LG Chem
+    BIO ON: Bio-on
+    3M: 3M
+    BASF: BASF
+    L OREAL: L'Oreal
+
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
 # owner: a firm whose cleaned name is a group's prefix, as a whole word, takes the group's name.
