@@ -217,9 +217,33 @@ families now count as `TEKNOR APEX` (with Meredian and any Teknor Apex families)
 second-strongest portfolio of the sector changed hands out of bankruptcy at a low price, and it can
 no longer be bought on its own.
 
+## Final run, PROD, 26 Nov 2026: the numbers Steps 5 and 6 start from
+
+With the owners of Alper's and Saba's reviews. 42,256 applicants after harmonisation; J&J on 260
+families. 30 firms: 21 largest by international families plus 9 segment leaders; 9 Japanese,
+7 American, 3 Korean, 3 Chinese.
+
+| Rank | Firm | Score | 90% rank interval | Top 5 in |
+|---|---|---|---|---|
+| 1 | Nestle | 0.80 | 1-5 | 97% |
+| 2 | BASF | 0.71 | 1-10 | 73% |
+| 2 | Teknor Apex (Danimer) | 0.71 | 1-8 | 80% |
+| 4 | Procter & Gamble | 0.70 | 1-9 | 73% |
+| 5 | Becton Dickinson (Tepha, Bard) | 0.70 | 2-7 | 83% |
+| 6 | SKC (Ecovance) | 0.65 | 2-11 | 42% |
+| 7 | CJ CheilJedang | 0.60 | 2-15 | 22% |
+| 8 | Sumitomo Chemical | 0.59 | 4-15 | 10% |
+| 9 | Kaneka, Kuraray | 0.57 | 6-15, 6-20 | 3%, 4% |
+| - | Johnson & Johnson (benchmark) | 0.71 | | would share 2nd |
+
+Teknor Apex has the same families as Danimer (36): Teknor Apex had none of its own in the window.
+Medtronic, with Sofradim, is 18th (19 families). Weights: Spearman 0.84 at worst, 6 of the top 10
+kept. To say in the deck: five firms are ahead (Nestle, BASF, Teknor Apex, P&G, BD), each in the top 5
+in 73-97% of the replicates, and the order among them cannot be told apart.
+
 ## Open points
 
-- Validation by the team; the run with Teknor Apex to be filled.
+- The checks listed below, before the deck relies on single values.
 - **EP counts as one office.** A family filed only at EP (with or without WO) has `n_offices = 1`, so
   it is not international and its globalisation is 1, although EP covers about 39 countries. To count
   on TIP before deciding: how many families of the scored firms are EP only.
