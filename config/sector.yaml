@@ -247,7 +247,9 @@ applicant_groups:
   CELANESE: [CELANESE, TICONA]           # Step 3 review: Ticona is Celanese's engineered materials business
   NATUREWORKS: [NATUREWORKS]
   NOVAMONT: [NOVAMONT]
-  DANIMER SCIENTIFIC: [DANIMER, MEREDIAN]        # Meredian: the PHA business Danimer grew from
+  TEKNOR APEX: [TEKNOR APEX, DANIMER, MEREDIAN]  # Meredian: the PHA business Danimer grew from. Step 3 review
+                                         # (Zare Maivan): Teknor Apex bought Danimer's assets and patents out of
+                                         # Chapter 11 in 2025 (about $19M); Danimer runs on under its own name
   TOTALENERGIES CORBION: [TOTAL CORBION, TOTALENERGIES CORBION]
   BASF: [BASF]                           # "BASF SE" and "BASF BADISCHE ANILIN ..." clean to different names
   # From the variants of the top 50 applicants (validation/name_variants.csv, 8 Nov 2026): only

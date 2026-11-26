@@ -208,9 +208,18 @@ To say in the deck: five firms are clearly ahead today (Nestle, BD, Danimer, BAS
 order among them cannot be told apart; SKC, CJ CheilJedang and Sumitomo follow; from the 9th place on
 the order carries no information.
 
+## Review, 26 Nov 2026 (Zare Maivan): Danimer belongs to Teknor Apex
+
+Danimer Scientific filed for Chapter 11 in March 2025; Teknor Apex, the stalking-horse bidder, bought
+its assets, including the patent portfolio, for about $19 million (court approval May 2025, announced
+June 2025). Danimer runs on under its own name as part of Teknor Apex. By the rule of today's owner its
+families now count as `TEKNOR APEX` (with Meredian and any Teknor Apex families). For Step 6: the
+second-strongest portfolio of the sector changed hands out of bankruptcy at a low price, and it can
+no longer be bought on its own.
+
 ## Open points
 
-- Validation by the team.
+- Validation by the team; the run with Teknor Apex to be filled.
 - **EP counts as one office.** A family filed only at EP (with or without WO) has `n_offices = 1`, so
   it is not international and its globalisation is 1, although EP covers about 39 countries. To count
   on TIP before deciding: how many families of the scored firms are EP only.
