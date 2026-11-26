@@ -1,0 +1,174 @@
+import importlib
+import math
+
+import numpy as np
+
+import pandas as pd
+import pytest
+
+from config import load_config
+
+score = importlib.import_module("04_present_score")
+
+
+@pytest.fixture
+def cfg():
+    cfg = load_config()
+    cfg["present_score"] = dict(cfg["present_score"], min_families=2, top=2, select_by="all")
+    return cfg
+
+
+def make_data():
+    """Three firms, an individual and the client, families 1-9 in 2016-2018 and one in 2010."""
+    families = pd.DataFrame({
+        "docdb_family_id": range(1, 11),
+        "year":       [2016, 2016, 2017, 2016, 2017, 2018, 2016, 2017, 2016, 2010],
+        "fwd_cites":  [10, 2, 4, 0, 4, 1, 6, 6, 3, 50],
+        "is_granted": [1, 1, 0, 0, 1, 0, 1, 1, 1, 1],
+        "n_offices":  [4, 2, 3, 1, 1, 1, 5, 5, 2, 9],
+    })
+    applicants = pd.DataFrame({
+        "docdb_family_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10],
+        "applicant": ["NOVAMONT"] * 3 + ["SMALL CO"] * 3 + ["JOHNSON & JOHNSON"] * 2 + ["LONE FIRM", "A PERSON",
+                      "NOVAMONT"],
+        "type": ["firm"] * 3 + ["unknown"] * 3 + ["firm"] * 2 + ["firm", "individual", "firm"],
+        "ctry": ["IT", "IT", None, "CN", "CN", "CN", "US", "US", "DE", "DE", "IT"],
+        "is_client": [False] * 6 + [True] * 2 + [False] * 3,
+        "share": [1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 1],
+    })
+    cpc = pd.DataFrame({"docdb_family_id": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                        "subclass": ["C08L", "C08G", "C08L", "C08L", "C08L", "C08L", "C08L", "A61L", "A61L", "C08L"]})
+    return families, applicants, cpc
+
+
+def test_selection_keeps_large_targets_and_the_client(cfg):
+    families, applicants, _ = make_data()
+    firms = score.select_firms(applicants, score.window_families(families, cfg), cfg)
+    assert list(firms.index) == ["NOVAMONT", "SMALL CO", "JOHNSON & JOHNSON"]   # LONE FIRM: 1 family < 2
+    assert firms.loc["NOVAMONT", "families"] == 3            # the 2010 family is outside the window
+    assert firms.loc["NOVAMONT", "country"] == "IT"
+    assert "A PERSON" not in firms.index                      # individuals are never targets
+
+
+def test_international_selection_counts_families_filed_abroad(cfg):
+    families, applicants, _ = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], select_by="international", min_offices=2, min_families=1)
+    firms = score.select_firms(applicants, score.window_families(families, cfg), cfg)
+    # SMALL CO files only at home (1 office each): out; LONE FIRM's one family is at 2 offices: in
+    assert list(firms.index) == ["NOVAMONT", "LONE FIRM", "JOHNSON & JOHNSON"]
+    assert firms.loc["NOVAMONT", "families_international"] == 3
+    assert firms.loc["LONE FIRM", "families"] == 1
+
+
+def test_influence_is_relative_to_the_cohort():
+    families, _, cpc = make_data()
+    infl = score.family_influence(families, cpc)
+    # family 7 (A61L, 2016) is alone in its cohort: exactly as cited as its cohort
+    assert infl[7] == pytest.approx(1.0)
+    # C08L 2016 cohort = families 1 (10 cites; C08G ties with C08L, C08G sorts first), 2, 4, 9
+    assert score.main_subclass(cpc)[1] == "C08G"
+    assert infl[2] == pytest.approx(2 / ((2 + 0 + 3) / 3))
+
+
+def test_segment_leaders_join_the_selection(cfg):
+    families, applicants, _ = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], top=1, segment_top=1, segment_min_families=1)
+    segments = pd.DataFrame({"docdb_family_id": [4, 5, 9], "segment": ["pha", "pha", "medical_resorbable"]})
+    cfg["segments"] = {"pha": {}, "medical_resorbable": {}}
+    firms = score.select_firms(applicants, score.window_families(families, cfg), cfg, segments)
+    assert firms.loc["NOVAMONT", "selected_by"] == "top"
+    assert firms.loc["SMALL CO", "selected_by"] == "pha"
+    assert firms.loc["LONE FIRM", "selected_by"] == "medical_resorbable"   # 1 family, kept as segment leader
+    assert firms.loc["JOHNSON & JOHNSON", "selected_by"] == "client"
+
+
+def test_chinese_families_form_their_own_citation_cohort():
+    families = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "year": [2016] * 4, "fwd_cites": [8, 4, 1, 3],
+                             "first_office": ["CN", "CN", "US", None]})
+    cpc = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "subclass": ["C08L"] * 4})
+    infl = score.family_influence(families, cpc, cohort_offices=["CN"])
+    assert infl[1] == pytest.approx(8 / 6) and infl[3] == pytest.approx(1 / 2)   # CN vs CN, the rest together
+    pooled = score.family_influence(families, cpc)
+    assert pooled[1] == pytest.approx(8 / 4)
+
+
+def test_percentile_uses_mid_ranks_and_places_the_client_against_targets():
+    reference = pd.Series([1.0, 2.0, 2.0, 4.0])
+    values = pd.Series([2.0, 5.0, float("nan")])
+    out = score.percentile_against(values, reference)
+    assert out[0] == pytest.approx(0.25 + 0.5 * 0.5)          # one below, two tied
+    assert out[1] == pytest.approx(1.0)
+    assert math.isnan(out[2])
+
+
+def test_combine_gives_an_undefined_area_weight_to_the_others():
+    pct = pd.DataFrame({"influence": [1.0, 0.5], "volume": [0.0, 0.5],
+                        "success": [float("nan"), 0.5], "globalisation": [0.5, 0.5]})
+    weights = {"influence": 0.25, "volume": 0.25, "success": 0.25, "globalisation": 0.25}
+    out = score.combine(pct, weights)
+    assert out[0] == pytest.approx((1.0 + 0.0 + 0.5) / 3)
+    assert out[1] == pytest.approx(0.5)
+
+
+def test_present_score_table(cfg):
+    families, applicants, cpc = make_data()
+    table = score.present_score(applicants, families, cpc, cfg)
+    assert table.index[-1] == "JOHNSON & JOHNSON"            # the client last, without a rank
+    assert pd.isna(table.loc["JOHNSON & JOHNSON", "rank"])
+    assert table.loc["NOVAMONT", "volume"] == pytest.approx(3 / 9)
+    assert table.loc["NOVAMONT", "globalisation"] == pytest.approx(3.0)
+    assert table["present_score"].between(0, 1).all()
+    assert set(table["rank"].dropna()) == {1, 2}
+    sens = score.sensitivity(table, cfg["present_score"]["weights"])
+    assert len(sens) == 8 and sens["same_top10"].le(2).all()
+
+
+def test_sensitivity_keeps_ties_at_rank_10():
+    """A tie at rank 10 keeps all its firms in the top 10, whatever the row order."""
+    n = 12
+    pct = pd.DataFrame({a: [1 - i / n for i in range(n)] for a in score.AREAS}, index=[f"F{i}" for i in range(n)])
+    pct.iloc[9:12] = 0.2                                        # F9, F10, F11 share rank 10
+    weights = {a: 0.25 for a in score.AREAS}
+    table = pct.add_suffix("_pct").assign(is_client=False, present_score=score.combine(pct, weights).round(3))
+    assert score.top_n(table["present_score"]) == {f"F{i}" for i in range(n)}
+    sens = score.sensitivity(table, weights)
+    assert sens["top10_size"].eq(12).all() and sens["same_top10"].eq(12).all()
+    shuffled = score.sensitivity(table.iloc[::-1], weights)    # row order does not matter any more
+    assert shuffled["same_top10"].tolist() == sens["same_top10"].tolist()
+
+
+def test_family_table_gives_the_same_areas_as_area_values(cfg):
+    """The bootstrap starts from the same numbers as the table: no resampling, same four areas."""
+    families, applicants, cpc = make_data()
+    fam = score.window_families(families, cfg)
+    table = score.present_score(applicants, families, cpc, cfg)
+    rows = score.firm_family_table(table, applicants, fam, cpc, cfg)
+    cols = ["influence", "share", "is_granted", "n_offices", "eligible"]
+    for firm, g in rows.groupby("applicant"):
+        got = score.areas_of({c: g[c].to_numpy() for c in cols}, len(fam))
+        for area, value in zip(score.AREAS, got):
+            assert value == pytest.approx(table.loc[firm, area], nan_ok=True)
+
+
+def test_percentile_matrix_matches_percentile_against():
+    values = np.array([[1.0, 2.0], [2.0, np.nan], [2.0, 1.0], [4.0, 3.0], [3.0, 3.0]])
+    is_target = np.array([True, True, True, True, False])
+    out = score.percentile_matrix(values, is_target)
+    for k in range(2):
+        col = pd.Series(values[:, k])
+        expected = score.percentile_against(col, col[is_target]).to_numpy()
+        assert np.allclose(out[:, k], expected, equal_nan=True)
+
+
+def test_bootstrap_intervals_contain_the_rank_and_repeat_with_the_seed(cfg):
+    families, applicants, cpc = make_data()
+    fam = score.window_families(families, cfg)
+    table = score.present_score(applicants, families, cpc, cfg)
+    boot = score.bootstrap(table, applicants, fam, cpc, cfg, n=200, seed=1)
+    targets = boot[~table["is_client"]]
+    assert (targets["rank_p05"] <= targets["rank_p95"]).all()
+    assert targets["share_top5"].between(0, 1).all()
+    assert boot.loc["JOHNSON & JOHNSON", ["rank_p05", "share_top5"]].isna().all()   # the client has no rank
+    assert boot.loc["JOHNSON & JOHNSON", "score_p05"] <= boot.loc["JOHNSON & JOHNSON", "score_p95"]
+    again = score.bootstrap(table, applicants, fam, cpc, cfg, n=200, seed=1)
+    pd.testing.assert_frame_equal(boot, again)

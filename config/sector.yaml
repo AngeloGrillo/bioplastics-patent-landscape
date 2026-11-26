@@ -201,6 +201,27 @@ years:
   truncated: 3               # last priority years still incomplete (18-month publication lag)
 family_time_column: earliest_filing_year   # earliest priority year: the PW rule for families
 
+# ---------------------------------------------------------------- Step 3 · present score (04_present_score)
+# Four areas per firm, each turned into a percentile among the firms scored, then averaged.
+present_score:
+  first_year: 2016           # window first_year .. last complete year: from 2016 Chinese families carry
+                             # CPC codes, so earlier years are not comparable (docs/sector_query.md)
+  select_by: international   # rank firms by families filed at min_offices+ offices (WO not counted), not by all
+  min_offices: 2             # families: a patent valid in one country only cannot protect the client in its
+                             # markets (second run: 40 of 57 firms were Chinese, filing almost only at home)
+  min_families: 20           # families (full count, of the kind in select_by) below which a firm's rates are noise
+  top: 50                    # firms scored: the largest by fractional families, plus the client as benchmark
+  segment_top: 5             # ... plus the largest of each segment, so medical, PHA and packaging have their
+  segment_min_families: 10   # players even when the 50 largest are mostly Chinese universities (first run)
+  cohort_offices: [CN]       # offices whose families form their own citation cohort: Chinese examiners cite
+                             # mostly Chinese patents, which inflates the influence of Chinese families
+  types: [firm, university, government / non-profit, hospital, unknown]   # who can be bought or partnered
+                             # with; individuals are left out. "unknown" stays: PATSTAT leaves some firms blank
+  min_age: 5                 # success: only families at least this old count (indicators.grant_rate)
+  weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
+  bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
+  seed: 31                   # fixed, so every run gives the same intervals
+
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
 # owner: a firm whose cleaned name is a group's prefix, as a whole word, takes the group's name.
@@ -216,10 +237,19 @@ applicant_groups:
                       BIOSENSE WEBSTER, MENTOR WORLDWIDE, JANSSEN PHARMACEUTICA, JANSSEN PHARMACEUTICALS,
                       JANSSEN BIOTECH, JANSSEN SCIENCES, JANSSEN RESEARCH, JANSSEN ORTHO, JANSSEN CILAG,
                       JANSSEN BIOLOGICS, JANSSEN VACCINES]
-  MEDTRONIC: [MEDTRONIC, COVIDIEN]       # first in healthcare bioplastics (EPO, 2021); Covidien bought 2015
+  MEDTRONIC: [MEDTRONIC, COVIDIEN, SOFRADIM]   # first in healthcare bioplastics (EPO, 2021); Covidien bought 2015;
+                                         # Step 3 review: Sofradim (surgical meshes) is Covidien's French unit
+  BECTON DICKINSON: [BECTON DICKINSON, TEPHA, C R BARD, CR BARD, BARD PERIPHERAL VASCULAR, BARD SHANNON]
+                                         # Step 3 review: BD bought Tepha in July 2021 and C. R. Bard in 2017
+                                         # (Bard Shannon: its Irish unit). No bare BD or BARD: other names start so
+  SKC: [ECOVANCE, SK LEAVEO]             # Step 3 review: Ecovance, renamed SK Leaveo in 2024, is 57.8% SKC.
+                                         # SKC itself cleans to SKC; no SKC prefix, or SKC KOLON PI (sold 2020) joins
+  CELANESE: [CELANESE, TICONA]           # Step 3 review: Ticona is Celanese's engineered materials business
   NATUREWORKS: [NATUREWORKS]
   NOVAMONT: [NOVAMONT]
-  DANIMER SCIENTIFIC: [DANIMER, MEREDIAN]        # Meredian: the PHA business Danimer grew from
+  TEKNOR APEX: [TEKNOR APEX, DANIMER, MEREDIAN]  # Meredian: the PHA business Danimer grew from. Step 3 review
+                                         # (Zare Maivan): Teknor Apex bought Danimer's assets and patents out of
+                                         # Chapter 11 in 2025 (about $19M); Danimer runs on under its own name
   TOTALENERGIES CORBION: [TOTAL CORBION, TOTALENERGIES CORBION]
   BASF: [BASF]                           # "BASF SE" and "BASF BADISCHE ANILIN ..." clean to different names
   # From the variants of the top 50 applicants (validation/name_variants.csv, 8 Nov 2026): only
@@ -242,6 +272,9 @@ applicant_groups:
   KIMBERLY CLARK: [KIMBERLY CLARK]
   CANON: [CANON]
   RICOH: [RICOH]
+  3M: [3M, MINNESOTA MINING AND MANUFACTURING]   # Step 3 run, 20 Nov 2026: "3M INNOVATIVE PROPERTIES COMPANY ..." stood alone
+  NESTLE: [NESTLE, SOCIETE DES PRODUITS NESTLE, NESTEC]  # third Step 3 run: Nestle twice; Nestec = its former IP arm
+  FUJIFILM: [FUJIFILM, FUJI XEROX]               # Fujifilm owns Fuji Xerox since 2019 (Fujifilm Business Innovation)
 # Exact spellings of one organisation, where a prefix would also catch another one
 # (ZHEJIANG UNIVERSITY OF TECHNOLOGY is not ZHEJIANG UNIVERSITY). Research institutes of a
 # university or of the Chinese Academy of Sciences stay apart: they license on their own.
@@ -251,6 +284,9 @@ applicant_aliases:
   TIANJIN UNIVERSITY: [TIANJIN UNIV]
   SOUTH CHINA NORMAL UNIVERSITY: [SOUTH CHINA NORMAL UNIVERSITIY, SOUTH CHINA NORMAL UNIV]
   SOUTH CHINA AGRICULTURAL UNIVERSITY: [SOUTH CHINA AGRICULTURE UNIVERSITY]
+  # Third Step 3 run: "LG化学株式会社" and "株式会社LG化学" (LG Chem in Japanese) clean to a bare "LG".
+  # By exact name, not as a prefix: LG Electronics and LG Display stay apart.
+  LG CHEM: [LG]
 citation_window: 5           # forward citations counted within this many years of the priority year
 # Course gold standard of harmonised names (tutorial 11), read from the course repo cloned next to this
 # one: its terms of use (EPO material) limit reproduction, so it is not copied here.

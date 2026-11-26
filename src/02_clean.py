@@ -21,6 +21,7 @@ Output, one parquet each:
 import importlib
 import re
 import sys
+import unicodedata
 
 import pandas as pd
 
@@ -39,11 +40,13 @@ def clean_name(name):
 
     Dots are deleted, not turned into blanks, so "S.P.A." and "B.V." become SPA and BV and are
     dropped (tutorial 11 left them as "S P A"). "&" is read as AND, so "JOHNSON & JOHNSON" and
-    "JOHNSON AND JOHNSON" are one name.
+    "JOHNSON AND JOHNSON" are one name. Accents are dropped, not the letters that carry them, so
+    "SOCIÉTÉ DES PRODUITS NESTLÉ" becomes SOCIETE DES PRODUITS NESTLE, not "SOCI T DES PRODUITS NESTL".
     """
     if pd.isna(name):
         return ""
-    name = str(name).upper().replace(".", "").replace("&", " AND ")
+    name = "".join(c for c in unicodedata.normalize("NFKD", str(name)) if not unicodedata.combining(c))
+    name = name.upper().replace(".", "").replace("&", " AND ")
     words = re.sub(r"[^A-Z0-9 ]", " ", name).split()
     while words and words[-1] in LEGAL_FORMS:
         words.pop()
