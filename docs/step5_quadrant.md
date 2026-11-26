@@ -29,14 +29,19 @@ tradition of patent portfolio matrices (Brockhoff, 1992; Ernst, 1998):
 | Visionaries | low | high | small or young, with forward signals: partnership or an early stake |
 | Niche players | low | low | narrow or fading portfolios |
 
-## First drawing (scores of 26 Nov 2026)
+## First run on PROD, 26 Nov 2026
 
-- **Leaders**: Nestle, BASF, Teknor Apex (Danimer), P&G, SKC (Ecovance), CJ CheilJedang, Kaneka,
+Lines at future score 0.50 and present score 0.48 (medians of the 30 firms).
+
+- **Leaders (12)**: Nestle, BASF, Teknor Apex (Danimer), P&G, SKC (Ecovance), CJ CheilJedang, Kaneka,
   Kuraray, Novamont, Huhtamaki, Eastman, Celanese.
-- **Challengers**: BD (Tepha, Bard), Sumitomo Chemical, Kingfa, Bio-on.
-- **Visionaries**: Daicel, Fujifilm, 3M.
-- **Niche players**: Medtronic, Furanix (Avantium), Biotyx, CNRS, LG Chem, Mitsubishi Chemical,
-  L'Oreal, Toray, Gunze, Lifetech, Ricoh.
+- **Challengers (3)**: BD (Tepha, Bard), Sumitomo Chemical, Kingfa.
+- **Visionaries (3)**: Daicel, Fujifilm, 3M.
+- **Niche players (12)**: Bio-on, Medtronic, Furanix (Avantium), Biotyx, CNRS, LG Chem, Mitsubishi
+  Chemical, L'Oreal, Toray, Gunze, Lifetech, Ricoh.
+
+Bio-on is just under the present-score line: with the rounded scores of the preview it was a
+Challenger, with the exact ones it is a Niche player. That is the caution below, in practice.
 - **J&J** sits with the Challengers: the second-strongest portfolio today (0.71), little growth signal
   (0.29). That is the client's own reason to buy or partner.
 
