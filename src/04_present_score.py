@@ -24,6 +24,7 @@ area undefined (no family old enough for the grant rate) is scored on the others
 The sensitivity table shows how much the ranking moves when an area is dropped or doubled.
 """
 
+import numpy as np
 import pandas as pd
 
 from config import DATA_DIR, TABLES_DIR, ensure_dirs, load_config
@@ -165,20 +166,116 @@ def present_score(applicants, families, cpc, cfg, segments=None):
     return table.sort_values(["is_client", "present_score"], ascending=[True, False])
 
 
+def top_n(score, n=10):
+    """Firms ranked n or better, ties included: a tie at rank n keeps all its firms, so the set can
+    hold more than n (nlargest kept the first ones in row order)."""
+    return set(score.index[score.rank(ascending=False, method="min") <= n])
+
+
 def sensitivity(table, weights):
-    """Spearman correlation of the targets' ranking with the base one, each area dropped or doubled."""
+    """Spearman correlation of the targets' ranking with the base one, each area dropped or doubled.
+
+    same_top10: firms of the base top 10 still in the top 10, ties at rank 10 kept on both sides;
+    top10_size: how many firms the base top 10 holds (more than 10 when rank 10 is shared).
+    """
     targets = table[~table["is_client"]]
     pct = targets[[f"{a}_pct" for a in AREAS]].set_axis(list(AREAS), axis=1)
     base = targets["present_score"]
+    base_top = top_n(base)
     rows = []
     for area in AREAS:
         for label, factor in (("dropped", 0.0), ("doubled", 2.0)):
             w = dict(weights, **{area: weights[area] * factor})
-            alt = combine(pct, w)
-            top10 = set(base.nlargest(10).index) & set(alt.nlargest(10).index)
+            alt = combine(pct, w).round(3)                   # rounded as the base score, so ties match
             rows.append({"area": area, "change": label, "spearman": round(base.rank().corr(alt.rank()), 3),   # Pearson on ranks
-                         "same_top10": len(top10)})
+                         "same_top10": len(base_top & top_n(alt)), "top10_size": len(base_top)})
     return pd.DataFrame(rows)
+
+
+def firm_family_table(firms, applicants, families, cpc, cfg):
+    """One row per (selected firm, family in the window): what the four areas are computed from.
+
+    Same inputs as area_values, so the areas of the full sample are the same numbers (tested).
+    """
+    p = cfg["present_score"]
+    influence = family_influence(families, cpc, p.get("cohort_offices", ()))
+    fam = families.set_index("docdb_family_id")
+    rows = applicants[applicants["applicant"].isin(firms.index)
+                      & applicants["docdb_family_id"].isin(families["docdb_family_id"])]
+    rows = rows.groupby(["applicant", "docdb_family_id"], as_index=False)["share"].sum()
+    ids = rows["docdb_family_id"]
+    return rows.assign(influence=ids.map(influence).to_numpy(),
+                       n_offices=ids.map(fam["n_offices"]).to_numpy(),
+                       is_granted=ids.map(fam["is_granted"]).to_numpy(),
+                       eligible=(ids.map(fam["year"]) <= cfg["years"]["max"] - p["min_age"]).to_numpy())
+
+
+def areas_of(sample, n_sector):
+    """The four raw areas of one firm from the rows of its families (a dict of numpy arrays)."""
+    old = sample["eligible"]
+    infl = sample["influence"][~np.isnan(sample["influence"])]
+    return (infl.mean() if len(infl) else np.nan,
+            sample["share"].sum() / n_sector,
+            sample["is_granted"][old].mean() if old.any() else np.nan,
+            sample["n_offices"].mean())
+
+
+def percentile_matrix(values, is_target):
+    """percentile_against for every column of a firms x areas array, the targets as reference."""
+    out = np.full(values.shape, np.nan)
+    for k in range(values.shape[1]):
+        ref = values[is_target, k]
+        ref = ref[~np.isnan(ref)]
+        if len(ref) == 0:
+            continue
+        v = values[:, k][:, None]
+        pct = (ref < v).mean(axis=1) + 0.5 * (ref == v).mean(axis=1)
+        out[:, k] = np.where(np.isnan(values[:, k]), np.nan, pct)
+    return out
+
+
+def bootstrap(table, applicants, families, cpc, cfg, n=1000, seed=31):
+    """How sure each firm's rank is: its families resampled with replacement, n times.
+
+    In each replicate every selected firm (the client too) draws as many families as it has, with
+    replacement; the four areas, percentiles, score and rank are recomputed as in present_score.
+    Cohort means and the sector total stay fixed: the uncertainty measured is that of each firm's
+    own portfolio (a few highly cited families can carry a small firm's influence). Returns, per
+    firm, the 5th, 50th and 95th percentile of its rank and score, and how often it is in the top
+    5 and top 10 (ties included, as top_n).
+    """
+    rng = np.random.default_rng(seed)
+    weights = np.array([cfg["present_score"]["weights"][a] for a in AREAS], dtype=float)
+    rows = firm_family_table(table, applicants, families, cpc, cfg)
+    cols = ["influence", "share", "is_granted", "n_offices", "eligible"]
+    by_firm = {f: {c: g[c].to_numpy() for c in cols} for f, g in rows.groupby("applicant")}
+    by_firm = {f: {**d, "eligible": d["eligible"].astype(bool)} for f, d in by_firm.items()}
+    firms = list(table.index)
+    is_target = ~table["is_client"].to_numpy()
+    n_sector = len(families)
+    ranks = np.full((n, len(firms)), np.nan)
+    scores = np.full((n, len(firms)), np.nan)
+    for b in range(n):
+        values = np.full((len(firms), len(AREAS)), np.nan)
+        for i, firm in enumerate(firms):
+            d = by_firm[firm]
+            pick = rng.integers(0, len(d["share"]), len(d["share"]))
+            values[i] = areas_of({c: d[c][pick] for c in cols}, n_sector)
+        pct = percentile_matrix(values, is_target)
+        available = ~np.isnan(pct)
+        score = np.round((np.nan_to_num(pct) * weights).sum(axis=1) / (available * weights).sum(axis=1), 3)
+        scores[b] = score
+        ranks[b, is_target] = pd.Series(score[is_target]).rank(ascending=False, method="min").to_numpy()
+    out = pd.DataFrame({"rank": table["rank"].to_numpy(), "score": table["present_score"].to_numpy(),
+                        "score_p05": np.percentile(scores, 5, axis=0), "score_p95": np.percentile(scores, 95, axis=0)},
+                       index=table.index)
+    t = ranks[:, is_target]                      # the client has no rank
+    for col, values in (("rank_p05", np.percentile(t, 5, axis=0)), ("rank_p50", np.percentile(t, 50, axis=0)),
+                        ("rank_p95", np.percentile(t, 95, axis=0)),
+                        ("share_top5", (t <= 5).mean(axis=0)), ("share_top10", (t <= 10).mean(axis=0))):
+        out.loc[is_target, col] = values
+    order = ["rank", "rank_p05", "rank_p50", "rank_p95", "share_top5", "share_top10", "score", "score_p05", "score_p95"]
+    return out[order]
 
 
 def main():
@@ -186,11 +283,15 @@ def main():
     data = load_processed(cfg)
     table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"])
     sens = sensitivity(table, cfg["present_score"]["weights"])
+    p = cfg["present_score"]
+    boot = bootstrap(table, data["applicants"], window_families(data["families"], cfg), data["cpc"], cfg,
+                     n=p.get("bootstrap", 1000), seed=p.get("seed", 31))
     ensure_dirs()
     table.to_csv(TABLES_DIR / "present_score.csv")
     sens.to_csv(TABLES_DIR / "present_score_sensitivity.csv", index=False)
+    boot.to_csv(TABLES_DIR / "present_score_bootstrap.csv")
 
-    p, last = cfg["present_score"], cfg["years"]["last_complete"]
+    last = cfg["years"]["last_complete"]
     targets = table[~table["is_client"]]
     by_size = targets["selected_by"].str.startswith("top").sum()
     print(f"Step 3 | {cfg['sector']} | env {cfg['env']} | window {p['first_year']}-{last} | {len(targets)} firms: "
@@ -204,8 +305,14 @@ def main():
     print(f"by country: {targets['country'].value_counts().head(6).to_dict()}; "
           f"by type: {targets['type'].value_counts().to_dict()}")
     print(f"ranking robust to the weights: Spearman {sens['spearman'].min():.2f} at worst, "
-          f"{sens['same_top10'].min()} of the top 10 kept at worst")
-    print(f"-> {TABLES_DIR}/present_score.csv, present_score_sensitivity.csv")
+          f"{sens['same_top10'].min()} of the top 10 ({sens['top10_size'].iloc[0]} firms with ties) kept at worst")
+    n = p.get("bootstrap", 1000)
+    print(f"rank uncertainty, {n} bootstrap replicates of each firm's families (90% interval, share of replicates in the top 5):")
+    view = boot[boot["rank"].le(15)].sort_values("rank")
+    for firm, r in view.iterrows():
+        print(f"  {r['rank']:>4.0f}  {firm[:40]:<40}  rank {r['rank_p05']:.0f}-{r['rank_p95']:.0f}  "
+              f"score {r['score_p05']:.2f}-{r['score_p95']:.2f}  top 5 in {r['share_top5']:.0%}")
+    print(f"-> {TABLES_DIR}/present_score.csv, present_score_sensitivity.csv, present_score_bootstrap.csv")
 
 
 if __name__ == "__main__":

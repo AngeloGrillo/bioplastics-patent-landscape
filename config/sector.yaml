@@ -219,6 +219,8 @@ present_score:
                              # with; individuals are left out. "unknown" stays: PATSTAT leaves some firms blank
   min_age: 5                 # success: only families at least this old count (indicators.grant_rate)
   weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
+  bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
+  seed: 31                   # fixed, so every run gives the same intervals
 
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by
@@ -235,7 +237,14 @@ applicant_groups:
                       BIOSENSE WEBSTER, MENTOR WORLDWIDE, JANSSEN PHARMACEUTICA, JANSSEN PHARMACEUTICALS,
                       JANSSEN BIOTECH, JANSSEN SCIENCES, JANSSEN RESEARCH, JANSSEN ORTHO, JANSSEN CILAG,
                       JANSSEN BIOLOGICS, JANSSEN VACCINES]
-  MEDTRONIC: [MEDTRONIC, COVIDIEN]       # first in healthcare bioplastics (EPO, 2021); Covidien bought 2015
+  MEDTRONIC: [MEDTRONIC, COVIDIEN, SOFRADIM]   # first in healthcare bioplastics (EPO, 2021); Covidien bought 2015;
+                                         # Step 3 review: Sofradim (surgical meshes) is Covidien's French unit
+  BECTON DICKINSON: [BECTON DICKINSON, TEPHA, C R BARD, CR BARD, BARD PERIPHERAL VASCULAR, BARD SHANNON]
+                                         # Step 3 review: BD bought Tepha in July 2021 and C. R. Bard in 2017
+                                         # (Bard Shannon: its Irish unit). No bare BD or BARD: other names start so
+  SKC: [ECOVANCE, SK LEAVEO]             # Step 3 review: Ecovance, renamed SK Leaveo in 2024, is 57.8% SKC.
+                                         # SKC itself cleans to SKC; no SKC prefix, or SKC KOLON PI (sold 2020) joins
+  CELANESE: [CELANESE, TICONA]           # Step 3 review: Ticona is Celanese's engineered materials business
   NATUREWORKS: [NATUREWORKS]
   NOVAMONT: [NOVAMONT]
   DANIMER SCIENTIFIC: [DANIMER, MEREDIAN]        # Meredian: the PHA business Danimer grew from

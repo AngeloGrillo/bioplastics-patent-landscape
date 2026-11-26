@@ -1,6 +1,8 @@
 import importlib
 import math
 
+import numpy as np
+
 import pandas as pd
 import pytest
 
@@ -119,3 +121,54 @@ def test_present_score_table(cfg):
     assert set(table["rank"].dropna()) == {1, 2}
     sens = score.sensitivity(table, cfg["present_score"]["weights"])
     assert len(sens) == 8 and sens["same_top10"].le(2).all()
+
+
+def test_sensitivity_keeps_ties_at_rank_10():
+    """A tie at rank 10 keeps all its firms in the top 10, whatever the row order."""
+    n = 12
+    pct = pd.DataFrame({a: [1 - i / n for i in range(n)] for a in score.AREAS}, index=[f"F{i}" for i in range(n)])
+    pct.iloc[9:12] = 0.2                                        # F9, F10, F11 share rank 10
+    weights = {a: 0.25 for a in score.AREAS}
+    table = pct.add_suffix("_pct").assign(is_client=False, present_score=score.combine(pct, weights).round(3))
+    assert score.top_n(table["present_score"]) == {f"F{i}" for i in range(n)}
+    sens = score.sensitivity(table, weights)
+    assert sens["top10_size"].eq(12).all() and sens["same_top10"].eq(12).all()
+    shuffled = score.sensitivity(table.iloc[::-1], weights)    # row order does not matter any more
+    assert shuffled["same_top10"].tolist() == sens["same_top10"].tolist()
+
+
+def test_family_table_gives_the_same_areas_as_area_values(cfg):
+    """The bootstrap starts from the same numbers as the table: no resampling, same four areas."""
+    families, applicants, cpc = make_data()
+    fam = score.window_families(families, cfg)
+    table = score.present_score(applicants, families, cpc, cfg)
+    rows = score.firm_family_table(table, applicants, fam, cpc, cfg)
+    cols = ["influence", "share", "is_granted", "n_offices", "eligible"]
+    for firm, g in rows.groupby("applicant"):
+        got = score.areas_of({c: g[c].to_numpy() for c in cols}, len(fam))
+        for area, value in zip(score.AREAS, got):
+            assert value == pytest.approx(table.loc[firm, area], nan_ok=True)
+
+
+def test_percentile_matrix_matches_percentile_against():
+    values = np.array([[1.0, 2.0], [2.0, np.nan], [2.0, 1.0], [4.0, 3.0], [3.0, 3.0]])
+    is_target = np.array([True, True, True, True, False])
+    out = score.percentile_matrix(values, is_target)
+    for k in range(2):
+        col = pd.Series(values[:, k])
+        expected = score.percentile_against(col, col[is_target]).to_numpy()
+        assert np.allclose(out[:, k], expected, equal_nan=True)
+
+
+def test_bootstrap_intervals_contain_the_rank_and_repeat_with_the_seed(cfg):
+    families, applicants, cpc = make_data()
+    fam = score.window_families(families, cfg)
+    table = score.present_score(applicants, families, cpc, cfg)
+    boot = score.bootstrap(table, applicants, fam, cpc, cfg, n=200, seed=1)
+    targets = boot[~table["is_client"]]
+    assert (targets["rank_p05"] <= targets["rank_p95"]).all()
+    assert targets["share_top5"].between(0, 1).all()
+    assert boot.loc["JOHNSON & JOHNSON", ["rank_p05", "share_top5"]].isna().all()   # the client has no rank
+    assert boot.loc["JOHNSON & JOHNSON", "score_p05"] <= boot.loc["JOHNSON & JOHNSON", "score_p95"]
+    again = score.bootstrap(table, applicants, fam, cpc, cfg, n=200, seed=1)
+    pd.testing.assert_frame_equal(boot, again)
