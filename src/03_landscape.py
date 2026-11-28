@@ -7,13 +7,16 @@ Step 1 (this file, written): the sector seen from its patents.
   geography   applicant countries (fractional) and filing offices (where protection is sought)
   appropriability  how much the sector relies on patents: grants, multi-office filings, family size,
               applicant types; the patents-vs-secrecy paragraph of the deck builds on these numbers
-Step 2 (TODO): concentration (HHI per window), entrants from split_year, PEST (in the deck).
+Step 2: concentration (HHI per window), entry and exit, top and emerging applicants, subfield growth
+  from CPC main groups and from topics of the abstracts; PEST is in the deck.
 
-    python src/03_landscape.py          # Step 1 (and Step 2 once written)
+    python src/03_landscape.py          # Steps 1, 2 and the topics
     python src/03_landscape.py step1
+    python src/03_landscape.py step2
+    python src/03_landscape.py topics   # needs data/raw/text_*.parquet and sentence-transformers
 
-Output: outputs/tables/s1_*.csv and outputs/figures/s1_*.png. Every function takes data frames and
-returns data frames, so the exploration notebook calls the same code as the script.
+Output: outputs/tables/s1_*.csv, s2_*.csv and outputs/figures/s1_*.png, s2_*.png. Every function takes
+data frames and returns data frames, so the exploration notebook calls the same code as the script.
 
 Two caveats every Step 1 figure carries:
 - the last `years.truncated` priority years are incomplete (18-month publication lag): shaded, never
@@ -22,17 +25,19 @@ Two caveats every Step 1 figure carries:
   undercounts them: part of the Chinese rise is a classification artefact (docs/sector_query.md).
 """
 
+import re
 import sys
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, NullFormatter
 import numpy as np
 import pandas as pd
 
 from config import DATA_DIR, FIGURES_DIR, TABLES_DIR, ensure_dirs, load_config
-from indicators import grant_rate
+from indicators import grant_rate, herfindahl
 
 # Categorical colours in a fixed order (validated, colour-blind safe), grey for "other"
 COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
@@ -472,20 +477,726 @@ def step1(cfg, data=None, offices=None, save=True):
     return t
 
 
+# ---------------------------------------------------------------- Step 2 · concentration
+
+def windows(cfg):
+    """Windows of cfg['window'] complete years, the last one ending at the last complete year; a
+    partial window at the start is left out. Returns (label, first, last), oldest first."""
+    w, first, last = cfg["window"], cfg["years"]["min"], cfg["years"]["last_complete"]
+    return [(f"{s}-{s + w - 1}", s, s + w - 1) for s in range(last - w + 1, first - 1, -w)][::-1]
+
+
+def concentration_measures(shares):
+    """Concentration of one market from the fractional families of each applicant.
+
+    hhi: Herfindahl-Hirschman Index on the 0-10,000 scale of antitrust practice (US 2010 merger
+    guidelines: below 1,500 unconcentrated, above 2,500 highly concentrated); cr4_pct, cr10_pct: share
+    of the 4 and 10 largest applicants; top and top_pct: the largest one.
+    """
+    shares = shares[shares > 0].sort_values(ascending=False)
+    if shares.empty:
+        return {"applicants": 0, "families": 0.0, "hhi": float("nan"), "cr4_pct": float("nan"),
+                "cr10_pct": float("nan"), "top": None, "top_pct": float("nan")}
+    total = shares.sum()
+    return {"applicants": len(shares), "families": round(total, 1),
+            "hhi": round(10_000 * herfindahl(shares)), "cr4_pct": round(100 * shares.head(4).sum() / total, 1),
+            "cr10_pct": round(100 * shares.head(10).sum() / total, 1), "top": shares.index[0],
+            "top_pct": round(100 * shares.iloc[0] / total, 1)}
+
+
+def concentration(families, applicants, cfg, segments=None, exclude_types=("individual",)):
+    """Concentration per window, over the whole sector and without China, or per segment.
+
+    Market shares are fractional families, so co-filed families are split among their applicants.
+    Individuals are left out by default: most are inventors named as applicants (US filings before
+    2012), not competitors; shares are then taken among the other applicants. "Without China" leaves
+    out the families whose main applicant country is China (`family_country`): Chinese families are two
+    thirds of the sector, with many small universities, and they jump after the 2016 CPC break.
+    """
+    country = family_country(applicants)
+    year = families.set_index("docdb_family_id")["year"]
+    apps = applicants[~applicants["type"].isin(exclude_types)].copy()
+    apps["year"] = apps["docdb_family_id"].map(year)
+    apps["china"] = apps["docdb_family_id"].map(country).eq("CN")
+    groups = [(None, apps)]
+    if segments is not None:
+        groups = []
+        for seg in cfg["segments"]:
+            ids = segments.loc[segments["segment"] == seg, "docdb_family_id"].unique()
+            groups.append((seg, apps[apps["docdb_family_id"].isin(ids)]))
+    rows = []
+    for seg, part in groups:
+        for label, first, last in windows(cfg):
+            w = part[part["year"].between(first, last)]
+            for scope, sub in (("all", w), ("without China", w[~w["china"]])):
+                row = {"segment": seg, "window": label, "scope": scope}
+                row.update(concentration_measures(sub.groupby("applicant")["share"].sum()))
+                rows.append(row)
+    out = pd.DataFrame(rows)
+    return out.drop(columns="segment") if segments is None else out
+
+
+# ---------------------------------------------------------------- Step 2 · entry and exit
+
+def load_first_patent(cfg):
+    """Raw `first_patent` table (01_extract.py tables): first priority year of each PSN in any field; None if missing."""
+    path = DATA_DIR / "raw" / f"first_patent_{cfg['env'].lower()}.parquet"
+    return pd.read_parquet(path).set_index("psn_id")["first_patent_year"] if path.exists() else None
+
+
+def applicant_years(applicants, families, first_patent=None):
+    """Per applicant: first and last priority year in the sector, and the first year of any patent
+    (the earliest over its PSN names, from `first_patent`; NaN without the table)."""
+    year = applicants["docdb_family_id"].map(families.set_index("docdb_family_id")["year"])
+    out = year.groupby(applicants["applicant"]).agg(first_sector="min", last_sector="max")
+    if first_patent is not None:
+        out["first_any"] = applicants["psn_id"].map(first_patent).groupby(applicants["applicant"]).min()
+    return out
+
+
+def entry_table(applicants, families, cfg, first_patent=None, exclude_types=("individual",), horizon=3, burn_in=5):
+    """Entry and exit per priority year, complete years only.
+
+    - entrants: applicants whose first family in the sector has this priority year; new_to_patenting:
+      those of them with no patent in any field before (slide definition; needs `first_patent`).
+    - entrants_pct: entrants among the applicants filing that year; entrant_families_pct: fractional
+      families of the year that belong to entrants; entrants_china_pct: entrants with country CN.
+    - gone_pct: entrants of the year with no further family in the sector in the next `horizon`
+      years (the rate of disappearance); NaN for the last `horizon` complete years, not yet observable.
+    - single_family_pct: entrants of the year with one family in the sector in all the data. An upper
+      bound of the one-shot players: an unmerged name variant also looks like a one-family entrant;
+      for the last years, some will still file again.
+    - post_split_pct: fractional families of the year held by applicants that entered from
+      cfg['split_year'] on (Step 2 split of incumbents and entrants).
+    - left_censored: the first `burn_in` years of the data, where every applicant looks new.
+    Individuals are left out by default, as in `concentration`.
+    """
+    a = applicants[~applicants["type"].isin(exclude_types)].copy()
+    a["year"] = a["docdb_family_id"].map(families.set_index("docdb_family_id")["year"])
+    first, last = cfg["years"]["min"], cfg["years"]["last_complete"]
+    yrs = applicant_years(a, families, first_patent)
+    country = a.groupby("applicant")["ctry"].first()
+    seen = a.groupby("applicant")["year"].apply(lambda y: set(y.dropna().astype(int)))
+    n_families = a.groupby("applicant")["docdb_family_id"].nunique()
+    a["first_sector"] = a["applicant"].map(yrs["first_sector"])
+    rows = []
+    for y in range(first, last + 1):
+        now = a[a["year"] == y]
+        active = now["applicant"].unique()
+        new = yrs.index[yrs["first_sector"] == y]
+        row = {"year": y, "applicants": len(active), "entrants": len(new),
+               "entrants_pct": round(100 * len(new) / len(active), 1) if len(active) else float("nan"),
+               "entrant_families_pct": round(100 * now.loc[now["first_sector"] == y, "share"].sum()
+                                             / now["share"].sum(), 1) if len(now) else float("nan"),
+               "entrants_china_pct": round(100 * country.reindex(new).eq("CN").mean(), 1) if len(new) else float("nan")}
+        if "first_any" in yrs:
+            row["new_to_patenting"] = int((yrs.loc[new, "first_any"] >= y).sum())
+        row["single_family_pct"] = round(100 * n_families.reindex(new).eq(1).mean(), 1) if len(new) else float("nan")
+        if y <= last - horizon and len(new):
+            again = seen.reindex(new).map(lambda s: any(y < t <= y + horizon for t in s))
+            row["gone_pct"] = round(100 * (1 - again.mean()), 1)
+        else:
+            row["gone_pct"] = float("nan")
+        row["post_split_pct"] = (round(100 * now.loc[now["first_sector"] >= cfg["split_year"], "share"].sum()
+                                       / now["share"].sum(), 1) if y >= cfg["split_year"] and len(now) else float("nan"))
+        row["left_censored"] = y < first + burn_in
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("year")
+
+
+SCOPES = (("all", "all applicants", COLOURS[5]), ("without China", "outside China", COLOURS[0]))
+
+
+def _end_labels(ax, ends):
+    """Name each line at its last point (direct labels, in the text colour; the marker carries the hue).
+    ends: (x, y, text, colour) per line; two labels closer than 6% of the y range are pushed apart."""
+    low, high = ax.get_ylim()
+    close = len(ends) == 2 and abs(ends[0][1] - ends[1][1]) < 0.06 * (high - low)
+    for (x, y, text, colour), other in zip(ends, ends[::-1]):
+        dy = (7 if y >= other[1] else -7) if close else 0
+        ax.plot([x], [y], marker="o", markersize=5, color=colour)
+        ax.annotate(text, (x, y), xytext=(6, dy), textcoords="offset points", va="center", fontsize=8, color=INK)
+
+
+def plot_concentration_entry(conc, entry, entry_rest, cfg, path):
+    """Step 2 figure: concentration per window (HHI and CR4, all applicants and outside China) and
+    entry per year (entrants and the share of them gone within 3 years), individuals left out.
+    The left-censored years are not drawn; the CPC break is marked on the yearly panels."""
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    for ax, col, title, ylabel in ((axes[0, 0], "hhi", "Concentration: HHI per window",
+                                    "HHI (0-10,000); below 1,500 is unconcentrated"),
+                                   (axes[0, 1], "cr4_pct", "Share of the 4 largest applicants (CR4)",
+                                    "% of fractional families")):
+        ends = []
+        for scope, name, colour in SCOPES:
+            c = conc[conc["scope"] == scope]
+            x = range(len(c))
+            ax.plot(list(x), c[col].to_numpy(), color=colour, linewidth=2, marker="o", markersize=4, label=name)
+            ends.append((len(c) - 1, c[col].iloc[-1], name, colour))
+        ax.set_xticks(list(x))
+        ax.set_xticklabels(c["window"], fontsize=8)
+        ax.set_ylim(bottom=0)
+        _end_labels(ax, ends)
+        ax.set_xlim(-0.3, len(c) + 0.9)
+        _style(ax, title, ylabel)
+    rest = entry_rest[~entry_rest["left_censored"]]
+    allr = entry[~entry["left_censored"]]
+    for ax, col, title, ylabel in ((axes[1, 0], "entrants", "Entrants: applicants with a first family that year",
+                                    "applicants"),
+                                   (axes[1, 1], "gone_pct", "Entrants gone within 3 years",
+                                    "% of the year's entrants")):
+        ends = []
+        for (scope, name, colour), e in zip(SCOPES, (allr, rest)):
+            d = e[col].dropna()
+            ax.plot(d.index, d.to_numpy(), color=colour, linewidth=2, label=name)
+            ends.append((d.index[-1], d.iloc[-1], name, colour))
+        brk = cfg.get("cpc_break_year")
+        if brk:
+            ax.axvline(brk, color=MUTED, linewidth=0.8, linestyle=":")
+            ax.annotate("CPC break", (brk, 0), xycoords=("data", "axes fraction"), xytext=(3, 4),
+                        textcoords="offset points", fontsize=7.5, color=MUTED)
+        ax.set_ylim(0, 100) if col.endswith("_pct") else ax.set_ylim(bottom=0)
+        ax.set_xlim(allr.index.min() - 0.5, allr.index.max() + 3)
+        ax.set_xticks(list(range(allr.index.max(), allr.index.min() - 1, -3))[::-1])
+        _end_labels(ax, ends)
+        _style(ax, title, ylabel)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", frameon=False, ncol=2, fontsize=9)
+    fig.text(0.01, 0.005, "Individuals left out; fractional families. Gone: no family in the sector in the next "
+             "3 years (not yet observable for the last 3 complete years).", fontsize=7.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.96))
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- Step 2 · emerging players
+
+NAME_TYPES = [   # checked in this order on the cleaned name, for applicants PATSTAT leaves without a sector
+    ("university", r"\bUNIV|\bUNIVERSIT|\bCOLLEGE\b|\bSCHOOL\b|\bPOLYTECHNIC\b"),
+    ("hospital", r"\bHOSPITAL\b|\bCLINIC\b"),
+    ("government / non-profit", r"\bINSTITUTE\b|\bINSTITUT\b|\bACADEMY\b|\bCENTRE\b|\bCENTER\b|\bCOUNCIL\b|"
+                                r"\bFOUNDATION\b|\bLABORATORY\b|\bCNRS\b|\bAGENCY\b"),
+    ("firm", r"\bTECHNOLOG|\bTECH\b|\bMATERIAL|\bCHEMICAL|\bINDUSTR|\bGROUP\b|\bBIO|\bPHARM|\bMEDICAL\b|"
+             r"\bPLASTIC|\bPACKAG|\bENTERPRISE|\bHOLDING|\bPRODUCTS?\b|\bMANUFACTUR|\bTRADING\b|\bPAPER\b"),
+]
+
+
+def guess_type(name, kind):
+    """The applicant type, guessed from the name when PATSTAT gives none (`unknown`): many recent
+    applicants have no sector yet (Step 1, medical decline). Other types are kept as they are."""
+    if kind != "unknown":
+        return kind
+    for label, pattern in NAME_TYPES:
+        if re.search(pattern, str(name)):
+            return label
+    return "unknown"
+
+
+def emerging_players(applicants, families, segments, cfg, segment=None, scope="all", n=None, scored=None,
+                     first_patent=None, max_before=2, new_since=None):
+    """Players that were not established in the sector before cfg['split_year'], stayed and file
+    abroad, largest first.
+
+    Eligible: at most `max_before` families before split_year (a firm with one early filing, like 206
+    Ortho in 2010, is not an incumbent); families in at least two different priority years up to
+    years.max (the incomplete last years count here: one family is enough to show a player is still
+    there); at least one international family (2+ offices, as Step 3). Individuals are left out.
+    Ranked by fractional families in the last window of complete years. With `segment`, families and
+    ranking are those of that segment; eligibility stays sector-wide. scope "without China" drops
+    applicants whose country is CN. `scored`: the Step 3 firms, to flag those Step 3 does not score.
+
+    With `first_patent`, first_patent_year is the applicant's first patent in any field, and kind tells
+    a new player (first patent from `new_since`, by default split_year minus 5) from an established
+    patent filer that came into bioplastics late: a firm diversifying (Michelin, first patent 1890, first
+    bioplastics family 2016), a medtech firm entering resorbables, or a university new to the field.
+    """
+    f = families.set_index("docdb_family_id")
+    a = applicants[applicants["type"] != "individual"].copy()
+    a["year"] = a["docdb_family_id"].map(f["year"])
+    a["intl"] = a["docdb_family_id"].map(f["n_offices"]).ge(cfg["present_score"].get("min_offices", 2))
+    if scope == "without China":
+        a = a[a["ctry"] != "CN"]
+    g = a.groupby("applicant")
+    split = cfg["split_year"]
+    before = f"families_before_{split}"
+    stats = pd.DataFrame({"first_year": g["year"].min(), "years_active": g["year"].nunique(),
+                          before: a[a["year"] < split].groupby("applicant")["docdb_family_id"].nunique(),
+                          "intl_families": a[a["intl"]].groupby("applicant")["docdb_family_id"].nunique()})
+    stats[[before, "intl_families"]] = stats[[before, "intl_families"]].fillna(0).astype(int)
+    last = cfg["years"]["last_complete"]
+    ok = stats[stats[before].le(max_before) & stats["first_year"].le(last) & stats["years_active"].ge(2)
+               & stats["intl_families"].ge(1)]
+    rows = a[a["applicant"].isin(ok.index) & a["year"].le(last)]
+    seg = segments[segments["segment"].isin(cfg["segments"])][["docdb_family_id", "segment"]].drop_duplicates()
+    if segment is not None:
+        rows = rows[rows["docdb_family_id"].isin(seg.loc[seg["segment"] == segment, "docdb_family_id"])]
+    w_label, w_first, w_last = windows(cfg)[-1]
+    out = pd.DataFrame({
+        "families": rows.groupby("applicant")["share"].sum(),
+        f"families_{w_label}": rows[rows["year"].between(w_first, w_last)].groupby("applicant")["share"].sum(),
+    }).fillna(0).round(1)
+    out = out[out[f"families_{w_label}"] > 0].join(ok)
+    out = out.sort_values([f"families_{w_label}", "families"], ascending=False).head(n or cfg["top_n"])
+    return describe_applicants(out, a, seg, cfg, first_patent, scored, new_since)
+
+
+def describe_applicants(out, a, seg, cfg, first_patent=None, scored=None, new_since=None):
+    """Columns that describe the applicants of a top table (its index): type (PATSTAT sector, else
+    guessed from the name, `type_from_name`), country, main segment, first patent in any field and
+    kind (new from `new_since`, by default split_year minus 5, else established), and in_step3."""
+    mine = a[a["applicant"].isin(out.index)]
+    known = mine[mine["type"] != "unknown"].groupby("applicant")["type"].agg(lambda x: x.value_counts().index[0])
+    kind = known.reindex(out.index).fillna("unknown")        # the most frequent sector PATSTAT gives
+    out["type"] = [guess_type(name, k) for name, k in kind.items()]
+    out["type_from_name"] = kind.eq("unknown") & out["type"].ne("unknown")
+    out["country"] = mine.groupby("applicant")["ctry"].first().reindex(out.index)
+    if first_patent is not None:
+        first_any = mine["psn_id"].map(first_patent).groupby(mine["applicant"]).min().reindex(out.index)
+        out["first_patent_year"] = first_any
+        since = new_since if new_since is not None else cfg["split_year"] - 5
+        out["kind"] = np.where(first_any.isna(), "unknown", np.where(first_any >= since, "new", "established"))
+    main = seg.merge(mine[["docdb_family_id", "applicant"]], on="docdb_family_id")
+    out["main_segment"] = main.groupby("applicant")["segment"].agg(lambda x: x.value_counts().index[0]).reindex(out.index)
+    if scored is not None:
+        out["in_step3"] = out.index.isin(scored)
+    return out
+
+
+def top_applicants(applicants, families, segments, cfg, scope="all", n=None, first_patent=None, scored=None):
+    """The largest applicants since the CPC break (slide: top applicants with type and country).
+
+    Fractional families over the years since cpc_break_year, the same years as Step 3; share_pct of
+    all the fractional families of non-individual applicants in that scope; intl_pct: share of the
+    applicant's families filed at 2+ offices (WO not counted), as Step 3; the last window to show who
+    is still growing; first_year in the sector. Individuals are left out; scope "without China" drops
+    applicants whose country is CN.
+    """
+    f = families.set_index("docdb_family_id")
+    a = applicants[applicants["type"] != "individual"].copy()
+    a["year"] = a["docdb_family_id"].map(f["year"])
+    a["intl"] = a["docdb_family_id"].map(f["n_offices"]).ge(cfg["present_score"].get("min_offices", 2))
+    if scope == "without China":
+        a = a[a["ctry"] != "CN"]
+    label, first, last = since_break(cfg)
+    w_label, w_first, w_last = windows(cfg)[-1]
+    rows = a[a["year"].between(first, last)]
+    g = rows.groupby("applicant")
+    out = pd.DataFrame({f"families_{label}": g["share"].sum()})
+    out["share_pct"] = 100 * out[f"families_{label}"] / out[f"families_{label}"].sum()
+    out = out.sort_values(f"families_{label}", ascending=False).head(n or cfg["top_n"])
+    top = rows[rows["applicant"].isin(out.index)]
+    out[f"families_{w_label}"] = top[top["year"].between(w_first, w_last)].groupby("applicant")["share"].sum()
+    out["intl_pct"] = 100 * top.groupby("applicant")["intl"].mean()
+    out["first_year"] = a[a["applicant"].isin(out.index)].groupby("applicant")["year"].min()
+    out = out.fillna({f"families_{w_label}": 0}).round(1)
+    seg = segments[segments["segment"].isin(cfg["segments"])][["docdb_family_id", "segment"]].drop_duplicates()
+    return describe_applicants(out, a, seg, cfg, first_patent, scored)
+
+
+# ---------------------------------------------------------------- Step 2 · subfields
+
+INDEXING_CODE = re.compile(r"^[A-H]\d{2}[A-Z]2\d{3}")    # C08L2201, A61L2430...: the 2000-series of a subclass
+
+
+def is_technology(code):
+    """False for CPC indexing codes (2000-series, which tag properties or uses, not a technology) and
+    section Y (tags such as Y02W, climate change mitigation): how often an office assigns them moves
+    with its practice, not with the technology (the Chinese office used C08L2205 23% less a year)."""
+    return not (INDEXING_CODE.match(code) or code.startswith("Y"))
+
+
+def subfield_growth(cpc, families, applicants, cfg, ids=None, top=25, level="main_group", technology_only=True):
+    """The largest CPC groups since the CPC break and how fast they grow, in all and outside China.
+
+    Full count: a family counts in every group it carries, so share_pct (of the families in scope) adds
+    to more than 100. trend_*: log-linear yearly growth over cpc_break_year to the last complete year,
+    for all families, Chinese ones and the others (main applicant country, `family_country`).
+    `ids` limits the families (a segment); `level` is main_group (C08L67) or cpc (the full symbol).
+    Titles from cfg['cpc_group_titles'] where given. technology_only leaves out indexing codes and
+    section Y (`is_technology`).
+    """
+    label, first, last = since_break(cfg)
+    fam = families[families["year"].between(first, last)]
+    if ids is not None:
+        fam = fam[fam["docdb_family_id"].isin(ids)]
+    fam = fam.assign(cn=fam["docdb_family_id"].map(family_country(applicants)).eq("CN").to_numpy())
+    codes = cpc[["docdb_family_id", level]].drop_duplicates()
+    if technology_only:
+        codes = codes[codes[level].map(is_technology)]
+    pairs = codes.merge(fam[["docdb_family_id", "year", "cn"]], on="docdb_family_id")
+    size = pairs.groupby(level)["docdb_family_id"].nunique().sort_values(ascending=False).head(top)
+    years = range(first, last + 1)
+    titles = cfg.get("cpc_group_titles", {})
+    rows = []
+    for group, n in size.items():
+        p = pairs[pairs[level] == group]
+        row = {level: group, "title": titles.get(group, ""), "families": int(n),
+               "share_pct": round(100 * n / len(fam), 1), "china_share_pct": round(100 * p["cn"].mean(), 1)}
+        for name, part in (("", p), ("_china", p[p["cn"]]), ("_rest", p[~p["cn"]])):
+            counts = part.groupby("year")["docdb_family_id"].nunique().reindex(years, fill_value=0)
+            row[f"trend_{label}{name}_pct"] = round(100 * trend(counts, first, last), 1)
+        rows.append(row)
+    return pd.DataFrame(rows).set_index(level)
+
+
+def plot_subfield_map(table, cfg, path, label_largest=6, label_fastest=5):
+    """Growth map: share of the sector (x, log) against yearly growth (y), all and outside China; the
+    area of a bubble is the number of families. Labelled with their code: the largest groups and, in
+    each panel, the fastest growing ones (titles in s2_subfield_growth.png and the table)."""
+    span = since_break(cfg)[0]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+    for ax, (col, title) in zip(axes, ((f"trend_{span}_pct", "all families"),
+                                       (f"trend_{span}_rest_pct", "families outside China"))):
+        ax.scatter(table["share_pct"], table[col], s=table["families"] / table["families"].max() * 800,
+                   color=COLOURS[0], alpha=0.5, edgecolor="white", linewidth=0.6)
+        shown = list(dict.fromkeys(list(table.index[:label_largest]) + list(table[col].nlargest(label_fastest).index)))
+        for i, code in enumerate(shown):
+            r = table.loc[code]
+            ax.annotate(code, (r["share_pct"], r[col]), xytext=(7, 5 if i % 2 else -10), textcoords="offset points",
+                        fontsize=7.5, color="#333333")
+        ax.axhline(0, color=MUTED, linewidth=0.8)
+        ax.set_xscale("log")
+        ax.set_xlim(table["share_pct"].min() / 1.3, table["share_pct"].max() * 1.6)
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        _style(ax, f"CPC main groups {span}: {title}", "growth, % a year (log-linear trend)")
+        ax.set_xlabel("share of all the sector's families, % (log scale)", color=MUTED)
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def plot_subfield_growth(table, cfg, path, titles=None, heading="Growth of the largest CPC main groups",
+                         min_families=100):
+    """One row per CPC main group (or topic), sorted by growth outside China: growth outside China and
+    in China, with the short title; the gap between the two markers is the story of each subfield.
+    `titles` maps the index to a short title (default: cfg['cpc_group_titles']). With families_china
+    and families_rest columns, a trend on fewer than `min_families` families is drawn hollow."""
+    span = since_break(cfg)[0]
+    titles = cfg.get("cpc_group_titles", {}) if titles is None else titles
+    t = table.sort_values(f"trend_{span}_rest_pct")
+    labels = [f"{code}  {titles.get(code, '')}".strip() for code in t.index]
+    y = range(len(t))
+    fig, ax = plt.subplots(figsize=(9, 0.32 * len(t) + 1.4))
+    ax.hlines(list(y), t[f"trend_{span}_china_pct"], t[f"trend_{span}_rest_pct"], color="#d9d8d3", linewidth=2)
+    thin = False
+    for part, colour, name in (("rest", COLOURS[0], "outside China"), ("china", COLOURS[1], "China")):
+        x = t[f"trend_{span}_{part}_pct"].to_numpy()
+        small = (t[f"families_{part}"] < min_families).to_numpy() if f"families_{part}" in t else np.zeros(len(t), bool)
+        thin = thin or small.any()
+        ys = np.arange(len(t))
+        ax.scatter(x[~small], ys[~small], color=colour, s=36, zorder=3, label=name)
+        ax.scatter(x[small], ys[small], facecolor="white", edgecolor=colour, linewidth=1.3, s=36, zorder=3)
+    if thin:
+        ax.scatter([], [], facecolor="white", edgecolor=MUTED, s=36, label=f"fewer than {min_families} families")
+    ax.axvline(0, color=MUTED, linewidth=0.8)
+    ax.set_yticks(list(y))
+    ax.set_yticklabels(labels, fontsize=8)
+    _style(ax, f"{heading}, {span}", "")
+    ax.set_xlabel("% a year (log-linear trend)", color=MUTED)
+    ax.grid(axis="y", visible=False)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(1.0, 0.0), fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- topics from the abstracts
+
+# Words every patent abstract uses: they would top every topic's terms and tell nothing apart.
+PATENT_STOPWORDS = [
+    "invention", "inventions", "present", "disclosed", "discloses", "disclose", "disclosure", "provided",
+    "provides", "provide", "providing", "relates", "related", "relating", "utility", "model", "method",
+    "methods", "comprising", "comprises", "comprise", "including", "includes", "wherein", "thereof",
+    "according", "embodiment", "embodiments", "used", "use", "using", "obtained", "obtain", "prepared",
+    "preparation", "preparing", "steps", "step", "following", "parts", "weight", "mass", "ratio",
+    "content", "range", "good", "high", "low", "simple", "effect", "effectively", "advantages", "advantage",
+    "problem", "solved", "technical", "field", "belongs", "process", "product", "products", "material",
+    "materials", "having", "makes", "make", "made", "able", "certain", "selected", "group", "consisting",
+    "based", "respectively", "particularly", "especially", "preferably", "further", "addition", "added",
+    "adding", "mixture", "mixing", "mixed", "raw", "solves", "realizes", "improved", "improves", "improve",
+]
+TEXT_MODEL = "all-MiniLM-L6-v2"
+
+
+def family_texts(text, families, cfg):
+    """English title and abstract of each family from cpc_break_year to the last year of data: the
+    documents of the topic model. Families with no English abstract are left out (about 2% of them)."""
+    first = since_break(cfg)[1]
+    ids = families.loc[families["year"].between(first, cfg["years"]["max"]), "docdb_family_id"]
+    t = text[text["docdb_family_id"].isin(ids)].drop_duplicates("docdb_family_id")
+    docs = (t["appln_title"].fillna("") + ". " + t["appln_abstract"].fillna("")).str.strip()
+    docs = pd.Series(docs.to_numpy(), index=t["docdb_family_id"].to_numpy(), name="text").sort_index()
+    return docs[docs.str.len() > 20]
+
+
+def embed(docs, cfg, cache=True):
+    """Unit-length sentence embeddings (TEXT_MODEL) of the documents. Cached in data/processed and
+    reused while the families are the same (computing them takes minutes on a CPU). No fallback to
+    another method: the topic names in config/sector.yaml belong to these embeddings, and another
+    method would give other topics under the same names."""
+    from sentence_transformers import SentenceTransformer       # imported here: only the topics need it
+
+    path = DATA_DIR / "processed" / f"embeddings_{cfg['env'].lower()}_{TEXT_MODEL}.npz"
+    ids = docs.index.to_numpy(dtype="int64")
+    if cache and path.exists():
+        saved = np.load(path)
+        if np.array_equal(saved["ids"], ids):
+            return saved["vectors"]
+    vectors = SentenceTransformer(TEXT_MODEL).encode(docs.tolist(), batch_size=64, show_progress_bar=True,
+                                                     normalize_embeddings=True)
+    if cache:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(path, ids=ids, vectors=vectors.astype("float32"))
+    return vectors
+
+
+def choose_k(vectors, ks=range(10, 31, 2), sample=10_000, seed=0):
+    """Silhouette (cosine) of KMeans for each number of topics in ks, on a sample of `sample` documents
+    (the score is quadratic in the documents). The k with the highest silhouette is the default choice."""
+    from sklearn.cluster import KMeans
+    from sklearn.metrics import silhouette_score
+
+    rows = []
+    for k in ks:
+        labels = KMeans(k, n_init=4, random_state=seed).fit_predict(vectors)
+        score = silhouette_score(vectors, labels, metric="cosine", sample_size=min(sample, len(vectors)),
+                                 random_state=seed)
+        rows.append({"k": k, "silhouette": round(float(score), 4)})
+    return pd.DataFrame(rows).set_index("k")
+
+
+def cluster(vectors, k, seed=0):
+    """KMeans topics numbered by size (0 = largest), so the numbers do not change with the solver's order."""
+    from sklearn.cluster import KMeans
+
+    km = KMeans(k, n_init=10, random_state=seed).fit(vectors)
+    order = pd.Series(km.labels_).value_counts().index          # largest first; ties by first label
+    renumber = {old: new for new, old in enumerate(order)}
+    return np.array([renumber[label] for label in km.labels_]), km.cluster_centers_[order]
+
+
+def _stopwords():
+    from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
+    return sorted(ENGLISH_STOP_WORDS | set(PATENT_STOPWORDS))
+
+
+def topic_terms(docs, labels, n=8):
+    """Words and pairs of words that set each topic apart (class-based TF-IDF, as in BERTopic): the term
+    frequency in the topic's documents, weighted by log(1 + average words per topic / the term's
+    frequency in all topics), so a word frequent everywhere does not lead every topic."""
+    from sklearn.feature_extraction.text import CountVectorizer
+
+    lower = docs.str.lower()
+    counts = CountVectorizer(stop_words=_stopwords(), ngram_range=(1, 2), min_df=min(5, len(docs)),
+                             token_pattern=r"(?u)\b[a-z][a-z]+\b")
+    counts.fit(lower)                                   # vocabulary: terms in 5+ abstracts, so it stays small
+    joined = pd.Series(lower.to_numpy()).groupby(labels).agg(" ".join)
+    tf = counts.transform(joined).toarray().astype(float)
+    words = counts.get_feature_names_out()
+    tf_norm = tf / tf.sum(axis=1, keepdims=True)
+    idf = np.log(1 + tf.sum(axis=1).mean() / tf.sum(axis=0))
+    score = tf_norm * idf
+    return {topic: [words[j] for j in np.argsort(-score[i])[:n]] for i, topic in enumerate(joined.index)}
+
+
+def topic_examples(docs, vectors, labels, centres, n=3):
+    """Titles of the n documents closest to each topic's centre: what a typical family of the topic is."""
+    titles = docs.str.split(". ", n=1, regex=False).str[0].str.slice(0, 90)
+    out = {}
+    for topic, centre in enumerate(centres):
+        members = np.flatnonzero(labels == topic)
+        best = members[np.argsort(-(vectors[members] @ centre))[:n]]
+        out[topic] = " | ".join(titles.iloc[best].str.lower())
+    return out
+
+
+def topic_leaders(assigned, families, applicants, cfg, n=3):
+    """The n largest applicants of each topic since the CPC break, from China and from elsewhere:
+    fractional families, individuals left out; 'NAME (families)' joined by ' | '."""
+    first, last = since_break(cfg)[1:]
+    ids = families.loc[families["year"].between(first, last), "docdb_family_id"]
+    a = applicants[(applicants["type"] != "individual") & applicants["docdb_family_id"].isin(ids)
+                   & applicants["docdb_family_id"].isin(assigned.index)]
+    a = a.assign(topic=a["docdb_family_id"].map(assigned).to_numpy(), cn=a["ctry"].eq("CN").to_numpy())
+    out = {}
+    for (topic, cn), part in a.groupby(["topic", "cn"]):
+        top = part.groupby("applicant")["share"].sum().sort_values(ascending=False, kind="stable").head(n)
+        out[(topic, cn)] = " | ".join(f"{name} ({round(v, 1):g})" for name, v in top.items())
+    return out
+
+
+def topic_growth(assigned, families, applicants, cfg, terms=None, examples=None, names=None, leaders=None):
+    """One row per topic: families from cpc_break_year to the last complete year, share of the documents,
+    share of Chinese families, families in and outside China, and the log-linear trend (`trend`) for all,
+    Chinese and other families, as in `subfield_growth`. `assigned`: topic of each family (Series
+    indexed by docdb_family_id); `leaders`: `topic_leaders`."""
+    label, first, last = since_break(cfg)
+    fam = families[families["year"].between(first, last) & families["docdb_family_id"].isin(assigned.index)]
+    fam = fam.assign(topic=fam["docdb_family_id"].map(assigned).to_numpy(),
+                     cn=fam["docdb_family_id"].map(family_country(applicants)).eq("CN").to_numpy())
+    years = range(first, last + 1)
+    rows = []
+    for topic, part in fam.groupby("topic"):
+        row = {"topic": f"T{int(topic):02d}", "name": (names or {}).get(int(topic), ""),
+               "families": len(part), "share_pct": round(100 * len(part) / len(fam), 1),
+               "china_share_pct": round(100 * part["cn"].mean(), 1),
+               "families_china": int(part["cn"].sum()), "families_rest": int((~part["cn"]).sum())}
+        for name, p in (("", part), ("_china", part[part["cn"]]), ("_rest", part[~part["cn"]])):
+            counts = p.groupby("year").size().reindex(years, fill_value=0)
+            row[f"trend_{label}{name}_pct"] = round(100 * trend(counts, first, last), 1)
+        row["terms"] = ", ".join((terms or {}).get(topic, []))
+        row["leaders_rest"] = (leaders or {}).get((topic, False), "")
+        row["leaders_china"] = (leaders or {}).get((topic, True), "")
+        row["examples"] = (examples or {}).get(topic, "")
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("topic").sort_values("families", ascending=False)
+
+
+def step2_topics(cfg, k=None):
+    """Topics of the sector from its abstracts and their growth since the CPC break: a view of the
+    subfields that does not depend on how each office assigns CPC codes. k: config `topics.k` (the
+    silhouette search is then skipped), else the best silhouette over 10-30 (s2_topics_k.csv). Writes
+    s2_topics.csv, s2_topic_growth.png and the topic of each family to data/processed/topics_{env}.parquet."""
+    data = load_processed(cfg, names=("families", "applicants"))
+    fam, apps = data["families"], data["applicants"]
+    path = DATA_DIR / "raw" / f"text_{cfg['env'].lower()}.parquet"
+    if not path.exists():
+        print("topics: data/raw/text_*.parquet missing, run `python src/01_extract.py text` first")
+        return None
+    docs = family_texts(pd.read_parquet(path), fam, cfg)
+    try:
+        vectors = embed(docs, cfg)
+    except ImportError:
+        print("topics: sentence-transformers missing, `pip install -r requirements.txt` first")
+        return None
+    settings = cfg.get("topics") or {}
+    k = k or settings.get("k")
+    ks = None
+    if not k:
+        ks = choose_k(vectors)
+        k = int(ks["silhouette"].idxmax())
+    labels, centres = cluster(vectors, k)
+    assigned = pd.Series(labels, index=docs.index)
+    terms = topic_terms(docs, labels)
+    examples = topic_examples(docs, vectors, labels, centres)
+    names = {int(t): n for t, n in (settings.get("names") or {}).items()}
+    leaders = topic_leaders(assigned, fam, apps, cfg)
+    table = topic_growth(assigned, fam, apps, cfg, terms, examples, names, leaders)
+
+    ensure_dirs()
+    table.to_csv(TABLES_DIR / "s2_topics.csv")
+    if ks is not None:
+        ks.to_csv(TABLES_DIR / "s2_topics_k.csv")
+    pd.DataFrame({"docdb_family_id": docs.index, "topic": labels}).to_parquet(
+        DATA_DIR / "processed" / f"topics_{cfg['env'].lower()}.parquet", index=False)
+    short = {t: (r["name"] or ", ".join(r["terms"].split(", ")[:3])) for t, r in table.iterrows()}
+    plot_subfield_growth(table, cfg, FIGURES_DIR / "s2_topic_growth.png", titles=short,
+                         heading=f"Growth of the {k} topics of the abstracts")
+
+    span, first, _ = since_break(cfg)
+    print(f"Step 2 topics | {len(docs):,} families with an English abstract, {first}-{cfg['years']['max']} | "
+          f"{TEXT_MODEL} | KMeans, k = {k}")
+    if ks is not None:
+        print("\nsilhouette (cosine) by k:")
+        print(ks.T.to_string())
+    else:
+        print("k from config (topics.k): silhouette search skipped")
+    print(f"\ntopics, families {span} (trend in % a year):")
+    print(table.drop(columns=["terms", "leaders_rest", "leaders_china", "examples"]).to_string())
+    print("\nleading applicants (fractional families), outside China / China:")
+    for t, r in table.iterrows():
+        print(f"{t} {r['name'] or r['terms']}\n    {r['leaders_rest']}\n    {r['leaders_china']}")
+    print(f"-> {TABLES_DIR}/s2_topics*.csv, {FIGURES_DIR}/s2_topic_growth.png")
+    return table
+
+
 def step2(cfg):
-    # TODO(team): indicators.herfindahl per cfg["window"], entrants from cfg["split_year"]
-    print("Step 2 not written yet")
+    data = load_processed(cfg)
+    fam, apps, segs = data["families"], data["applicants"], data["segments"]
+    first_patent = load_first_patent(cfg)
+    t = {"concentration": concentration(fam, apps, cfg),
+         "concentration_segments": concentration(fam, apps, cfg, segments=segs),
+         "entry": entry_table(apps, fam, cfg, first_patent),
+         # applicants whose country is not China (unknown included): entry outside the Chinese wave
+         "entry_without_china": entry_table(apps[apps["ctry"] != "CN"], fam, cfg, first_patent)
+                                .drop(columns="entrants_china_pct")}
+    step3 = TABLES_DIR / "present_score.csv"
+    scored = pd.read_csv(step3, index_col=0).index if step3.exists() else None
+    cpc = data["cpc"]
+    t["subfields"] = subfield_growth(cpc, fam, apps, cfg)
+    med = segs.loc[segs["segment"] == "medical_resorbable", "docdb_family_id"]
+    t["subfields_medical"] = subfield_growth(cpc, fam, apps, cfg, ids=med, top=15)
+    kw = {"scored": scored, "first_patent": first_patent}
+    t["top_applicants"] = top_applicants(apps, fam, segs, cfg, **kw)
+    t["top_applicants_without_china"] = top_applicants(apps, fam, segs, cfg, scope="without China", **kw)
+    t["emerging"] = emerging_players(apps, fam, segs, cfg, **kw)
+    t["emerging_without_china"] = emerging_players(apps, fam, segs, cfg, scope="without China", **kw)
+    t["emerging_segments"] = pd.concat(
+        [emerging_players(apps, fam, segs, cfg, segment=seg, n=10, **kw).assign(segment=seg)
+         for seg in cfg["segments"]])
+    ensure_dirs()
+    for name, table in t.items():
+        table.to_csv(TABLES_DIR / f"s2_{name}.csv", index=not isinstance(table.index, pd.RangeIndex))
+    plot_concentration_entry(t["concentration"], t["entry"], t["entry_without_china"], cfg,
+                             FIGURES_DIR / "s2_concentration_entry.png")
+    plot_subfield_map(t["subfields"], cfg, FIGURES_DIR / "s2_subfield_map.png")
+    plot_subfield_growth(t["subfields"], cfg, FIGURES_DIR / "s2_subfield_growth.png")
+
+    c = t["concentration"]
+    print(f"Step 2 | {cfg['sector']} | env {cfg['env']} | concentration per {cfg['window']}-year window, "
+          f"fractional families, individuals left out")
+    cols = ["window", "applicants", "hhi", "cr4_pct", "cr10_pct", "top", "top_pct"]
+    for scope in ("all", "without China"):
+        print(f"\n{scope}:")
+        print(c.loc[c["scope"] == scope, cols].to_string(index=False))
+    e = t["entry"]
+    print(f"\nentry and exit (individuals left out; gone = no family in the next 3 years; "
+          f"post-split = families of applicants that entered from {cfg['split_year']}):")
+    print(e[~e["left_censored"]].drop(columns="left_censored").to_string())
+    e = t["entry_without_china"]
+    print("\nentry and exit, applicants not from China:")
+    print(e[~e["left_censored"]].drop(columns="left_censored").to_string())
+    if first_patent is None:
+        print("first_patent: data/raw/first_patent_*.parquet missing, rerun `python src/01_extract.py tables`")
+    label = since_break(cfg)[0]
+    for name, title in (("subfields", "the sector"), ("subfields_medical", "medical_resorbable")):
+        print(f"\nCPC main groups {label}, {title} (full count; trend in % a year):")
+        print(t[name].drop(columns="title").to_string())
+    for name, title in (("top_applicants", "all"), ("top_applicants_without_china", "not from China")):
+        print(f"\ntop applicants {label}, {title} (fractional families, individuals left out):")
+        print(t[name].drop(columns="type_from_name").to_string())
+    cols = [c for c in t["emerging"].columns if c not in ("type_from_name", "years_active", "families")]
+    for name, title in (("emerging", "all"), ("emerging_without_china", "not from China")):
+        print(f"\nemerging players, {title}: at most 2 families before {cfg['split_year']}, filed in 2+ years "
+              f"and abroad; kind: first patent anywhere from {cfg['split_year'] - 5} (new) or before (established)")
+        print(t[name][cols].to_string())
+    med = t["emerging_segments"]
+    print("\nemerging players in medical_resorbable:")
+    print(med.loc[med["segment"] == "medical_resorbable", [c for c in cols if c != "main_segment"]].to_string())
+    if scored is None:
+        print("in_step3 missing: run 04_present_score.py first")
+    s = t["concentration_segments"]
+    last = windows(cfg)[-1][0]
+    print(f"\nsegments, {last}:")
+    view = s[s["window"] == last].pivot(index="segment", columns="scope", values=["hhi", "cr4_pct"])
+    print(view.to_string())
+    print(f"-> {TABLES_DIR}/s2_*.csv")
+    return t
 
 
 def main():
     cfg = load_config()
     command = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if command not in ("all", "step1", "step2"):
+    if command not in ("all", "step1", "step2", "topics"):
         sys.exit(__doc__)
     if command in ("all", "step1"):
         step1(cfg)
     if command in ("all", "step2"):
         step2(cfg)
+    if command in ("all", "topics"):
+        step2_topics(cfg)
 
 
 if __name__ == "__main__":

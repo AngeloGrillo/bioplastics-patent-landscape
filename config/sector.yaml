@@ -273,11 +273,24 @@ applicant_groups:
   CANON: [CANON]
   RICOH: [RICOH]
   3M: [3M, MINNESOTA MINING AND MANUFACTURING]   # Step 3 run, 20 Nov 2026: "3M INNOVATIVE PROPERTIES COMPANY ..." stood alone
+  # Step 2, 28 Nov 2026: both came out as "emerging players" because their names were split
+  EXXONMOBIL: [EXXONMOBIL, EXXON MOBIL, EXXON]  # Chemical Patents, Technology and Engineering, Oil, Research...
+  MICHELIN: [MICHELIN, COMPAGNIE GENERALE DES ETABLISSEMENTS MICHELIN]   # and Michelin Recherche et Technique
   NESTLE: [NESTLE, SOCIETE DES PRODUITS NESTLE, NESTEC]  # third Step 3 run: Nestle twice; Nestec = its former IP arm
   FUJIFILM: [FUJIFILM, FUJI XEROX]               # Fujifilm owns Fuji Xerox since 2019 (Fujifilm Business Innovation)
 # Exact spellings of one organisation, where a prefix would also catch another one
 # (ZHEJIANG UNIVERSITY OF TECHNOLOGY is not ZHEJIANG UNIVERSITY). Research institutes of a
 # university or of the Chinese Academy of Sciences stay apart: they license on their own.
+# One PSN name for two organisations, told apart by the office where each family was first filed.
+# Step 2 topics: "NORTHEASTERN UNIVERSITY" holds Northeastern University in Boston (US, filed at
+# US/EP/WO) and Northeastern University in Shenyang (CN, magnesium and zinc alloys filed in CN only);
+# all 19 families had country US.
+applicant_homonyms:
+  NORTHEASTERN UNIVERSITY:
+    office: CN
+    name: NORTHEASTERN UNIVERSITY SHENYANG
+    ctry: CN
+
 applicant_aliases:
   ZHEJIANG UNIVERSITY: [ZHEJIANG UNIV]
   TSINGHUA UNIVERSITY: [TSINGHUA UNIV]
@@ -287,6 +300,10 @@ applicant_aliases:
   # Third Step 3 run: "LG化学株式会社" and "株式会社LG化学" (LG Chem in Japanese) clean to a bare "LG".
   # By exact name, not as a prefix: LG Electronics and LG Display stay apart.
   LG CHEM: [LG]
+  # Step 2, 28 Nov 2026: PATSTAT files Donghua University (Shanghai) under "NATIONAL DONG HWA UNIVERSITY"
+  # (Taiwan): 188 of its 189 families first filed in China, mainland co-applicants, 201 of 202 raw rows
+  # with no country and one TW row, which gave all of them TW. Merged with Donghua (24 CN rows), so CN.
+  DONGHUA UNIVERSITY: [DONGHUA UNIV, NATIONAL DONG HWA UNIVERSITY]
 citation_window: 5           # forward citations counted within this many years of the priority year
 # Course gold standard of harmonised names (tutorial 11), read from the course repo cloned next to this
 # one: its terms of use (EPO material) limit reproduction, so it is not copied here.
@@ -330,6 +347,98 @@ cpc_subclass_titles:
   Y02W: climate mitigation in wastewater and waste   # CLIMATE CHANGE MITIGATION TECHNOLOGIES RELATED TO WASTEWATER TREATMENT OR WASTE MANAGEMENT (incl. Y02W90/10 bio-packaging)
 
 # ---------------------------------------------------------------- counting rules
+# Short titles of CPC main groups for the Step 2 tables and growth map, written from the CPC scheme:
+# check them against the official titles (cpcinfo) before they go into the deck.
+cpc_group_titles:
+  A01G13: protection of plants (mulch films)
+  A61B17: surgical instruments and methods
+  A61F2: implantable prostheses
+  A61F13: bandages, dressings, absorbent pads
+  A61K8: cosmetics and toiletries
+  A61K9: medicines in a special physical form
+  A61L15: materials for bandages and dressings
+  A61L17: materials for surgical sutures
+  A61L27: materials for grafts and prostheses
+  A61L31: materials for other surgical articles
+  A61K31: medicines with organic active ingredients
+  A61K47: medicines by their non-active ingredients (carriers)
+  B29C48: extrusion moulding
+  B32B27: layered products with a synthetic resin layer
+  B33Y70: materials for 3D printing
+  B33Y80: products made by 3D printing
+  B65D65: wrappers and packaging materials
+  C08G18: polyurethanes
+  C08G63: polyesters (preparation)
+  C08G64: polycarbonates
+  C08G69: polyamides (preparation)
+  C08J3: treating or compounding polymers
+  C08J5: films and shaped articles from polymers
+  C08J7: treatment or coating of polymer articles
+  C08J9: foams and porous articles
+  C08K3: inorganic additives
+  C08K5: organic additives
+  C08K7: fibrous or flake additives
+  C08K9: treated additives
+  C08L1: cellulose compositions
+  C08L3: starch compositions
+  C08L5: polysaccharide compositions
+  C08L23: polyolefin compositions
+  C08L33: acrylic polymer compositions
+  C08L63: epoxy resin compositions
+  C08L67: polyester compositions (PLA, PBAT, PHA...)
+  C08L69: polycarbonate compositions
+  C08L75: polyurethane compositions
+  C08L77: polyamide compositions
+  C08L89: protein compositions
+  C08L97: lignin compositions
+  C08L99: other natural polymer compositions
+  C08L101: compositions of unspecified polymers
+  C12P7: fermentation of oxygen-containing compounds (incl. PHA)
+  D01D5: forming filaments (spinning, electrospinning)
+  D01F1: man-made filaments, general methods
+  D01F6: man-made fibres from synthetic polymers
+  D01F8: bicomponent man-made fibres
+  D04H1: nonwovens from fibres
+# Step 2 topics of the abstracts (03_landscape.py topics). k: the silhouette (cosine) is low and
+# flat over 10-30 (0.043 to 0.053, rising slowly with k, no peak), so it does not pick a number of
+# topics: k = 30 is the largest tried and every topic reads as one technology or use. Names given
+# from the terms and typical titles; the numbers hold for this k, the cached embeddings and seed 0.
+# 10 is not only stents: J&J leads it outside China with Ethicon's absorbable staple adjuncts,
+# sutures and staples (49 families 2016-2022).
+topics:
+  k: 30
+  names:
+    0: PLA composites, modified PLA
+    1: Copolyesters and PBAT synthesis
+    2: Biodegradable polyester resin compositions
+    3: PLA and PBAT foams
+    4: Degradable plastics, general
+    5: Paper and plastic laminates, coatings
+    6: Compostable containers and capsules
+    7: Food packaging bags
+    8: Wound dressings and tissue materials
+    9: Slow release fertilisers, soil agents
+    10: Resorbable implants (stents, staples, sutures)
+    11: Cellulose and plant fibre composites
+    12: Biodegradable mulch films
+    13: Fibres, yarns and nonwovens
+    14: Resin compositions and moulded articles
+    15: Antibacterial films
+    16: Nano filled and heat resistant composites
+    17: Drug nanoparticles (PLGA)
+    18: Bone scaffolds and repair
+    19: PHA by fermentation
+    20: 3D printing filaments
+    21: Drug release microspheres
+    22: Thermoplastic starch
+    23: Polymerisation catalysts
+    24: Flame retardant PLA
+    25: Electrospun nanofibre membranes
+    26: Hydrogels
+    27: Lactide production
+    28: FDCA (PEF monomer)
+    29: Resorbable magnesium and zinc alloys
+
 ipr_type: PI                 # patents of invention only (excludes utility models)
 top_n: 15                    # rows in the tables of top applicants
 split_year: 2015             # incumbents file before this year, entrants from it on
