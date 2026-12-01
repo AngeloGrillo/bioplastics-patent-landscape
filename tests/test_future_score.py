@@ -79,11 +79,60 @@ def test_signals_use_data_up_to_T_only(cfg):
     assert sig.loc["GROWER", "originality"] == pytest.approx(0.8)
 
 
+def test_value_counts_citations_after_T_within_the_window_only(cfg):
+    """Family 1 (2010) is cited in 2010 (known at T, left out), 2012 and 2014 (counted) and 2016 (after
+    its 5 years); family 2 (2010) only in 2010; family 3 (2007) is older than the recent families."""
+    cfg["future_score"] = dict(cfg["future_score"], horizon=5, recent_years=3)
+    families = pd.DataFrame({"docdb_family_id": [1, 2, 3], "year": [2010, 2010, 2007]})
+    cpc = pd.DataFrame({"docdb_family_id": [1, 2, 3], "subclass": "C08L", "main_group": "C08L67"})
+    cites = pd.DataFrame({"docdb_family_id": [1, 1, 1, 1, 2, 3], "citing_family_id": [7, 8, 9, 10, 11, 12],
+                          "citing_year": [2010, 2012, 2014, 2016, 2010, 2012]})
+    value = fs.value_after(2010, families, cites, cpc, cfg)
+    assert list(value.index) == [1, 2]                       # family 3 is not a recent family
+    assert value[1] > value[2]                                # 2 after-T citations against 0
+    assert fs.value_after(2010, families, cites[cites["citing_year"] > 2010], cpc, cfg).equals(value)
+
+
+def test_hot_fields_rewards_early_entry_in_groups_that_take_off():
+    """Group G1 takes off in 2008-2010 (OTHERS file there a lot), G2 and G3 stay flat. EARLY files in G1 from
+    2004, LATE enters G1 only in 2010, FLAT files in G2. Chinese families do not count: CN_BOOM's 2008-2010
+    filings in G2, first filed in CN, do not make G2 hot."""
+    fam_rows = []
+    for y in range(2004, 2011):
+        fam_rows += [("EARLY", y, "G1", "US"), ("FLAT", y, "G2", "US")]
+        fam_rows += [("OTHERS", y, "G1", "EP")] * (1 if y < 2008 else 6) + [("OTHERS", y, "G2", "EP")]
+        fam_rows += [("OTHERS", y, "G3", "EP")] * 4 + [("CN_BOOM", y, "G2", "CN")] * (0 if y < 2008 else 6)
+    fam_rows += [("LATE", 2010, "G1", "US")]
+    fam = pd.DataFrame({"docdb_family_id": range(1, len(fam_rows) + 1), "year": [r[1] for r in fam_rows],
+                        "first_office": [r[3] for r in fam_rows]})
+    cpc = pd.DataFrame({"docdb_family_id": fam["docdb_family_id"], "main_group": [r[2] for r in fam_rows]})
+    rows = pd.DataFrame({"applicant": [r[0] for r in fam_rows], "docdb_family_id": fam["docdb_family_id"],
+                         "year": fam["year"]})
+    hot = fs.hot_fields(rows, fam, cpc, (2008, 2010), (2005, 2007))
+    assert hot["EARLY"] > hot["LATE"] > 0
+    assert hot["FLAT"] == 0                                   # G2 grows no faster than the sector outside CN
+    with_cn = fs.hot_fields(rows, fam.drop(columns="first_office"), cpc, (2008, 2010), (2005, 2007))
+    assert with_cn["FLAT"] > 0                                # counting CN, G2 would look hot
+
+
 def test_compare_gap_is_zero_against_itself():
     firms = pd.DataFrame({"T": [2010] * 6, "past_impact": [1, 2, 3, 4, 5, 6.0], "outcome": [1, 3, 2, 5, 4, 6.0]})
     firms = firms.assign(future_score=firms["past_impact"], growth=firms["outcome"], impact=firms["outcome"])
     gaps = fs.compare(firms, candidates=("future_score",), n=20, seed=1)
     assert gaps["gap"].eq(0).all() and gaps["low"].eq(0).all() and gaps["high"].eq(0).all()
+
+
+def test_compare_resamples_firms_across_T_together():
+    """The same firms at three T's are one sample, not three: the pooled interval is as wide as one T's."""
+    rng = np.random.default_rng(0)
+    one = pd.DataFrame({"past_impact": rng.normal(size=40), "future_score": rng.normal(size=40),
+                        "growth": rng.normal(size=40)}, index=[f"F{i}" for i in range(40)])
+    one = one.assign(impact=one["growth"], outcome=one["growth"])
+    firms = pd.concat([one.assign(T=T) for T in (2013, 2015, 2017)])
+    gaps = fs.compare(firms, candidates=("future_score",), n=200, seed=1)
+    g = gaps[gaps["outcome"].eq("growth")].set_index("T")
+    assert g.loc["mean", "low"] == pytest.approx(g.loc[2013, "low"])
+    assert g.loc["mean", "high"] == pytest.approx(g.loc[2013, "high"])
 
 
 def test_hit_rate_and_learned_weights():
@@ -106,6 +155,7 @@ def test_backtest_and_live_score_run_end_to_end(cfg):
     assert score_row["spearman_growth"] > 0                    # GROWER keeps growing and scores higher
     gaps = fs.compare(firms, n=50, seed=1)
     assert set(gaps["candidate"]) == {"future_score", "past_plus", "future_score_learned"}
+    assert "value" in set(gaps["outcome"]) and "spearman_value" in metrics
     assert (gaps["low"].dropna() <= gaps["high"].dropna()).all()
     pd.testing.assert_frame_equal(gaps, fs.compare(firms, n=50, seed=1))      # same seed, same intervals
     step3 = pd.DataFrame({"is_client": [False, False, True]}, index=["GROWER", "FLAT", "THIRD"])

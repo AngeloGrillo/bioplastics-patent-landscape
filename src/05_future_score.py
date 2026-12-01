@@ -7,8 +7,10 @@ shows at a year T, each from what was public at T: families with priority year u
 from families up to T, filings at other offices up to T.
 
     momentum       growth of the firm's families: T-2..T against T-5..T-3 (log ratio)
-    hot_fields     how fast the sector grows in the main CPC subclasses of the firm's recent families
-                   ("early filing in hot subfields", kickoff)
+    hot_fields     early filing in hot subfields (kickoff: "enters a fast-growing CPC group ahead of the
+                   sector's curve"): for each CPC main group of the firm's recent families, how much faster
+                   than the sector the group grew (T-2..T against T-5..T-3), times how early the firm
+                   entered it (share of the group's families up to T filed after the firm's first one)
     novelty        share of recent families with a pair of CPC main groups never seen together in an
                    earlier family of the sector (Fleming, 2001; Verhoeven, Bakker & Veugelers, 2016)
     originality    mean originality of recent families: 1 - sum of squared shares of the subclasses
@@ -30,6 +32,11 @@ and compared with what happened in T+1..T+5:
     growth   log ratio of the firm's fractional families T+1..T+5 against T-4..T
     impact   mean citations of its families filed in T+1..T+5, relative to their cohort
     outcome  mean percentile of growth and impact
+    value    what happened to the families it had filed by T (kickoff: "5-year forward citations"): the
+             citations its families of T-2..T received after T and within 5 years of their priority,
+             relative to their cohort. These are the families the signals read, so it tests the claim
+             itself: the signals see the value of filings that have no citations yet. The window closes
+             by T+5, so 2017 is as complete as 2013. Reported apart, not part of `outcome`
 Baselines: the firm's size at T (big stays big), its past impact (citations known at T, relative to
 cohort) and its momentum alone (trend extrapolation). Reported per T: Spearman correlation of every
 predictor with each outcome, and the hit rate: share of the real top 20% found in the predicted top
@@ -52,7 +59,7 @@ present = importlib.import_module("04_present_score")
 
 SIGNALS = ("momentum", "hot_fields", "novelty", "originality", "early_impact", "global_intent")
 BASELINES = ("size", "past_impact")       # momentum alone is the third baseline (trend)
-OUTCOMES = ("growth", "impact", "outcome")
+OUTCOMES = ("growth", "impact", "outcome", "value")
 
 
 # ---------------------------------------------------------------- data
@@ -144,10 +151,7 @@ def signals_at(T, rows, families, cpc, flags, citations, cfg):
     out = pd.DataFrame(index=rows["applicant"].unique())
     out["momentum"] = np.log((fractional(rows, *recent).reindex(out.index).fillna(0) + 1)
                              / (fractional(rows, *base).reindex(out.index).fillna(0) + 1))
-    sub = fam["docdb_family_id"].map(present.main_subclass(cpc)).fillna("none").set_axis(fam["docdb_family_id"])
-    size = lambda a, b: sub[fam.set_index("docdb_family_id")["year"].between(a, b)].value_counts()
-    growth = np.log((size(*recent) + 5) / (size(*base).reindex(size(*recent).index).fillna(0) + 5))
-    out["hot_fields"] = window_mean(rows, sub.map(growth), *recent)
+    out["hot_fields"] = hot_fields(rows, fam, cpc, recent, base).reindex(out.index)
     out["novelty"] = window_mean(rows, flags["novel"], *recent)
     out["originality"] = window_mean(rows, fam.set_index("docdb_family_id").get("originality"), *recent) \
         if "originality" in fam else np.nan
@@ -167,6 +171,49 @@ def signals_at(T, rows, families, cpc, flags, citations, cfg):
     return out
 
 
+def hot_fields(rows, fam, cpc, recent, base, smooth=5):
+    """Early filing in hot subfields, per applicant, from the families in `fam` (all up to T).
+
+    Per CPC main group g:
+        hot(g)   = max(0, log((n_g recent + 5) / (n_g base + 5)) - log(N recent / N base)): growth of the
+                   group beyond the sector's; 0 for a group that grows no faster than the sector
+    Per applicant a and group g it filed in by T:
+        early(a, g) = 1 - (families of g filed before a's first family in g) / (families of g up to T)
+    The signal is the mean over a's recent families of the mean over their groups of hot x early: a
+    firm scores high if its new filings sit in groups that took off, and it was there before they did.
+    Groups are counted on the families not first filed in CN: Chinese families carry CPC codes from
+    2016 (docs/sector_query.md), which would make any group with Chinese filings look like it took off.
+    """
+    groups = cpc[["docdb_family_id", "main_group"]].dropna().drop_duplicates()
+    groups = groups.merge(fam[["docdb_family_id", "year"]], on="docdb_family_id")
+    office = fam.set_index("docdb_family_id")["first_office"] if "first_office" in fam else None
+    counted = groups if office is None else groups[groups["docdb_family_id"].map(office).ne("CN")]
+    n = lambda a, b: counted[counted["year"].between(a, b)].groupby("main_group").size()
+    sector = lambda a, b: counted.loc[counted["year"].between(a, b), "docdb_family_id"].nunique()
+    if min(sector(*recent), sector(*base)) == 0:
+        return pd.Series(dtype=float)
+    idx = pd.Index(groups["main_group"].unique())
+    hot = (np.log((n(*recent).reindex(idx).fillna(0) + smooth) / (n(*base).reindex(idx).fillna(0) + smooth))
+           - np.log(sector(*recent) / sector(*base))).clip(lower=0)
+
+    mine = rows[["applicant", "docdb_family_id", "year"]].merge(groups[["docdb_family_id", "main_group"]],
+                                                               on="docdb_family_id")
+    entry = mine.groupby(["applicant", "main_group"])["year"].min().rename("entry").reset_index()
+    by_year = counted.groupby(["main_group", "year"]).size().rename("k").reset_index()
+    before = entry.merge(by_year, on="main_group")
+    before = before[before["year"] < before["entry"]].groupby(["applicant", "main_group"])["k"].sum()
+    total = counted.groupby("main_group").size()
+    entry["early"] = 1 - (entry.set_index(["applicant", "main_group"]).index.map(before).fillna(0).to_numpy()
+                          / entry["main_group"].map(total).to_numpy())
+    entry["early"] = entry["early"].where(entry["main_group"].map(total).gt(0), 0.0)
+
+    recent_pairs = mine[mine["year"].between(*recent)].merge(entry[["applicant", "main_group", "early"]],
+                                                            on=["applicant", "main_group"])
+    recent_pairs["v"] = recent_pairs["main_group"].map(hot).to_numpy() * recent_pairs["early"]
+    per_family = recent_pairs.groupby(["applicant", "docdb_family_id"])["v"].mean()
+    return per_family.groupby(level="applicant").mean()
+
+
 def score(signals, weights, targets):
     """Percentile of each signal among the targets, then the weighted mean (an undefined signal gives its
     weight to the others)."""
@@ -177,8 +224,19 @@ def score(signals, weights, targets):
 
 # ---------------------------------------------------------------- what happened after T
 
-def outcomes_after(T, rows, families, cpc, cfg):
-    """Growth and impact of every applicant over T+1..T+H, from today's data (the realised future)."""
+def value_after(T, families, citations, cpc, cfg):
+    """Citations each family of T-r+1..T received after T and within `horizon` years of its priority,
+    relative to its cohort (main subclass x year x office group). Citations known at T are left out."""
+    H, r = cfg["future_score"]["horizon"], cfg["future_score"]["recent_years"]
+    fam = families[families["year"].between(T - r + 1, T)]
+    df = citations.merge(fam[["docdb_family_id", "year"]], on="docdb_family_id")
+    df = df[(df["citing_year"] > T) & (df["citing_year"] <= df["year"] + H)]
+    return cohort_relative(fam, df.groupby("docdb_family_id").size(), cpc,
+                           cfg["present_score"].get("cohort_offices", ()))
+
+
+def outcomes_after(T, rows, families, cpc, cfg, citations=None):
+    """Growth, impact and value of every applicant after T, from today's data (the realised future)."""
     H = cfg["future_score"]["horizon"]
     df = rows.merge(families[["docdb_family_id", "year"]], on="docdb_family_id")
     after, before = fractional(df, T + 1, T + H), fractional(df, T - H + 1, T)
@@ -187,6 +245,9 @@ def outcomes_after(T, rows, families, cpc, cfg):
     out["growth"] = np.log((after.reindex(firms).fillna(0) + 1) / (before.reindex(firms).fillna(0) + 1))
     influence = present.family_influence(families, cpc, cfg["present_score"].get("cohort_offices", ()))
     out["impact"] = window_mean(df, influence, T + 1, T + H)
+    if citations is not None:
+        r = cfg["future_score"]["recent_years"]
+        out["value"] = window_mean(df, value_after(T, families, citations, cpc, cfg), T - r + 1, T)
     return out
 
 
@@ -231,7 +292,8 @@ def backtest(data, cfg, flags):
     for T in f["backtest_years"]:
         sig = signals_at(T, rows, data["families"], data["cpc"], flags, data["forward_citations"], cfg)
         sample = sig[~sig["is_client"].fillna(False) & sig["families_international"].ge(f["min_families"])]
-        out = outcomes_after(T, rows, data["families"], data["cpc"], cfg).reindex(sample.index)
+        out = outcomes_after(T, rows, data["families"], data["cpc"], cfg,
+                             data["forward_citations"]).reindex(sample.index)
         out["outcome"] = present.combine(pd.DataFrame({o: rank_pct(out[o]) for o in ("growth", "impact")}),
                                          {"growth": 1, "impact": 1})
         targets = pd.Series(True, index=sample.index)
@@ -243,7 +305,7 @@ def backtest(data, cfg, flags):
             predictors["future_score_learned"] = present.combine(pct, learned)
         for name, pred in predictors.items():
             row = {"T": T, "predictor": name, "firms": int(pred.notna().sum())}
-            for o in OUTCOMES:
+            for o in (o for o in OUTCOMES if o in out):
                 row[f"spearman_{o}"] = round(spearman(pred, out[o]), 3)
             row["hit_rate_outcome"] = round(hit_rate(pred, out["outcome"], f["top_share"]), 3)
             metrics.append(row)
@@ -263,25 +325,31 @@ def compare(firms, against="past_impact", candidates=("future_score", "past_plus
             n=1000, seed=31):
     """Spearman of each candidate minus the baseline's, per outcome, with a 90% interval.
 
-    Firms are resampled with replacement within each T (one resample serves every candidate and
-    outcome); the pooled gap is the mean of the per-T gaps over the T's where the candidate exists.
-    An interval above 0 means the candidate ranks the firms better than the baseline beyond sampling
-    noise.
+    Firms, not rows, are resampled with replacement: a firm drawn twice counts twice in every T
+    where it was scored, so one resample serves every T, candidate and outcome. Most firms are scored
+    at all three T's and their windows overlap, so the T's are not independent samples; resampling
+    each T on its own would make the pooled interval too narrow. The pooled gap is the mean of the
+    per-T gaps over the T's where the candidate exists. An interval above 0 means the candidate ranks
+    the firms better than the baseline beyond sampling noise.
     """
     rng = np.random.default_rng(seed)
     years = sorted(firms["T"].unique())
     cands = [c for c in candidates if c in firms]
-    keys = [(c, o) for c in cands for o in OUTCOMES]
+    keys = [(c, o) for c in cands for o in OUTCOMES if o in firms]
 
     def gaps(d):
         return {(c, o): spearman(d[c], d[o]) - spearman(d[against], d[o]) for c, o in keys}
 
     point = {T: gaps(firms[firms["T"] == T]) for T in years}
     draws = {T: {k: np.empty(n) for k in keys} for T in years}
-    for T in years:
-        d = firms[firms["T"] == T].reset_index(drop=True)
-        for b in range(n):
-            g = gaps(d.iloc[rng.integers(0, len(d), len(d))])
+    ids = pd.Index(firms.index.unique())
+    by_T = {T: firms[firms["T"] == T] for T in years}
+    pos = {T: ids.get_indexer(d.index) for T, d in by_T.items()}       # each row's firm in `ids`
+    for b in range(n):
+        times = np.bincount(rng.integers(0, len(ids), len(ids)), minlength=len(ids))
+        for T in years:
+            d = by_T[T]
+            g = gaps(d.iloc[np.repeat(np.arange(len(d)), times[pos[T]])])
             for k in keys:
                 draws[T][k][b] = g[k]
     rows = []
@@ -341,11 +409,12 @@ def main():
     order = ["future_score", "future_score_learned", "past_plus", *SIGNALS, *BASELINES]
     table = lambda col: scored.pivot(index="predictor", columns="T", values=col).reindex(
         [o for o in order if o in set(scored["predictor"])])
-    with pd.option_context("display.width", 200, "display.precision", 2):
+    with pd.option_context("display.width", 200, "display.max_columns", None, "display.precision", 2):
         print("firms per T:", scored[scored["predictor"] == "future_score"].set_index("T")["firms"].to_dict())
         for col, title in (("spearman_outcome", "Spearman with the outcome (growth and impact after T)"),
                            ("spearman_growth", "Spearman with growth only"),
                            ("spearman_impact", "Spearman with impact only"),
+                           ("spearman_value", "Spearman with value: citations after T to the families filed by T"),
                            ("hit_rate_outcome", f"hit rate in the top {f['top_share']:.0%} (chance = {f['top_share']:.2f})")):
             print(f"{title}:")
             print(table(col))
@@ -353,7 +422,7 @@ def main():
         pooled = gaps[gaps["T"].eq("mean")].pivot(index="candidate", columns="outcome", values=["gap", "low", "high"])
         for cand in pooled.index:
             cells = [f"{o} {pooled.loc[cand, ('gap', o)]:+.2f} [{pooled.loc[cand, ('low', o)]:+.2f}, "
-                     f"{pooled.loc[cand, ('high', o)]:+.2f}]" for o in OUTCOMES]
+                     f"{pooled.loc[cand, ('high', o)]:+.2f}]" for o in OUTCOMES if ('gap', o) in pooled]
             print(f"  {cand:<22} " + "   ".join(cells))
         for line in metrics.loc[metrics["firms"].isna(), "predictor"]:
             print(line)

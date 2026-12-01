@@ -19,7 +19,7 @@ the year of scoring T.
 | Signal | What it measures | Families used | Source |
 |---|---|---|---|
 | Momentum | growth of the firm's fractional families, T-2..T against T-5..T-3 (log ratio) | T-5..T | trend; also a baseline on its own |
-| Hot fields | growth of the sector in the main CPC subclass of each recent family, same two windows | T-2..T | "early filing in hot subfields" (kickoff, tutorial of 9 Nov) |
+| Hot fields | for each CPC main group of a recent family: growth of the group beyond the sector's, T-2..T against T-5..T-3, times how early the firm entered it (Step 4 review) | T-2..T | "enters a fast-growing CPC group ahead of the sector's curve" (kickoff, tutorial of 9 Nov) |
 | Novelty | share of recent families with a pair of CPC main groups no earlier family of the sector had | T-2..T | Fleming (2001); Verhoeven, Bakker & Veugelers (2016) |
 | Originality | 1 − Σ s² over the subclasses of the families cited; known at filing | T-2..T | Trajtenberg, Henderson & Jaffe (1997) |
 | Early impact | citations within 2 years of priority, relative to the cohort (main subclass × year × CN or not) | T-4..T-2 | the youngest families whose window is closed at T |
@@ -104,7 +104,9 @@ Changes, all fixed before seeing their results:
   "Beating the literature" means this: do our signals add anything to the best baseline? If
   `past_plus` ranks the firms better than past impact alone, they do.
 - **Intervals on the gap**: the Spearman of each candidate minus that of past impact, with a 90%
-  interval from 1,000 resamples of the firms within each T (`future_score_compare.csv`). An interval
+  interval from 1,000 resamples of the firms (`future_score_compare.csv`). A firm drawn twice counts
+  twice at every T where it was scored: most firms are in all three backtests and their windows
+  overlap, so the three T's are not independent samples (Step 4 review). An interval
   above 0 means better beyond noise; one that straddles 0 means we cannot tell.
 - **Growth and impact apart**: the signals may predict one and not the other.
 
@@ -124,24 +126,113 @@ Gap to past impact, pooled, 90% interval:
 
 | Candidate | Growth | Impact | Outcome |
 |---|---|---|---|
-| Future score | **+0.10 [+0.03, +0.18]** | -0.20 [-0.28, -0.12] | -0.00 [-0.08, +0.07] |
-| Past impact plus our signals | **+0.06 [+0.02, +0.10]** | -0.05 [-0.09, -0.01] | +0.03 [-0.01, +0.06] |
-| Learned weights (fitted on 2013) | +0.07 [-0.00, +0.14] | -0.16 [-0.23, -0.08] | -0.03 [-0.10, +0.05] |
+| Future score | **+0.10 [+0.02, +0.19]** | -0.20 [-0.30, -0.11] | -0.00 [-0.09, +0.09] |
+| Past impact plus our signals | **+0.06 [+0.01, +0.10]** | -0.05 [-0.10, -0.00] | +0.03 [-0.02, +0.07] |
+| Learned weights (fitted on 2013) | +0.07 [-0.02, +0.15] | -0.16 [-0.24, -0.07] | -0.03 [-0.11, +0.05] |
 
 What the numbers say:
 
 1. **On the outcome fixed beforehand (growth and impact together) the future score ties the
-   best baseline**: the gap is 0.00, interval -0.08 to +0.07. Adding our signals to past impact
-   gives +0.03, interval -0.01 to +0.06: a small gain, not beyond noise.
+   best baseline**: the gap is 0.00, interval -0.09 to +0.09. Adding our signals to past impact
+   gives +0.03, interval -0.02 to +0.07: a small gain, not beyond noise.
 2. **The two parts of the outcome go opposite ways.** Past impact predicts later impact well (0.41),
    because quality persists, but it does not predict growth (-0.04). Our signals predict growth
-   better than past impact, beyond noise (+0.10, interval +0.03 to +0.18), and impact worse.
+   better than past impact, beyond noise (+0.10, interval +0.02 to +0.19), and impact worse.
    Momentum and novelty carry the growth signal; early impact and global intent the impact one.
 3. **Size predicts nothing**: big firms do not grow or get cited more after T.
 4. **2017 is the weakest year for every predictor** (outcome close to 0): its outcome window, 2018-2022,
    ends at the last complete year, so the impact of the newest families rests on few citations.
 5. The learned weights do not beat equal weights out of time: equal weights stay.
 
-How to read it for the quadrant: the present score (Step 3) already holds influence, the persistence
-of quality; the future score adds what past impact cannot see, which firms will grow. The two axes
-measure different things, which is what a quadrant needs.
+### Step 4 review (1 Dec 2026): what the growth result rests on
+
+Two checks on point 2, run on PROD. Neither changes the code of the outcome.
+
+**Which families make the growth.** Chinese families carry CPC codes from 2016 (docs/sector_query.md),
+so a count of all families could jump there for a firm filing in CN. The backtest was run three times,
+counting different families in the growth outcome only (`check_growth.py`, not in the repo):
+
+| Growth counts | Future score, gap to past impact | Future score | Past impact | Momentum |
+|---|---|---|---|---|
+| All families (as above) | +0.10 [+0.03, +0.18] | 0.07 | -0.04 | 0.10 |
+| Families not first filed in CN | +0.09 [+0.01, +0.17] | 0.07 | -0.02 | 0.11 |
+| International families only | +0.02 [-0.05, +0.12] | -0.03 | -0.05 | -0.02 |
+
+Spearman with growth, mean of the three T's; the gaps from 300 resamples. Without China the result
+stays, so the 2016 break does not drive it: the growth outcome is kept as fixed beforehand. But the
+advantage is in filings at home, not abroad: **no predictor, baselines included, ranks the firms by how
+much more they will file internationally.**
+
+**Which baseline the score must beat on growth.** The growth advantage comes from momentum, which is
+also the trend baseline. On growth trend is the baseline to beat, not past impact, and the future score
+does not beat it (0.07 against 0.10). On impact past impact is the one to beat, and the score does not
+beat it either (0.21 against 0.41).
+
+**The kickoff's test: what happened to the families filed by T.** The kickoff asks to measure
+"5-year forward citations" after T. The outcome above looks at families filed after T; this one,
+`value` in the code, looks at the families the signals read: for each firm, the citations its families
+of T-2..T received after T and within five years of their priority, relative to their cohort.
+Citations known at T are left out. The window closes by T+5, so 2017 is as complete as 2013. It is
+reported apart and does not change `outcome`. PROD, 1 Dec 2026, Spearman with value:
+
+| Predictor | 2013 | 2015 | 2017 | Mean |
+|---|---|---|---|---|
+| Future score (equal weights) | 0.31 | 0.39 | 0.34 | 0.34 |
+| Learned weights (fitted on 2013) | - | 0.37 | 0.37 | 0.37 |
+| Past impact plus our signals | 0.48 | 0.49 | 0.44 | 0.47 |
+| Baseline: past impact | 0.51 | 0.50 | 0.41 | 0.47 |
+| Baseline: size | -0.23 | -0.10 | -0.17 | -0.16 |
+| Baseline: trend (momentum) | 0.01 | 0.21 | 0.24 | 0.15 |
+| Early impact | 0.54 | 0.36 | 0.36 | 0.42 |
+| Global intent | 0.35 | 0.20 | 0.16 | 0.24 |
+| Originality | 0.20 | 0.29 | 0.20 | 0.23 |
+| Novelty | 0.19 | 0.20 | 0.10 | 0.16 |
+| Hot fields | -0.21 | -0.09 | -0.06 | -0.12 |
+
+Gap to past impact, pooled, 90% interval: future score -0.13 [-0.21, -0.06]; learned weights -0.08
+[-0.16, -0.02]; past impact plus our signals +0.00 [-0.04, +0.04].
+
+1. The future score ranks the firms whose new filings will be cited, in every backtest (0.31 to 0.39),
+   2017 included. It is the most stable result of Step 4.
+2. Past impact ranks them better, beyond noise, and our signals add nothing to it.
+3. Equal weights dilute the score: early impact alone (0.42) beats the score (0.34), and hot fields
+   is below zero here as on impact.
+
+**Hot fields as the kickoff defines it.** The first version measured how fast the sector grew in
+the main CPC subclass of each recent family. It was below zero on value (-0.12) and on impact (-0.10),
+and it departed from the kickoff's construct ("enters a fast-growing CPC group ahead of the sector's
+curve") in three ways: subclasses are too coarse (the sector sits in a handful), growth was not compared
+with the sector's, and when the firm entered was not used. The new version, per CPC main group g of a
+recent family of firm a:
+
+- hot(g) = growth of g beyond the sector's, T-2..T against T-5..T-3 (log ratio, 5 added to each count),
+  0 if g grows no faster than the sector;
+- early(a, g) = share of g's families up to T filed after a's first family in g;
+- signal = mean over a's recent families of the mean over their groups of hot x early.
+
+Groups and the sector are counted on the families not first filed in CN, so the 2016 start of CPC codes
+on Chinese families does not look like a group taking off. Rule fixed before the run: the new version
+stays, since it is the kickoff's; if its mean Spearman with value were still below zero, its weight
+would go to 0. PROD, 1 Dec 2026, mean of the three T's:
+
+| | Hot fields, before | Hot fields, now | Future score, before | Future score, now |
+|---|---|---|---|---|
+| Value | -0.12 | 0.11 (0.05, 0.16, 0.13) | 0.34 | 0.40 |
+| Outcome | -0.01 | 0.11 | 0.14 | 0.17 |
+| Impact | -0.10 | 0.03 | 0.21 | 0.23 |
+| Growth | 0.01 | 0.11 | 0.07 | 0.09 |
+| Hit rate top 20% | 0.19 | 0.17 | 0.27 | 0.29 |
+
+Hot fields is now above zero on every outcome, so it stays. The other five signals do not change.
+Gap to past impact on value, 90% interval: future score -0.13 [-0.21, -0.06] before, -0.07 [-0.15,
++0.00] now; past impact plus our signals +0.00 [-0.04, +0.04] before, +0.04 [-0.00, +0.08] now. On the
+outcome the score's gap is +0.02 [-0.07, +0.12]; on growth trend still leads (0.10 against 0.09).
+
+Live ranking at 2022 after the change: Teknor Apex, Eastman, Celanese, Daicel, P&G; Daicel moves from
+8th to 4th, L'Oreal from 21st to 11th, Nestle from 5th to 7th, Huhtamaki from 12th to 19th. Step 5
+reads `future_score.csv`, so the quadrant moves with it.
+
+How to read it for the quadrant, for now: the future score ranks the firms whose new filings will be
+cited in every backtest (0.39 to 0.43) and is no longer worse than past impact beyond noise; it does not
+beat it either. Past impact plus our signals is at the edge of beating past impact alone on value
+(+0.04, interval -0.00 to +0.08): our signals may add to the best baseline, but not yet beyond noise.
