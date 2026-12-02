@@ -140,4 +140,3 @@ def test_families_without_cpc_take_their_ipc_codes():
         [1, "C08L67/04", "cpc"], [2, "C08L3/02", "ipc"], [2, "B65D65/46", "ipc"]]   # 1 keeps its CPC only
     assert out["subclass"].tolist() == ["C08L", "C08L", "B65D"]
     assert clean.clean_cpc(cpc, families)["scheme"].eq("cpc").all()
-
