@@ -85,16 +85,16 @@ MODELS = (TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, TLS224_APPLN_CPC
 
 # family id -> (CPC symbol as PATSTAT writes it, with blanks; title; abstract)
 CASES = {
-    1: ("C08L  67/04", "Lactone polyester composition", ""),                    # core
+    1: ("C08G  63/08", "Lactone polyester composition", ""),                    # core
     2: ("C08L   1/12", "Cellulose acetate film for displays", "Optical film"),   # broad, no bio word: out
     3: ("C08L   3/02", "Starch composition", "A compostable starch blend"),    # broad + context: in
     4: ("H01M  10/05", "Polylactide battery separator", ""),                     # standalone keyword: in
     5: ("C08L  67/02", "PET bottle resin", "Polyethylene terephthalate"),        # broad, no bio word: out
     6: ("B65D  65/463", "Edible cup", ""),                                       # edible, not degradable: out
-    7: ("B65D  65/466", "Compost bag", ""),                                      # core
+    7: ("B65D  65/466", "Compostable bag", ""),                                  # broad (v7) + context: in
     8: ("A61K   9/28", "Tablet coating with plate-like particles", ""),          # "pla" inside a word: out
 }
-EXPECTED = {1: "core", 3: "broad", 4: "keyword", 7: "core"}
+EXPECTED = {1: "core", 3: "broad", 4: "keyword", 7: "broad"}
 
 
 @pytest.fixture
@@ -208,8 +208,8 @@ def test_diagnostic_queries_run(extract, db):
     validate = importlib.import_module("01b_validate_query")
     first, *rest = validate.code_support_queries(db, load_config())
     support = {code: (families, with_text) for code, families, with_text in first.union_all(*rest).all()}
-    assert support["C08L67/04"] == (1, 0)      # "Lactone polyester composition": no keyword in the text
-    assert support["B65D65/466"] == (1, 0)
+    assert support["C08G63/08"] == (1, 0)      # "Lactone polyester composition": no keyword in the text
+    assert "B65D65/466" not in support          # broad since v7: only core codes are checked
     assert support["A61L17/12"] == (0, 0)
     first, *rest = validate.term_queries(db, ["lactide", "furandicarboxyl"])
     assert set(first.union_all(*rest).all()) == {(4, "lactide")}
@@ -256,7 +256,7 @@ def test_family_table(extract, full_db):
 
 def test_cpc_applicants_citations(extract, full_db):
     cfg = load_config()
-    assert set(extract.cpc_query(full_db, [1], cfg).all()) == {(1, "C08L67/04"), (1, "C08G63/08")}
+    assert set(extract.cpc_query(full_db, [1], cfg).all()) == {(1, "C08G63/08")}   # both applications carry it
     assert extract.applicant_query(full_db, [1], cfg).all() == [(1, 100, "ETHICON INC", "COMPANY", "US")]
     assert set(extract.forward_citation_query(full_db, [1], cfg).all()) == {(1, 3, 2015), (1, 9, 2019)}
     assert extract.backward_citation_query(full_db, [1], cfg).all() == [(1, 5)]
