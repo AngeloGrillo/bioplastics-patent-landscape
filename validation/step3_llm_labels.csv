@@ -1,0 +1,1115 @@
+docdb_family_id,llm_label,reason,prompt_id,model_version
+55221351,0,"polyester is not specified as biodegradable or bio-based, and the invention focuses on pesticide microcapsules, not bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+56263497,1,"the invention is about polylactic acid and aliphatic polyesters (PBS, PBSA) which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+55982591,1,PBAT is an aliphatic-aromatic polyester considered biodegradable according to the extra rules,d68832c374,gpt-4.1-mini-2025-04-14
+55925750,1,biodegradable polyester composition explicitly described as biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+55925749,1,biodegradable polyester composition is a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+55925747,1,biodegradable polyester composition is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+55925746,1,biodegradable polyester composition is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+56555614,0,No indication that the polyester is bio-based or biodegradable; general polyester is fossil-based,d68832c374,gpt-4.1-mini-2025-04-14
+62195292,0,The polymer blocks described are not bio-based or biodegradable polymers as per the rules,d68832c374,gpt-4.1-mini-2025-04-14
+65201668,0,no bio-based or biodegradable polymer mentioned; thermoplastic material is uncrosslinked and no bioplastic keywords present,d68832c374,gpt-4.1-mini-2025-04-14
+62492328,1,"composition comprising polylactic acid polymer (PLA) film, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+62491582,1,"the invention is about an article with a core film layer comprising at least 50% polylactic acid polymer, a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61656340,0,no bio-based or biodegradable polymer named; ring-opening polymerization block not specified as bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+64277808,1,medical device made of resorbable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60784232,1,"The invention is about a PLA-based film, a bio-based polymer, used as a plastic material (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+60655048,0,"polymeric materials are synthetic divinylbenzene/maleic anhydride polymers, not bio-based or biodegradable",d68832c374,gpt-4.1-mini-2025-04-14
+60702993,0,No mention of bio-based or biodegradable polymers; polymer blocks are described generically,d68832c374,gpt-4.1-mini-2025-04-14
+58794137,1,"film made of polylactic acid, a bio-based polymer, is the material of the key part",d68832c374,gpt-4.1-mini-2025-04-14
+60703109,0,"No mention of bio-based or biodegradable polymers; the invention is about a multilayer polymeric material with expandable microspheres, not a bioplastic (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+61906795,1,"the release layer includes polylactic acid, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+58231696,1,"the invention is about a polylactic acid (PLA) polymer based film and articles, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+59313300,1,"the invention involves foam compositions comprising polylactic acid polymer, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+58737853,1,"the invention is about a film made of polylactic acid polymer, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+60783553,1,"the barrier film includes a thermoplastic aliphatic polyester, which is a biodegradable polymer (rule on aliphatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+58701469,1,"the polyester includes 2,5-furandicarboxylic acid (FDCA), a monomer mainly used for bio-based plastics (borderline case: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+59269758,1,"the invention is about a biodegradable polyester film with layers made of PLA, PCL, PHA, and aliphatic-aromatic polyesters, matching rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+65268844,1,"the invention is about preparing thermoplastic starch blends, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+58873737,1,aliphatic-aromatic polyesters are biodegradable polymers (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+66105269,0,"The invention is about polybutylene terephthalate (PBT), a fossil-based plastic, with no mention of bio-based or biodegradable polymers (rule for fossil, non-degradable plastics).",d68832c374,gpt-4.1-mini-2025-04-14
+61913022,1,"the wall material contains aliphatic-aromatic polyester, which is biodegradable (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+57777428,1,furandicarboxylic acid-containing polyesters are bio-based polymers relevant to bioplastics (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+59030764,1,"the invention involves aliphatic-aromatic polyesters, which are biodegradable polymers (Extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+59790915,1,"contains aliphatic-aromatic polyester and polylactic acid, both biodegradable polymers (rule 5 and 1)",d68832c374,gpt-4.1-mini-2025-04-14
+59631630,1,contains a biologically degradable polyester and polylactic acid as bioplastic polymers,d68832c374,gpt-4.1-mini-2025-04-14
+57130192,1,"the microparticles are made of aliphatic-aromatic polyester, which is a biodegradable polymer (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+56615884,1,"the invention involves producing expanded foam particles from polyesters based on aliphatic or aliphatic-aromatic acids, which are biodegradable polymers (rule on aliphatic-aromatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+65635405,1,contains aliphatic-aromatic polyester which is biodegradable (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+65724253,0,"the invention is about aromatic polyesters PET and PBT, which are fossil-based and non-biodegradable plastics",d68832c374,gpt-4.1-mini-2025-04-14
+60942819,1,fibres made of biodegradable polymers are bioplastics according to rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+58715047,1,"contains aliphatic-aromatic polyester (PBAT type) and poly(lactic acid), both biodegradable polymers (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+58548958,1,"2,5-furandicarboxylate polyester (PEF) is a bio-based polymer, so the invention is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+58772333,1,biodegradable polyester film is a plastic-like material with claimed biodegradability,d68832c374,gpt-4.1-mini-2025-04-14
+66218020,0,"The invention is about a dispersant for coatings or inks, no bioplastic polymer mentioned",d68832c374,gpt-4.1-mini-2025-04-14
+58358398,1,"process to make lactide, a monomer for bioplastic PLA (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+59383940,1,biodegradable aliphatic-aromatic polyester and polylactic acid film as plastic material (rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+63013039,1,"the invention is about a biobased polymer used in compositions, matching rule 1 for biobased polymers",d68832c374,gpt-4.1-mini-2025-04-14
+63407101,0,"The invention is about a pigment dispersant polymer used in coatings, not specifically a bio-based or biodegradable plastic (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+63685984,0,"The invention is about coating compositions with hyperbranched polyols, not about bio-based or biodegradable polymers or bioplastics.",d68832c374,gpt-4.1-mini-2025-04-14
+62167839,1,"PHA is a biodegradable polymer and the invention concerns its use, applying rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+63998715,1,medical device made of resorbable polymer PHA (rule 3 and 4),d68832c374,gpt-4.1-mini-2025-04-14
+56894136,1,"composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+65324419,1,"The invention uses PHA, a biodegradable polymer, as the material of the membrane fibers (Rule 1: bio-based or biodegradable polymers and their articles).",d68832c374,gpt-4.1-mini-2025-04-14
+61527406,1,"composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+57960615,1,PHA is a biodegradable polymer used in the invention (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+66589715,1,"the invention uses polyhydroxyalkanoate (PHA), a biodegradable polymer, as coating material (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+65409112,1,PHA is a biodegradable polymer used as the polymer itself in the invention,d68832c374,gpt-4.1-mini-2025-04-14
+57750451,1,polyhydroxyalkanoate (PHA) polymeric nanoparticles are biodegradable polymers used in medical devices (Rule 3 and 4),d68832c374,gpt-4.1-mini-2025-04-14
+59683780,1,"PHA is a biodegradable polymer used as particles in the composition, matching rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+63965801,0,"PHA is mentioned but the invention is about oral administration for treatment, not the polymer material itself (Rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+65201639,1,"the separator comprises polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+63684281,1,"The invention is about a composition based on polyhydroxyalkanoate (PHA), a biodegradable polymer (Rule 1 bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+63998714,1,medical device made of resorbable polymer PHA (rule 3 and 4),d68832c374,gpt-4.1-mini-2025-04-14
+65635832,1,medical device made of resorbable polymers (bioresorbable body) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+63209703,1,Medical device made of resorbable polymer (bioabsorbable polymer) is bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+63877502,1,"alkyl lactate preparation related to PLA, a bioplastic monomer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+60806195,1,composition and film are explicitly bioplastic materials (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60787230,1,bioplastic film comprising wheat husk as bio-based material,d68832c374,gpt-4.1-mini-2025-04-14
+60998833,1,bioplastic film comprising wheat husk as bio-based material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+63523169,1,"alkyl lactate is a monomer related to PLA, a bioplastic (rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+60952658,1,"the invention is about a bio-plastic composition and film, explicitly described as bio-plastic",d68832c374,gpt-4.1-mini-2025-04-14
+65761377,1,"The invention is about a bio-plastic composition and film, explicitly described as bio-plastic (Rule 1: bio-based or biodegradable polymers and their articles).",d68832c374,gpt-4.1-mini-2025-04-14
+58455179,1,"the invention is about a block copolymer film with a biodegradable block, matching rule 1 for biodegradable polymers and their compositions",d68832c374,gpt-4.1-mini-2025-04-14
+65200748,1,degradable branched block copolymers used as photocrosslinked elastomers for medical applications (rule on medical devices made of resorbable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+56855710,1,FDCA is a monomer whose main use is in bioplastics (rule: monomer whose main use is a bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+56943717,1,the invention is about a biodegradable polyester block copolymer film (rule 1: biodegradable polymer),d68832c374,gpt-4.1-mini-2025-04-14
+66041546,1,"The implant material includes a biodegradable polymer P, making it a bioplastic medical device (rule on medical devices made of resorbable polymers).",d68832c374,gpt-4.1-mini-2025-04-14
+61655604,0,"natural-polymer hydrogel used as implant, not a plastic material (borderline rule 2)",d68832c374,gpt-4.1-mini-2025-04-14
+58010049,1,"the invention is about a biodegradable and biosourced polymeric material including polybutylene succinate and polylactic acid, and articles made from it (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+65812519,1,cellulose acetate composition with biodegradability claimed is a bio-based biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60570178,0,"The invention is about a biodegradable marking wax composition, not a plastic or bioplastic material (rule: biodegradable with no polymer named is 1 only if plastic-like; wax is not a plastic)",d68832c374,gpt-4.1-mini-2025-04-14
+61074495,1,"the composition includes PBSA, a biodegradable polymer, and optionally PLA or PHA, which are bioplastics (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61188914,1,"adhesive contains polylactide and lactic acid polymer, which are bio-based biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61837815,1,"bio-based bioresorbable exopolysaccharide used as implant (modified natural polymer, borderline case)",d68832c374,gpt-4.1-mini-2025-04-14
+65138758,1,"contains polyhydroxyalkanoate (PHA), a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+59501204,1,"The composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer, meeting rule 1 for bio-based or biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+59362088,1,cross-linked cellulose ester aerogel is a modified natural polymer used as a plastic material,d68832c374,gpt-4.1-mini-2025-04-14
+65014727,1,PEF is a bio-based polymer and the invention is about its production process,d68832c374,gpt-4.1-mini-2025-04-14
+61905973,0,"bioplastic fibers are only compared as one option in a list, not the invention's focus",d68832c374,gpt-4.1-mini-2025-04-14
+57915125,1,medical devices made of resorbable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+65137861,1,medical device made of a bio-absorbable polymer (Rule 3 and medical devices rule),d68832c374,gpt-4.1-mini-2025-04-14
+65138568,1,medical device made of resorbable polymer (Rule 3 and 4),d68832c374,gpt-4.1-mini-2025-04-14
+61244751,0,no mention of bio-based or biodegradable polymer; focus is on medicated suture filaments without specifying resorbable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+60262996,1,medical devices made of resorbable polymers are bioplastics (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+63249297,1,"the composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer, so it is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+59501178,1,"composition includes polyhydroxyalkanoate, a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+65806542,1,"contains polylactic acid (PLA), a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+63708625,1,"composition includes polylactic acid (PLA), a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+63248764,1,"composition includes polyhydroxyalkanoate, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+59499607,0,no bio-based or biodegradable polymer is specified; polyester here is not clearly bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+59744010,0,No bio-based or biodegradable polymer is mentioned; the resin is not specified as bioplastic (Rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+66286891,1,"polyethylene furanoate (PEF) is a bio-based polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+57796927,1,"poly(ethylene 2,5 furandicarboxylate) is a bio-based polyester, rule for bio-based polymers and articles made thereof",d68832c374,gpt-4.1-mini-2025-04-14
+63370127,1,"polyethylene furandicarboxylate (PEF) is a bio-based polyester, so the invention is about a bioplastic (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+57133387,1,"poly(tetramethylene-2,5-furandicarboxylate) is a bio-based polymer (PEF) as per rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+63294403,1,"poly(ethylene 2,5-furandicarboxylate) (PEF) is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+63370022,1,"polyethylene furandicarboxylate (PEF) is a bio-based polyester, rule 1 on bio-based polymers",d68832c374,gpt-4.1-mini-2025-04-14
+57960797,1,5-furandicarboxylic acid-based polyesters are bio-based polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+59962991,1,"the polyester film contains furan dicarboxylic acid (FDCA), a bio-based monomer used in bioplastics (rule on monomers whose main use is bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+66101222,1,"the invention involves a bioabsorbable polymer material used as a tissue-reinforcing film, matching rule for medical devices made of resorbable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+61690383,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+61689558,1,"the invention is about a porous substrate comprising a bioabsorbable polymer, which is a resorbable polymer (Rule 3 and medical devices made of resorbable polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+64455417,1,medical device made of resorbable polymers (bioabsorbable materials including polyglycolide),d68832c374,gpt-4.1-mini-2025-04-14
+62075417,1,"biological tissue-reinforcing material includes a bioabsorbable polymer film, matching rule for medical devices made of resorbable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+62910623,1,medical device made of resorbable polymer (polylactic acid) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+63109129,1,"the invention is about a bioabsorbable polymer material (bioplastic) used for a porous base material and artificial blood vessel, matching rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+62075419,1,the invention is about a bioabsorbable polymer material used as a biological tissue-reinforcing material (rule 1 and medical devices made of resorbable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+61905426,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+65995780,1,medical device made of a resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60658466,1,polyhydroxyalkanoate (PHA) is a biodegradable polymer used as a bioplastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+63712565,1,PHA is a biodegradable polymer and the invention is about PHA particles and their dispersion (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+59563587,1,"the invention is about a biodegradable polyester resin composition containing PLA, PHA, and aliphatic aromatic polyester (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+61015915,1,PHA is a biodegradable polymer and the invention is about producing it (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60784478,1,PHA production method is about a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+63795006,1,PHA fiber production method is about a biodegradable polymer fiber (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+64458846,1,"polyhydroxyalkanoic acid (PHA) is a biodegradable polymer, rule 1 on bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+62626437,1,PHA production by microbes is a bioplastic polymer production process,d68832c374,gpt-4.1-mini-2025-04-14
+65812473,1,PHA production process is about a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60005113,1,medical device made of resorbable polymers PLA and L-lactide/ε-caprolactone copolymer,d68832c374,gpt-4.1-mini-2025-04-14
+65040782,1,poly(3-hydroxyalkanoate) is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60953154,1,"the invention is about producing an aliphatic polyester resin composition, and aliphatic polyesters are biodegradable polymers (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+64395542,1,PHA production method using microorganism is about producing a biodegradable polymer (PHA),d68832c374,gpt-4.1-mini-2025-04-14
+63677732,1,biodegradable polyester film containing polyhydroxyalkanoate is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+59310995,1,"The invention is about a biodegradable aliphatic polyester-based fiber containing polyhydroxyalkanoate, a known bioplastic polymer.",d68832c374,gpt-4.1-mini-2025-04-14
+57448899,1,biodegradable polyester composition is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+61935769,1,"the invention is about a biodegradable polyester, an aliphatic-aromatic polyester (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+57450099,1,biodegradable polyester composition with aliphatic-aromatic polyester and polylactic acid (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+57669560,1,"the invention is about a biodegradable polyester film made of PLA and PBAT, which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+61661023,1,PLA 3D printing wire rod is a bio-based plastic article (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+61753389,1,"The invention is about a polylactic acid composite, a bio-based and biodegradable polymer (PLA), and its biodegradability is claimed",d68832c374,gpt-4.1-mini-2025-04-14
+60545025,1,PBS is a biodegradable polymer and the invention is about its resin composition and preparation method,d68832c374,gpt-4.1-mini-2025-04-14
+65350150,1,"the invention is about a polylactic acid (PLA) composite material, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61933184,1,"the invention is about polylactic acid (PLA) 3D printing material, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+60545874,1,"PBSA is an aliphatic-aromatic biodegradable polyester, so the invention about PBSA resin composition is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+64089178,1,"composition includes aliphatic-aromatic copolyester and starch, biodegradable polymer per rule 1 and extra rule 5",d68832c374,gpt-4.1-mini-2025-04-14
+62053980,1,"The invention is about a polylactic acid composite, a bio-based polymer, and its properties (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61964032,1,biodegradable polyester with aliphatic dibasic acid units is a biodegradable polymer (rule on biodegradable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+66077571,1,"The invention is about a biodegradable bio-based masterbatch containing biodegradable polyester, matching rule 1 for bio-based or biodegradable polymer compositions.",d68832c374,gpt-4.1-mini-2025-04-14
+60545831,1,biodegradable polymer composition with starch and plasticizer as a plastic material (Rule 1 bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+60544749,1,biodegradable aliphatic-aromatic polyester composition is a biodegradable polymer (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+62012994,1,"The invention is about polylactic acid (PLA), a bio-based biodegradable polymer, used as a 3D printing material (Rule 1: bio-based polymer and article made thereof).",d68832c374,gpt-4.1-mini-2025-04-14
+62054089,1,biodegradable aliphatic-aromatic polyester and polylactic acid composition (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+64609357,1,"the invention is about a polylactic acid (PLA) 3D printing material, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+58825729,1,drug carriers made of a resorbable polymer are bioplastics (rule 4),d68832c374,gpt-4.1-mini-2025-04-14
+62208670,1,"the invention is about a polylactic acid composite material, a bio-based and biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+62241659,0,"no mention of bio-based or biodegradable polymers, only a general polymer film manufacturing method",d68832c374,gpt-4.1-mini-2025-04-14
+65015229,0,no bio-based or biodegradable polymer mentioned; invention about photopolymer for holograms,d68832c374,gpt-4.1-mini-2025-04-14
+59966023,1,biopolymer in liquid phase implies bio-based polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+62781279,1,"The invention is about a biopolymer composition including polylactate and poly(3-hydroxypropionate), which are biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+62920391,1,"polyalkylene carbonate is a biodegradable polymer, so the resin film is a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+59790732,1,"polyalkylene carbonate is a biodegradable polymer, so the invention about its resin composition is bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+62918547,1,"The invention is about a method to prepare a copolymer of hydroxyalkanoates, which are biodegradable bioplastics (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+66676737,1,polyhydroxyalkanoate is a biodegradable polymer (Rule 1 bioplastic polymers),d68832c374,gpt-4.1-mini-2025-04-14
+62142936,1,"The invention involves a composition containing polylactic acid-based resin (PLA), a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+59021200,1,"the composition includes porous microparticles of a polylactic acid-based resin, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+66529715,0,"bioplastic polymers are only mentioned as components in a cosmetic formulation, not as the main plastic material (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+66245072,1,"The invention involves polylactic acid microparticles, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+60480361,1,"PHA is a biodegradable polymer and the invention relates to improving its crystallization, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+63860513,1,"the resin composition contains polybutylene succinate, an aliphatic polyester considered biodegradable (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+64955249,1,"2,5-furandicarboxylic acid unit (FDCA) based polyester is a bio-based polymer (rule 1 and borderline case for monomers used in bioplastics)",d68832c374,gpt-4.1-mini-2025-04-14
+59564640,0,"Bio-plasticizer is one component in a polymer composition, but the invention is about an acrylic polymer system, not a bioplastic itself",d68832c374,gpt-4.1-mini-2025-04-14
+64956471,1,"2,5-furandicarboxylic acid (FDCA) based polyester is a bio-based polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61164291,1,"The invention is about a polylactic acid (PLA) film, a bio-based polymer, as per rule 1 for bio-based polymers and their articles.",d68832c374,gpt-4.1-mini-2025-04-14
+62112294,1,the material is a biodegradable polylactic acid resin used as a protective plastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+65724644,1,the resin composition includes aliphatic polyester and aromatic aliphatic copolyester resins which are biodegradable polymers (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+63679559,1,"PBS is a biodegradable polymer, so a manufacturing method for PBS is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+60084975,1,FDCA is a monomer whose main use is a bioplastic (Rule: Borderline cases - monomer used for bioplastics),d68832c374,gpt-4.1-mini-2025-04-14
+63044776,1,"the film includes a polyester resin with 2,5-furandicarboxylic acid units, a bio-based monomer, matching rule 1 for bio-based polymers",d68832c374,gpt-4.1-mini-2025-04-14
+60238769,1,"the composition includes a polylactic acid-based polymer (PLA), a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+65634087,1,biodegradable acid-modified polyester-based resin is a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+60951757,0,"The invention is about producing mucic acid and related chemicals, not about bioplastics or polymers (rule: chemicals with mainly non-plastic uses).",d68832c374,gpt-4.1-mini-2025-04-14
+61015932,1,"the invention is about a poly(lactic acid)-based resin layer, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+56855328,1,"Bio-based PET polymer and process to produce it, fitting the bio-based polymer rule",d68832c374,gpt-4.1-mini-2025-04-14
+64902173,1,"the invention is about a compostable pod made of biodegradable material, applying rule 1 for biodegradable plastic-like objects",d68832c374,gpt-4.1-mini-2025-04-14
+64870333,0,The invention is about a manufacturing process for food containers without mention of bioplastic materials (Rule 0: machinery and packaging with no material claim).,d68832c374,gpt-4.1-mini-2025-04-14
+62492383,0,The invention is about packaging for beverage precursor portions with no mention of bio-based or biodegradable plastic materials.,d68832c374,gpt-4.1-mini-2025-04-14
+64606726,0,No mention of bioplastic material or biodegradable/bio-based polymer in title or abstract,d68832c374,gpt-4.1-mini-2025-04-14
+57184650,1,biodegradable film is a plastic-like material with claimed biodegradability (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+61581513,0,"The invention is about producing 1,4-butanediol and polyester but does not specify a bio-based or biodegradable polymer or bioplastic material (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+58701823,0,No specific bio-based or biodegradable polymer named; disintegratable film is not clearly a bioplastic (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+61626901,0,No mention of bio-based or biodegradable polymers; resin powder is not specified as bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+59409171,0,no bio-based or biodegradable polymer is mentioned; resin powder is generic and no bioplastic polymer is specified,d68832c374,gpt-4.1-mini-2025-04-14
+66102371,1,"The invention involves manufacturing resin fine particles including polylactic acid (PLA), a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+65818053,0,no bio-based or biodegradable polymer is named or implied in the abstract,d68832c374,gpt-4.1-mini-2025-04-14
+60890665,1,"the invention is about a polylactic acid (PLA) composition, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+61687797,1,PLGA is a biodegradable polymer and the invention is about particulate PLGA (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+64734227,1,poly-4-hydroxybutyrate is a biodegradable polymer used in medical implants (rule on resorbable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+62528890,1,P4HB is a biodegradable polymer and the invention is about tubes made from it (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+64899402,1,medical device made of resorbable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+65812412,1,poly(butylene succinate) is a biodegradable polymer used in resorbable implants (rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+65635844,1,Medical device made of resorbable polymer (poly-4-hydroxybutyrate) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+63686107,1,"The invention is about surgical meshes made of polyhydroxyalkanoates, which are biodegradable polymers (Rule 1 and medical devices made of resorbable polymers).",d68832c374,gpt-4.1-mini-2025-04-14
+65914625,1,"the invention is about a polylactic acid (PLA) thin film, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61112659,1,"The invention is about a microporous polylactic acid (PLA) film, a biodegradable bioplastic material.",d68832c374,gpt-4.1-mini-2025-04-14
+64069077,1,"film contains polylactic acid resin, a biodegradable polymer, used in medical applications",d68832c374,gpt-4.1-mini-2025-04-14
+65914803,1,"The invention is about a polylactic acid (PLA) thin film, which is a bio-based biodegradable polymer (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+61112646,1,"The invention is about a microporous polylactic acid film, which is a biodegradable bioplastic (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+61760432,1,the invention is about a biodegradable polymer material (Rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+60951823,0,the polymer is moisture-absorbable but not specified as bio-based or biodegradable (rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+65362802,1,"the invention is about a biodegradable and bioabsorbable polyester copolymer, matching rule 1 and 3",d68832c374,gpt-4.1-mini-2025-04-14
+59900362,1,the invention is about a laminate with a biodegradable material layer containing an aliphatic polyester (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+73013773,0,no bio-based or biodegradable polymer named; fibers are water-sensitive but polymer type unclear,d68832c374,gpt-4.1-mini-2025-04-14
+75787297,1,"The invention is about compostable articles made of biodegradable polymers including PBS, PBSA, PBAT, and thermoplastic starch, which are bioplastics (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+70391143,1,"film comprising polylactic acid polymer, a bio-based and biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74285530,1,the invention involves aliphatic polyesters which are biodegradable polymers (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+78483421,0,"the invention is about additives for processing thermoplastic polymers, not about bioplastics themselves",d68832c374,gpt-4.1-mini-2025-04-14
+76305960,0,no bio-based or biodegradable polymer is named; the wound dressing material composition does not specify bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+71094637,0,no bio-based or biodegradable polymer mentioned; focus on thermoplastic nitrogen-containing matrix and composite particles,d68832c374,gpt-4.1-mini-2025-04-14
+69780248,0,No bio-based or biodegradable polymer is mentioned; the invention is about a damping material composition without bioplastic components,d68832c374,gpt-4.1-mini-2025-04-14
+74503774,0,No bio-based or biodegradable polymer is mentioned; the invention is about multilayer film structure and processing only,d68832c374,gpt-4.1-mini-2025-04-14
+68696840,0,no bio-based or biodegradable polymer is clearly identified in the triblock copolymer,d68832c374,gpt-4.1-mini-2025-04-14
+74098252,0,"bioplastic is only one option in a list of materials, not the focus of the invention",d68832c374,gpt-4.1-mini-2025-04-14
+77412007,0,no bio-based or biodegradable polymer named; wound dressing material composition not specified as bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+66820795,1,"film layer includes semi-crystalline polylactic acid, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+78083618,1,polybutylene succinate is a biodegradable polymer used as a plastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+77061398,0,The invention is about absorbable tissue engineering scaffolds but does not specify bioplastic polymers; natural biomaterials without modification are 0,d68832c374,gpt-4.1-mini-2025-04-14
+69810538,0,"The invention relates to alkoxylated polyalkylene imines used in cleaning and care products, not bioplastics (rule: chemicals with mainly non-plastic uses).",d68832c374,gpt-4.1-mini-2025-04-14
+77738909,0,"the invention relates to modified polyalkylene imines used in cleaning and care products, not bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+78085432,1,"the film layer B comprises aliphatic and aliphatic-aromatic polyesters, which are biodegradable polymers (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+77710433,0,"The invention relates to modified polyalkylene imines used in cleaning and care products, not bioplastics (rule: chemicals with mainly non-plastic uses).",d68832c374,gpt-4.1-mini-2025-04-14
+68158870,0,"the invention is about dyed mixed fibres with polyester and aliphatic-aromatic polyester as a minor component, but the focus is on dyeing process, not bioplastic material itself",d68832c374,gpt-4.1-mini-2025-04-14
+66770164,1,aliphatic-aromatic polyesters are biodegradable polymers according to the extra rules,d68832c374,gpt-4.1-mini-2025-04-14
+74732759,1,the adhesive is a biodegradable polyurethane polymer film as a plastic-like material (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+73172749,0,"the invention is about a polyurethane adhesive with polylactide as a component, not a bioplastic material or product itself",d68832c374,gpt-4.1-mini-2025-04-14
+77520487,1,"The invention is about a sinter powder comprising polylactide and polycaprolactone, both biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+76522880,1,"polyalkylene oxide ester polymer claimed as significantly better biodegradable, matching rule 1 for biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+66770165,1,aliphatic-aromatic polyesters are biodegradable polymers (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+69743168,1,the invention concerns a biodegradable polymer adhesive and biodisintegratable polymer foils (Rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+70613683,1,contains biodegradable polyesters in the composition (rule 1 bioplastic polymers),d68832c374,gpt-4.1-mini-2025-04-14
+78827664,0,"biodegradable polymers mentioned but focus is on polyamines used in formulations, not bioplastic materials (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+75111440,0,"The invention is about multilayer coating systems with block copolymers, no bio-based or biodegradable polymer is mentioned (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+71741843,1,"the invention involves polyhydroxyalkanoate (PHA), a biodegradable polymer, as a material element",d68832c374,gpt-4.1-mini-2025-04-14
+70918775,1,"The invention uses polyhydroxyalkanoate (PHA), a biodegradable polymer, as a bonding agent in the filter element (rule 1: bio-based or biodegradable polymers and their compositions).",d68832c374,gpt-4.1-mini-2025-04-14
+67107962,1,PHA is a biodegradable polymer and the invention is about producing porous PHA particles (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+68988166,0,"chitosan coating is mentioned but the invention is about a smoking device, not a bioplastic material or article (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+72560365,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75745719,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+68069448,1,oxidized cellulose is a modified natural polymer used as a biodegradable material (borderline case),d68832c374,gpt-4.1-mini-2025-04-14
+71670321,0,No mention of bio-based or biodegradable polymers; material is not specified as bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+67982209,0,No mention of bioplastic material or biodegradable polymer in title or abstract,d68832c374,gpt-4.1-mini-2025-04-14
+78082958,1,the invention is about aliphatic polyesters with biodegradable properties and related articles including bioplastics and medical devices made of resorbable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+77777387,1,biodegradable articles with a coating layer having excellent biodegradability (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+70054739,0,polymer nanoparticles are biocompatible but not specified as bio-based or biodegradable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+77777384,1,PHA is a biodegradable polymer and the invention is about its dispersion preparation (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+77925914,1,"the container is made of biodegradable PHA resin, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+77777382,1,"biodegradable resin composition including PHA and PBS resins, which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+77777383,1,"biodegradable resin composition including PHA and PBAT resins, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+75690206,0,"The invention is about an immunogenic composition with metal-organic frameworks, not a bio-based or biodegradable plastic (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+69743342,1,biodegradable plastic-like material claimed (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+70978096,0,No bio-based or biodegradable polymer mentioned; polymer is fluorinated and synthetic,d68832c374,gpt-4.1-mini-2025-04-14
+70975901,1,poly(beta-amino ester) is a biodegradable polymer forming microcapsules (rule on biodegradable polymers and their compositions),d68832c374,gpt-4.1-mini-2025-04-14
+71076692,1,PHA production from biomass is a bioplastic process (rule 1: polymer production),d68832c374,gpt-4.1-mini-2025-04-14
+69572158,1,bio-based polyester resin is a bio-based polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+74191507,1,"the invention involves polyhydroxyalkanoate (PHA) oligomers, a biodegradable polymer, used in a composition (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67539283,0,biocompatible and/or resorbable polymer mentioned but no specific bioplastic polymer or biodegradability claim,d68832c374,gpt-4.1-mini-2025-04-14
+75539400,1,"PEF is a bio-based polyester, so this invention about synthesizing PEF is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+76325464,1,"the invention is about preparing lactide copolymers, which are bio-based polymers used as bioplastics (Rule 1: bio-based polymers and their preparation)",d68832c374,gpt-4.1-mini-2025-04-14
+73040010,0,"The invention is about a biobased material resembling leather, not a plastic or bioplastic polymer (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+72560658,0,"The invention is about a collagen-based biomaterial with living cells, not a bio-based or biodegradable plastic (rule on natural biomaterials in medicine)",d68832c374,gpt-4.1-mini-2025-04-14
+77821778,1,"The invention involves biodegradable polymer nanoparticles such as PLGA, PLA, PCL used as a medical device (Rule 3 and 4)",d68832c374,gpt-4.1-mini-2025-04-14
+70978230,1,"The invention is about degradable copolymers prepared by polymerization, matching rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+69414093,1,cellulose acetate composition with biodegradable properties is a bio-based or biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+70549813,1,"particles containing cellulose acetate with biodegradability claimed, a modified natural polymer (Rule 1 and borderline case for modified natural polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+69524796,1,cellulose acetate is a bio-based polymer with biodegradability as stated in the abstract,d68832c374,gpt-4.1-mini-2025-04-14
+69525420,1,cellulose acetate composition with excellent biodegradability is a bio-based biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+76329937,1,cellulose acetate with claimed biodegradability is a bio-based biodegradable polymer,d68832c374,gpt-4.1-mini-2025-04-14
+74101061,1,cellulose acetate is a bio-based polymer used as a plastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+70283855,1,"granular material contains polylactic acid, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+70853518,0,polyester polyol and polyurethane described without indication of bio-based or biodegradable polymer (rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+67549373,1,cellulose acetate particles are biodegradable polymer particles (Rule 1: biodegradable polymer material),d68832c374,gpt-4.1-mini-2025-04-14
+71070042,1,biodegradable coating made of PLA and PHA on granulates (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+67108120,1,"The invention is about biodegradable polymer articles made from polyhydroxyalkanoates, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+77398659,1,"biodegradable polymer composition including PHA, PBS, PBAT, PCL, PLA as per rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+71083703,1,PHA terpolymers are biodegradable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+71070043,1,biodegradable polymer coating made of polyhydroxy alkanoates (PHA) is a bioplastic as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+68425344,1,biodegradable polymer coating including polyhydroxyalkanoates on a fiber substrate (Rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+67997675,1,"the invention is about biodegradable coatings based on PHA dispersions, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67846621,0,The abstract does not specify bio-based or biodegradable polymers clearly; cellulose acylate and polyester resin are not confirmed bioplastics here,d68832c374,gpt-4.1-mini-2025-04-14
+67846511,1,"composition includes poly(lactic acid), a bio-based polymer, applying rule 1 for bio-based polymers",d68832c374,gpt-4.1-mini-2025-04-14
+74587146,1,biodegradable cellulose acetate composition formed into articles (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72666506,0,"the invention is about syngas production and chemicals including cellulose esters, but not specifically about bioplastic polymers or articles themselves",d68832c374,gpt-4.1-mini-2025-04-14
+69586904,1,containers made with biodegradable cellulose ester fibers as a plastic-like material,d68832c374,gpt-4.1-mini-2025-04-14
+72521725,1,biodegradable plastic-like material with cellulose esters and pores promoting biodegradability,d68832c374,gpt-4.1-mini-2025-04-14
+69584360,1,"the invention is about compostable articles made with cellulose esters, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+72560369,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+79024275,0,The invention is about surgical sutures but does not specify resorbable or bio-based polymers,d68832c374,gpt-4.1-mini-2025-04-14
+75904985,1,"The invention is about producing a glycolide/L-lactide copolymer (PLGA), a biodegradable polymer (Rule 1 and Extra rule 3)",d68832c374,gpt-4.1-mini-2025-04-14
+72560368,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+68696492,1,"poly(p-dioxanone) is an absorbable (biodegradable) polymer, so the invention about its polymerization process is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+76444482,0,"the invention is about a sealing system using synthetic matrices and adhesives, not about bioplastics (Rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+73154193,0,No mention of bioplastic materials or polymers in the title or abstract,d68832c374,gpt-4.1-mini-2025-04-14
+68985930,1,medical devices made of resorbable polymers (glycolide and lactide copolymers) are bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+72560374,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+68839035,1,medical devices made of resorbable polymers are bioplastics (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72560363,1,medical devices made of resorbable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+78824063,0,"The suture uses PDS and VICRYL, which are not specified as bio-based or biodegradable polymers in the abstract; no bioplastic polymer is named.",d68832c374,gpt-4.1-mini-2025-04-14
+74066385,0,method for evaluating monomer purity without specifying bioplastic monomers or polymerization of bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+72560378,1,medical device made of resorbable polymer (bioabsorbable polymer),d68832c374,gpt-4.1-mini-2025-04-14
+72560375,1,medical devices made of resorbable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+68542694,1,medical device made of resorbable polymers (glycolide/lactide copolymer sutures),d68832c374,gpt-4.1-mini-2025-04-14
+72560373,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72560376,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+73358171,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+67844311,1,cellulose acylate is a modified natural polymer used as a plastic (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+69527046,0,The invention is about a resin composition with biomass-derived carbon atoms but does not specify a bio-based or biodegradable polymer as the main focus,d68832c374,gpt-4.1-mini-2025-04-14
+67846551,1,"the composition includes poly(lactic acid) and polyhydroxyalkanoate, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+69949880,0,no mention of bio-based or biodegradable polymer; invention is about manufacturing a transdermal absorption sheet without specifying bioplastic material,d68832c374,gpt-4.1-mini-2025-04-14
+71514978,0,no mention of bio-based or biodegradable polymer; invention about microneedle manufacturing method only,d68832c374,gpt-4.1-mini-2025-04-14
+69624159,1,biodegradable resin used as plastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+69950473,1,"the polymer film includes polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67066991,0,polyester polymer mentioned but no indication of bio-based or biodegradable plastic (Rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+78822335,1,the resin particles contain a biodegradable resin as stated in the abstract,d68832c374,gpt-4.1-mini-2025-04-14
+78820763,1,Resin particles contain a biodegradable resin as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+78820796,1,the resin particle contains a biodegradable resin as the mother particle (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75746191,1,"biodegradable resin particle with layers, matching rule for biodegradable polymers and their compositions",d68832c374,gpt-4.1-mini-2025-04-14
+72290805,1,"2,5-furandicarboxylate units (FDCA) are monomers for bio-based polyesters, rule on monomers whose main use is a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+73857142,1,"the polyester comprising 2,5-furandicarboxylate units is a bio-based polymer monomer (FDCA) used for bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+73543144,1,"polyester comprising alkylene 2,5-furandicarboxylate units is a bio-based polymer (PEF), rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+69411145,1,"2,5-furandicarboxylic acid (FDCA) is a monomer used for bioplastics (Rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+69411143,1,FDCA is a monomer whose main use is a bioplastic (rule: borderline cases),d68832c374,gpt-4.1-mini-2025-04-14
+77491018,1,"the invention is about producing polyester from 2,5-furandicarboxylic acid, a monomer used for bio-based plastics (rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+68470245,1,"poly(alkylene-2,5-furandicarboxylate) is a bio-based polyester (PEF), rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+69411144,1,FDCA is a monomer whose main use is a bioplastic (rule: borderline cases),d68832c374,gpt-4.1-mini-2025-04-14
+78744269,1,medical device made of resorbable (bioabsorbable) polymer as per rule 3 and 4,d68832c374,gpt-4.1-mini-2025-04-14
+76218600,1,medical device made of resorbable (bioabsorbable) polymers is about bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+77771093,1,"the material contains polyglycolide, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74862730,0,biodegradable metal or bioabsorbable material in medical device but no polymer specified (rule on degradable metals),d68832c374,gpt-4.1-mini-2025-04-14
+74563359,1,medical device made of resorbable polymer (bioabsorbable material) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+69666221,1,medical device made of resorbable polymer (absorbable suture),d68832c374,gpt-4.1-mini-2025-04-14
+76312812,1,medical device made of resorbable polymers (bioabsorbable material),d68832c374,gpt-4.1-mini-2025-04-14
+70904492,1,medical device made of resorbable polymers (polyglycolide) as per rule 3 and 4,d68832c374,gpt-4.1-mini-2025-04-14
+74531031,1,bioabsorbable nonwoven fabric used as a tissue reinforcement material (rule on medical devices made of resorbable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+75688587,1,"the invention is about an artificial blood vessel made of bioabsorbable (biodegradable) polymer materials, matching rule 3 and medical devices made of resorbable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+67303669,1,medical device made of resorbable polymer (PLA/PCL copolymer) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+74227005,1,medical device made of resorbable polymers (bioabsorbable material) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+73837781,1,medical device made of resorbable polymer as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+77662136,1,medical device made of resorbable polymer polyglycolide (PGA),d68832c374,gpt-4.1-mini-2025-04-14
+74663427,1,"the substrate and filament are made of bioabsorbable (resorbable) material, matching medical devices made of resorbable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+66750987,0,"the invention is about cartilage tissue production on bioabsorbable materials, not about bioplastics themselves",d68832c374,gpt-4.1-mini-2025-04-14
+76541730,1,"the artificial blood vessel uses bioabsorbable material layers, matching rule for medical devices made of resorbable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+74574567,1,medical device made of resorbable polymer (bioabsorbable material),d68832c374,gpt-4.1-mini-2025-04-14
+73453015,1,Medical device made of resorbable polymer (bioabsorbable suture) per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+75620019,0,No mention of bio-based or biodegradable polymers; coating system is not specified as bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+68698782,1,PHA production by microorganism is a bioplastic polymer production process,d68832c374,gpt-4.1-mini-2025-04-14
+74101013,1,"poly(3-hydroxyalkanoate) is a biodegradable polymer, so the foam particle made from it is a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+77291720,1,PHA production method is about a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+77078833,1,biodegradable polyester solution containing PHA copolymer (poly(3-hydroxybutyrate-co-3-hydroxyhexanoate)) is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+79282791,1,PHA is a biodegradable polymer and the invention is about producing a PHA sheet (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75716342,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+76754787,1,"The invention is about an aliphatic polyester resin composition containing biodegradable poly(3-hydroxyalkanoate), which is a biodegradable polymer (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+67301317,1,"PHA synthase mutant for producing polyhydroxyalkanoic acid, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+72609309,1,polyhydroxy alkanoate resin is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+76311833,1,poly(3-hydroxybutyrate) is a biodegradable polymer and the invention is about a resin tube made from it,d68832c374,gpt-4.1-mini-2025-04-14
+77917248,1,composition includes biodegradable polyester-based resin and polyhydroxy butyrate resin (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+74866473,1,PHA production by transformed microorganism is a bioplastic polymer production process,d68832c374,gpt-4.1-mini-2025-04-14
+67301427,1,PHA copolymer production by microorganism is a bioplastic polymer production (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75165978,1,PHA is a biodegradable polymer and the invention is about producing it,d68832c374,gpt-4.1-mini-2025-04-14
+75980548,1,"poly(3-hydroxybutyrate) is a biodegradable polymer, so the laminate containing it is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+68842912,1,"PHA synthase enzyme for producing polyhydroxyalkanoic acid, a biodegradable polymer (Rule 3)",d68832c374,gpt-4.1-mini-2025-04-14
+73652222,0,"biodegradable polysaccharide used as additive in drilling fluid, not a plastic material or polymer product",d68832c374,gpt-4.1-mini-2025-04-14
+77770814,1,PHA (polyhydroxybutyric acid) is a biodegradable polymer and the invention is about its production process,d68832c374,gpt-4.1-mini-2025-04-14
+74210587,1,"poly(3-hydroxybutyrate) resin is a biodegradable polymer (PHA), rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+69995908,1,"contains polyhydroxyalkanoate, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+72609197,1,"poly(3-hydroxybutyrate) is a biodegradable polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+68842147,1,"the resin material contains polyhydroxyalkanoate, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74061778,1,"the invention involves a molded body with a resin layer containing poly(3-hydroxyalkanoate), a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+78083796,1,poly(3-hydroxybutyrate) is a biodegradable polymer and the invention is about a resin tube made from it,d68832c374,gpt-4.1-mini-2025-04-14
+72277934,1,polyhydroxyalkanoate fiber is a biodegradable polymer fiber (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+79315382,1,poly(3-hydroxyalkanoate) resin is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+70731471,1,PHA is a biodegradable polymer and the invention is about producing its dispersion (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75980555,1,"the invention is about a multilayer body containing poly(3-hydroxybutyrate) and polybutylene succinate adipate, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+73458103,1,contains bio-based and biodegradable polymers PLA and PHA as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+78845957,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+74210852,1,"poly(3-hydroxybutyrate) is a biodegradable polymer, so the method to manufacture its melt-processing composition is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+77892069,1,composition contains biodegradable polyester resin and starch material as bioplastic components,d68832c374,gpt-4.1-mini-2025-04-14
+77491522,0,"The invention is about producing long-chain fatty acids, not bioplastic polymers or materials (rule: chemicals with mainly non-plastic uses).",d68832c374,gpt-4.1-mini-2025-04-14
+75716235,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+78022846,1,PHA copolymer mixture production is about biodegradable bioplastics (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72239392,1,PHA production by transformed microorganisms is about producing a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+66974491,1,PHA is a biodegradable polymer and the invention is about producing PHA dispersions (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+67395369,1,"poly(3-hydroxyalkanoate) is a biodegradable polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+69952103,1,"the resin composition contains polylactic acid and polyester copolymers of hydroxycarboxylic acids, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+77614247,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+68538628,1,"The invention is about a nanofiber made of biodegradable polyester, applying rule 1 for biodegradable polymers and their compositions.",d68832c374,gpt-4.1-mini-2025-04-14
+75157081,1,"contains polyhydroxybutyrate and polybutylene succinate, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67306082,1,polyhydroxyalkanoate is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+77058182,1,PHA fermentation is a bioplastic production process (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72264446,1,"The invention is about a production method of biodegradable plastics such as polyhydroxyalkanoate (PHA), which is a bio-based biodegradable polymer.",d68832c374,gpt-4.1-mini-2025-04-14
+66997994,1,biodegradable aliphatic-aromatic copolyester composition with starch as per rule on biodegradable polymers and aliphatic-aromatic polyesters,d68832c374,gpt-4.1-mini-2025-04-14
+67225868,1,"the invention is about a polylactic acid (PLA) 3D printing material, which is a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+79029479,1,"the polymer is bio-based from 2,5-furandicarboxylic acid, a bio-based monomer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+78683692,0,"The invention is about a semi-aromatic polyester with no indication it is biodegradable or bio-based, so it is not a bioplastic.",d68832c374,gpt-4.1-mini-2025-04-14
+79236106,0,"The invention is about a liquid crystal polyester with aromatic rings, not a bio-based or biodegradable polymer as per the rules.",d68832c374,gpt-4.1-mini-2025-04-14
+78588156,1,semi-aromatic polyesters are biodegradable polymers as per rule 5,d68832c374,gpt-4.1-mini-2025-04-14
+67148278,1,"the invention is about a polylactic acid (PLA) composite material, which is a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+78915349,0,"polyamide resin is a fossil, non-degradable plastic",d68832c374,gpt-4.1-mini-2025-04-14
+75695620,1,"the invention is about an alloy containing PBAT, a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+68774127,1,"the invention is about polylactic acid resin and its preparation, which is a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+75598674,1,"contains poly(butylene adipate-co-terephthalate), a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+67615697,1,"block copolymer biodegradable with mechanical properties, matching rule for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+74883070,1,"The invention is about a biopolymer composition and bioplastic using a copolymer resin of lactic acid, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+75466753,0,the invention is about an optical laminate with polysiloxane and polycaprolactone polyol but does not claim a bioplastic material or plastic article (rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+67614096,1,"the invention is about producing a terpolymer from hydroxy acids, which are bioplastic monomers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67259634,1,method for preparing a biodegradable polymer composition including PLA and PHA (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+71521726,0,polyalkylene carbonate is not listed as a bio-based or biodegradable polymer in the rules,d68832c374,gpt-4.1-mini-2025-04-14
+73429546,1,"block copolymer includes polylactic acid and poly(3-hydroxypropionate), both biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+67105170,1,PHA is a biodegradable polymer and the invention relates to its production and adhesive composition (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+67143848,1,The invention is about a biodegradable lactic acid-based polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72883924,1,"the invention is about preparing a block copolymer involving lactide and poly(3-hydroxypropionate), both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+72608615,1,"the invention is about preparing a block copolymer including polylactide and poly(3-hydroxypropionate), both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67512457,1,polymer comprising 2-hydroxybutyrate and 3-hydroxybutyrate used as biodegradable bioplastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75469755,1,"poly(3-hydroxypropionate) is a bio-based biodegradable polymer, rule 1 on bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+72883947,1,"the invention is about a triblock copolymer including poly(3-hydroxypropionate) and polylactide blocks, both biodegradable polymers (Rule 1 bioplastic polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+72608622,1,"triblock copolymer includes poly(3-hydroxypropionate) and polylactide blocks, both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74088769,1,"The invention is about a biodegradable copolymer including lactate and hydroxybutyrate units, which are bio-based and biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+75177426,1,"the invention is about a polylactic acid resin composition, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67624952,1,"The invention is about preparing polylactic acid (PLA), a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+68534956,0,"The invention is about a hard coating film made from epoxy polysiloxane resin, not a bio-based or biodegradable polymer.",d68832c374,gpt-4.1-mini-2025-04-14
+70677951,0,"The invention is about a hard coating laminate with siloxane resin and elastomeric polymer, no bio-based or biodegradable polymer mentioned",d68832c374,gpt-4.1-mini-2025-04-14
+71102629,1,"The invention is about a composite containing polylactic acid (PLA), a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+73397984,1,"the invention is about polylactide (PLA), a bioplastic, and its monomer analysis (Rule 3)",d68832c374,gpt-4.1-mini-2025-04-14
+74866696,1,"The invention involves preparing a block copolymer including polylactide and poly(3-hydroxypropionate), both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+73554103,1,medical device made of resorbable polymers (PLA/PLGA microspheres),d68832c374,gpt-4.1-mini-2025-04-14
+67908345,1,"the invention is about biosynthesis of a block copolymer P(3HP-b-LA), a bio-based biodegradable polymer (PHA-related), matching rule 1 for bio-based biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+77079556,1,"the invention is about a resin including polylactide, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67065547,1,method for manufacturing a biodegradable polymer composition using PLA and PHA (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75743728,1,"The invention is about a biodegradable block copolymer including lactic acid polymer units, which is a bioplastic (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+77315022,1,"The invention is about a biodegradable block copolymer including lactic acid polymer, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+73497842,1,"PHAs are biodegradable polymers, so a composition comprising PHA copolymers is about bioplastics (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+73497840,1,"the invention is about polyhydroxyalkanoate (PHA) copolymers, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+76845363,1,"The invention involves polyhydroxyalkanoate (PHA), a biodegradable polymer, in a cosmetic composition (Rule 1: biodegradable polymer used as material).",d68832c374,gpt-4.1-mini-2025-04-14
+74205895,1,PHA copolymers are biodegradable polymers used as bioplastics (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+73014593,1,"composition includes polyhydroxyalkanoate, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+79032939,1,PHA is a biodegradable polymer used in the composition (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75278423,1,"the article is made of at least 50% biodegradable polymer such as polyhydroxyalkanoates (PHA), matching rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+78676632,1,biodegradable polymer resin for container closure (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+71070024,1,"The invention is about manufacturing drink straws made from PHA, a biodegradable polymer (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+78617464,1,the invention is about a preform made of a biodegradable polymer for containers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+78676631,1,"biodegradable polymer container and resin described, matching rule 1 for biodegradable polymers and articles",d68832c374,gpt-4.1-mini-2025-04-14
+72715809,1,contains aliphatic polyester-based resin which is biodegradable (rule on aliphatic polyesters),d68832c374,gpt-4.1-mini-2025-04-14
+73045188,1,"The invention is about a sheet made of biodegradable resins and a biodegradable gas barrier layer, matching rule 1 for biodegradable polymers and articles made of them.",d68832c374,gpt-4.1-mini-2025-04-14
+67306994,1,"the invention is about a laminate using polylactic acid-based resin, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+72714107,1,"the invention is about a polylactic acid-based resin composition and sheet, which is a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+68061999,1,"the invention is about a biodegradable laminate containing aliphatic-polyester-based resin and polyhydroxyalkanoate (PHA), which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+76430647,1,"The invention involves a film-like article containing polylactic acid-based resin, a bio-based polymer, as a principal component (Rule 1: bio-based polymer composition).",d68832c374,gpt-4.1-mini-2025-04-14
+75712243,1,"contains aliphatic polyester-based resin and aliphatic-aromatic polyester-based resin, which are biodegradable polymers (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+72262392,1,"The invention is about a film made of polylactic acid-based bioplastic, matching rule 1 for bio-based polymers and articles made from them.",d68832c374,gpt-4.1-mini-2025-04-14
+68277858,1,"the invention is about a molding made from aliphatic polyester-based resin and polyhydroxyalkanoate, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+68170511,1,"The invention is about a resin composition containing an aliphatic polyester-based biodegradable resin blended with coffee chaff, which improves biodegradability (rule 1 and 5).",d68832c374,gpt-4.1-mini-2025-04-14
+70905710,1,"the polyester contains 2,5-furandicarboxylic acid, a bio-based monomer used in bioplastics (PEF)",d68832c374,gpt-4.1-mini-2025-04-14
+76311832,1,"The invention is about a degradation promoter for biodegradable resins including aliphatic polyester and aliphatic-aromatic polyester resins, which are biodegradable polymers (rule 1 and extra rule 5).",d68832c374,gpt-4.1-mini-2025-04-14
+68338280,1,biodegradable resin layers in laminate indicate a bioplastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+75269948,1,film made of biodegradable aliphatic polyester and polyhydroxyalkanoate (PHA) per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+71992274,1,"The invention is about a tubular body made of biodegradable aliphatic polyester resin and polyhydroxyalkanoate, which are bioplastics (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+78707921,0,"EVOH is a fossil, non-degradable plastic",d68832c374,gpt-4.1-mini-2025-04-14
+79316312,1,"polyethylene furanoate (PEF) is a bio-based polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+69231130,1,"the polyester layer contains a structural unit derived from 2,5-furandicarboxylic acid (FDCA), a monomer used in bio-based plastics",d68832c374,gpt-4.1-mini-2025-04-14
+77928489,1,"contains a biodegradable polyester and PVA-based resin with water solubility, matching bio-based or biodegradable polymer criteria",d68832c374,gpt-4.1-mini-2025-04-14
+76130540,0,polyvinyl alcohol-based resin is not a bio-based or biodegradable polymer as defined,d68832c374,gpt-4.1-mini-2025-04-14
+78744662,1,biodegradable polyester-based resin composition with specified structural units (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+69951377,1,"contains polylactic acid and acid-modified aliphatic polyester resin, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+68058208,1,"contains polyhydroxyalkanoate (PHA) and aliphatic polyester-based resin, both biodegradable polymers (rule 1 and 5)",d68832c374,gpt-4.1-mini-2025-04-14
+77291810,1,aliphatic-aromatic polyesters like PBST are biodegradable polymers (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+77927906,1,biodegradable resin composition with polyester resin and claimed biodegradability (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+67907652,0,polyester resin described without specifying bio-based or biodegradable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+74867047,1,biodegradable resin sheet with biodegradable resin layers as material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72667797,1,the invention is about a molded article containing an aliphatic polyester-based resin with biodegradability (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+77929197,1,biodegradable resin composition with polysaccharides as polymer components (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+76575884,1,"the invention is about a degradation accelerator for biodegradable resins including aliphatic polyester and aliphatic-aromatic polyester resins, which are biodegradable polymers (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+72752345,1,"The invention is about a biodegradable top membrane made of polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+78086206,1,"The invention is about a container made of PHA, a biodegradable polymer (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+78414225,1,the innermost polymeric layer is a biodegradable polymer layer in a capsule liner (rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+71842556,0,"The invention is about a compostable multilayer pod with paper and polymer layers, but the polymer type is not specified as bio-based or biodegradable plastic (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+73543148,1,packaging includes a bioplastic layer as the material of the key part,d68832c374,gpt-4.1-mini-2025-04-14
+77774692,1,"capsule made from compostable cellulose-based multilayered sheet material, a bio-based biodegradable plastic-like material",d68832c374,gpt-4.1-mini-2025-04-14
+78134724,1,"The container is made of biodegradable plastic comprising PHA, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+70804877,1,"the invention is about a compostable pod made of biodegradable material, matching rule 1 for articles whose material is the point",d68832c374,gpt-4.1-mini-2025-04-14
+73029918,0,"The invention is about a compostable container but does not specify bio-based or biodegradable polymers as the material, so it is not clearly a bioplastic (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+78134746,1,"the film layer B comprises aliphatic and aliphatic-aromatic polyesters, which are biodegradable polymers (rule on aliphatic-aromatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+77155597,0,"machinery for manufacturing biodegradable paper-based material, no bioplastic polymer as main material (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+77910584,1,"the preform is made in PHA, a biodegradable polymer (rule 1 bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+72474144,1,"The capsule's filter and retention layers are made of biodegradable material, indicating a bioplastic component (rule 1: biodegradable plastic-like material).",d68832c374,gpt-4.1-mini-2025-04-14
+77595269,1,polyhydroxyalcanoate (PHA) resin is a biodegradable polymer used as bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+72381031,1,biodegradable lining inside the cellulose-based container element indicates a bioplastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+71833108,1,"The invention is about a rigid biodegradable food container made with PHA, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+72340219,1,"The capsule body and opening device are made of a biodegradable material, making it a biodegradable plastic article (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74875214,1,film made of aliphatic-aromatic biodegradable polyester (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+67875886,1,"the invention is about a biodegradable aliphatic-aromatic polyester film, which is a biodegradable polymer (rule on aliphatic-aromatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+72086986,1,biodegradable aliphatic-aromatic polyester for packaging films (rule: biodegradable aliphatic-aromatic polyester is bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+69105992,1,film comprising a biodegradable layer of polyhydroxyalkanoate and aliphatic-aromatic polyester (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+70295624,1,FDCA is a monomer whose main use is a bioplastic (rule: borderline cases),d68832c374,gpt-4.1-mini-2025-04-14
+72801787,1,"the film is made of a biodegradable polyester, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+70228584,1,"polymeric composition includes polyhydroxy alkanoate and lactic acid polyester, which are biodegradable bioplastics (rule 1 and 5)",d68832c374,gpt-4.1-mini-2025-04-14
+72644792,1,process for reuse in polymerization of biodegradable polymeric composition comprising polyesters (Rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+78617370,1,PHA polymers are biodegradable bioplastics and the invention focuses on their recovery and production (rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+71111726,1,"composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1 and 5)",d68832c374,gpt-4.1-mini-2025-04-14
+75769690,1,biodegradable branched polyester polymer and process to make it (rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+72644715,0,"process produces chemical intermediates and saccharides, not bioplastic polymers or materials",d68832c374,gpt-4.1-mini-2025-04-14
+77465226,1,PHA polymers are biodegradable bioplastics and the invention is about their recovery and processing,d68832c374,gpt-4.1-mini-2025-04-14
+74104142,1,"the foamed sheet includes an aliphatic polyester resin, which is a biodegradable polymer (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+74125576,1,"the foamed sheet includes an aliphatic polyester resin, which is a biodegradable polymer (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+76730954,1,"the foamed body is made of polylactic acid resin, a biodegradable bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+70416471,1,"The invention is about a polylactic acid composition, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+78770524,1,"the foamed sheet is made of polylactic acid, a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+67693286,1,"the invention is about manufacturing particles with biodegradability, applying rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+72922155,1,aliphatic polyester resin is a biodegradable polymer (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+71143597,0,No mention of bio-based or biodegradable polymer or plastic material in the title or abstract,d68832c374,gpt-4.1-mini-2025-04-14
+77660363,1,"foam contains polylactic resin, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74672193,1,"the invention is about a foamed body made of polylactic acid resin, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+76920473,1,biodegradable polyester resin composition and related articles are bioplastics as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+78868329,1,"The invention is about a biodegradable polyester resin and its manufacturing method, matching the rule for biodegradable polymers and their processing.",d68832c374,gpt-4.1-mini-2025-04-14
+78868318,1,biodegradable polyester resin composition and biodegradable nonwoven fabric are bio-based or biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+78745029,1,biodegradable polyester resin composition and film are bio-based or biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+72474006,1,poly(butylene succinate) is a biodegradable polymer used in medical devices (rule 1 and medical devices made of resorbable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+75562871,1,"medical devices made of resorbable polymers (poly-4-hydroxybutyrate, polybutylene succinate) are bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+73746444,1,poly(butylene succinate) is a biodegradable polymer used in resorbable implants (rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+71099156,1,medical devices made of resorbable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+69947880,1,medical device made of resorbable polymer poly-4-hydroxybutyrate (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+68502058,1,medical devices made of resorbable polymers (poly-4-hydroxybutyrate) are bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+67138060,1,poly-4-hydroxybutyrate (P4HB) is a biodegradable polymer and the invention is about 3D printing methods for it,d68832c374,gpt-4.1-mini-2025-04-14
+74106202,1,"the implant uses poly-4-hydroxybutyrate and poly(butylene succinate), which are biodegradable polymers (rule 1 and 5)",d68832c374,gpt-4.1-mini-2025-04-14
+70847499,0,implant is absorbable but polymer type not specified; no clear bioplastic polymer mentioned,d68832c374,gpt-4.1-mini-2025-04-14
+78866565,1,"The invention is about a biodegradable composite fiber made of PLA resin, a bio-based and biodegradable polymer.",d68832c374,gpt-4.1-mini-2025-04-14
+77993529,1,"The invention is about a film containing polylactic acid and polyhydroxyalkanoate, both biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+77769174,1,biodegradable resin containing polylactic acid and biodegradable resin film described (Rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+77772116,0,No mention of bio-based or biodegradable polymer; focus is on mechanical structure of medical instrument,d68832c374,gpt-4.1-mini-2025-04-14
+76863693,0,"the invention is about a liquid crystal polyester resin with no indication it is bio-based or biodegradable (rule for fossil, non-degradable plastics)",d68832c374,gpt-4.1-mini-2025-04-14
+79168668,1,"the polyester copolymer is a copolymer of dilactide and ε-caprolactone, which are bio-based biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+67302344,0,"The invention is about polyolefin and polyester fibers, which are fossil-based plastics, not bio-based or biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+68058733,1,"biodegradable block copolymer including poly(hydroxyalkanoic acid), a known biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+68295290,1,"the invention is about a package made of poly(lactic acid)-based monofilaments, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+71084259,1,medical device made of resorbable polymer (bioabsorbable polyester),d68832c374,gpt-4.1-mini-2025-04-14
+74685852,0,"the invention is about liquid crystal polyester resin, not a bio-based or biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+71077356,1,medical device made of a bioabsorbable polyester (rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+73552228,1,"polymer composition contains polylactic acid and dilactide/epsilon-caprolactone copolymer, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+74685532,1,the invention is about a fiber structure made of a biodegradable polymer fiber (Rule 1 bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+77195395,1,brush handle made of biodegradable aliphatic polyester (Rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+77195366,1,PBS is a biodegradable polymer used as plastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+71163838,1,"the fabric contains polylactic acid (PLA), a biodegradable bio-based polymer, as per rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+78510965,1,"method for producing polylactide grafted polyvinyl alcohol-based resin, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+78004555,1,aliphatic-aromatic polyesters (PBAT type) are biodegradable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+78848184,1,"film containing polybutylene succinate-based resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+78890591,1,biodegradable resin composition including aliphatic polyester-based and aliphatic-aromatic polyester-based resins (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86898450,1,biodegradable polymeric fibers in a nonwoven fabric (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87001730,0,"the invention is about polymer processing additives for thermoplastic polymers, with no clear focus on bio-based or biodegradable plastics (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+84389253,0,"the invention is about polymer processing additives for thermoplastic polymers, not specifically bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+80322731,1,"film includes polylactic acid substrate, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+82846627,0,"bioplastic is only one option in a list for the porous sample collection media, not the focus of the invention",d68832c374,gpt-4.1-mini-2025-04-14
+82932442,0,no bio-based or biodegradable polymer is mentioned; focus is on bioactive glass particles in a nonwoven matrix,d68832c374,gpt-4.1-mini-2025-04-14
+80001597,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+84044885,1,biodegradable polymer composition with polylactide and aliphatic-aromatic polyesters (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+88965514,0,the invention is about a polyurethane foam system using biobased polyol but not about a bioplastic polymer or article itself,d68832c374,gpt-4.1-mini-2025-04-14
+83598365,1,"biodegradable polymer blend comprising aliphatic-aromatic polyesters, polyhydroxyalkanoates, polylactides, and polycaprolactone used for films and packaging (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+82492406,1,poly-4-hydroxybutyrate is a bio-based biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+84439847,1,"process for synthesis of polyesterols by ring-opening polymerisation of lactones, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88287555,1,"the blend includes thermoplastic starch and aliphatic or aliphatic-aromatic polyesters, which are biodegradable polymers (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+85410444,0,No bio-based or biodegradable polymer named; degradability claimed but polymer composition not matching known bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+85158897,0,"The invention is about copolymers used in detergents and fabric care, not specifically about bioplastics or biodegradable plastics.",d68832c374,gpt-4.1-mini-2025-04-14
+86007191,1,"The catheter is made of PHA, a biodegradable polymer, matching rule 1 for medical devices made of resorbable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+81328448,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+89958400,1,"The coating comprises a bioabsorbable polymer, a resorbable polymer used in medical devices (rule 1 and medical devices made of resorbable polymers).",d68832c374,gpt-4.1-mini-2025-04-14
+89896057,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81325607,1,"The invention involves a bioabsorbable polymer used as a material for a medical adjunct, matching rule for medical devices made of resorbable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+81260624,1,"the adjunct is made from a bioabsorbable polymer, a resorbable polymer used in medical devices",d68832c374,gpt-4.1-mini-2025-04-14
+81260652,1,"the adjunct is made from a bioabsorbable polymer, a resorbable polymer used in medical devices (rule 1 and medical devices made of resorbable polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+81491559,1,"the adjunct is made from a bioabsorbable polymer, a resorbable polymer used in medical devices",d68832c374,gpt-4.1-mini-2025-04-14
+81750612,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81855124,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81225614,1,medical device made of resorbable polymer (bioabsorbable polymer),d68832c374,gpt-4.1-mini-2025-04-14
+81225156,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81750437,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81326167,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+89533342,1,"medical composition comprising PHAs, a biodegradable polymer (rule 1 and medical devices made of resorbable polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+81384280,1,PHA is a biodegradable polymer and the invention relates to its composition and preparation method,d68832c374,gpt-4.1-mini-2025-04-14
+89706890,1,PHA is a biodegradable polymer and the invention is about its purification process,d68832c374,gpt-4.1-mini-2025-04-14
+82803340,1,biodegradable resin composition containing PHA resin and biodegradable films (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+84233862,1,PHA is a biodegradable polymer and the invention is about its dispersion and preparation method,d68832c374,gpt-4.1-mini-2025-04-14
+86903051,1,PHA producing microorganism and PHA production method relate to bioplastic polymer production,d68832c374,gpt-4.1-mini-2025-04-14
+89706861,1,polyhydroxyalkanoate (PHA) is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87884064,1,"composition comprising polylactic acid (PLA), a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84544676,1,"poly-4-hydroxybutyrate (P4HB) is a biodegradable polymer, rule 1 on bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86612561,0,"The invention is about a control method for plastic production including biodegradable plastics as an option, not about bioplastics themselves",d68832c374,gpt-4.1-mini-2025-04-14
+86761234,0,"the invention is about a production control method including biodegradable plastics as an option, not specifically about bioplastics (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+85412934,1,"the invention is about a molded article made with PHA, a biodegradable polymer (rule 1 bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+88194889,1,PHA extraction from biomass is a process to make bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+84924795,1,"PHA is a biodegradable polymer and the invention involves its use, applying rule 1 for biodegradable polymers and their processing",d68832c374,gpt-4.1-mini-2025-04-14
+84544665,1,"the invention involves polyhydroxyalkanoate (PHA), a biodegradable polymer, used to produce chemicals relevant to bioplastics (Rule 1 and 3)",d68832c374,gpt-4.1-mini-2025-04-14
+89381070,1,medical composition containing biodegradable polymer PHA used as a resorbable polymer (rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+81805176,1,"biodegradable coating composition based on PHA resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85512705,1,"composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85411382,1,"PHA resin is a biodegradable polymer, so the invention is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+88203143,1,PBS is a biodegradable polymer and the invention relates to its vaporization accelerator improving biodegradability,d68832c374,gpt-4.1-mini-2025-04-14
+86903175,1,PHA production method is about a biodegradable polymer (Rule 1: polymer production),d68832c374,gpt-4.1-mini-2025-04-14
+89025329,1,"composition includes polyhydroxyalkanoate, a biodegradable polymer (Rule 1 and 3)",d68832c374,gpt-4.1-mini-2025-04-14
+88194683,1,"composition includes amorphous PHA, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89849627,1,PHA is a biodegradable polymer and the invention is about producing PHA resin (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81801021,1,"The invention is about a biodegradable coating composition based on PHA resin, a known biodegradable polymer (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+81290962,1,biodegradable PHA polymer composition is a bioplastic as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+89618265,1,"binder contains polyhydroxyalkanoate (PHA), a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85087080,1,biodegradable multilayer film containing PHA resin as biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+89706923,1,"the invention is about a coating composition comprising polyhydroxyalkanoate (PHA), a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89025341,1,"The invention is about a biodegradable aqueous dispersion containing polyhydroxyalkanoate (PHA), a biodegradable polymer, and biodegradable articles made from it (Rule 1: biodegradable polymers and their compositions).",d68832c374,gpt-4.1-mini-2025-04-14
+89886811,1,"process to make or recover PHA, a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+89858468,1,"polyhydroxyalkanoate (PHA) is a biodegradable polymer, so the invention is about a bioplastic (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81787283,1,"contains polyhydroxyalkanoate (PHA) resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87578492,1,process to recycle biodegradable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+85412951,1,"composition contains PHA resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84537271,1,medical device made of resorbable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82786803,1,biodegradable polyester matrix including PLA and PCL used as a resorbable polymer device (Rule 1 and medical devices made of resorbable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+84331330,1,PHA is a biodegradable polymer and the invention is about preparing PHA films (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82694167,1,"the invention is about preparing degradable or biodegradable copolymers from thiocarbonyl lactide, a monomer related to bioplastics (Rule 1 and borderline case for monomers)",d68832c374,gpt-4.1-mini-2025-04-14
+82799904,0,"The invention is about ligands and catalysts for polymerisation, not the bioplastic polymer or its composition itself",d68832c374,gpt-4.1-mini-2025-04-14
+89191205,1,"biodegradable polymer particles are the main subject, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+81290237,1,cellulose acetate is a bio-based polymer used as a plastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88918907,1,composition contains a biodegradable polymer as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+87766253,1,"composition contains etherified wood flour grafted with ring-opening polymer of lactones, indicating bio-based or biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81290647,1,biodegradation accelerator specifically for biodegradable resin containing regenerated cellulose (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88101318,1,"biodegradable polymer particles are the main subject, matching rule 1 for biodegradable polymers and their compositions",d68832c374,gpt-4.1-mini-2025-04-14
+84425035,1,aliphatic polyester is a biodegradable polymer as per rule 5,d68832c374,gpt-4.1-mini-2025-04-14
+86902111,1,"biodegradable polymer is an aliphatic polyester, which is a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81289808,1,cellulose mixed fatty acid ester is a modified cellulose polymer used as a plastic material (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88505352,1,"composition includes cellulose acetate and is used to prepare biodegradable foam, matching rule for biodegradable polymers and articles",d68832c374,gpt-4.1-mini-2025-04-14
+87805445,1,biodegradable cellulose acetate compositions and articles (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+85804687,1,cellulose ester and starch bio-based polymers used as compostable plastic compositions,d68832c374,gpt-4.1-mini-2025-04-14
+83439023,0,"The polymers mentioned are polyurethane and copolyester polyether, which are not bio-based or biodegradable polymers as per the rules.",d68832c374,gpt-4.1-mini-2025-04-14
+84329323,1,"cellulose ester compositions with starch biofiller are bio-based and compostable, matching bio-based or biodegradable polymer criteria",d68832c374,gpt-4.1-mini-2025-04-14
+82846342,1,biodegradable cellulose acetate polymer and melt-formed articles made from it (bio-based or biodegradable polymer),d68832c374,gpt-4.1-mini-2025-04-14
+84330172,1,cellulose ester compositions with starch biofiller are bio-based polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87805444,1,"biodegradable foam article made from cellulose acetate, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83151684,1,biodegradable polymer composition and articles formed from it (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+84330727,1,cellulose ester compositions with starch biofiller and compostability indicate bio-based and biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+84602273,1,"biodegradable beads made from mixed cellulose esters, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+84329525,1,cellulose ester is a bio-based polymer and the composition shows improved degradation properties (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82846157,1,"composition includes biodegradable cellulose acetate foam, a bio-based and biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+88507027,1,cellulose acetate is a bio-based polymer used as a plastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86497520,0,No mention of bio-based or biodegradable polymers in the suture coating,d68832c374,gpt-4.1-mini-2025-04-14
+80857394,1,medical device made of resorbable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+85060625,0,polymer film is made of synthetic resins with no bio-based or biodegradable polymer mentioned,d68832c374,gpt-4.1-mini-2025-04-14
+85720623,1,cellulose acylate film with biodegradable polyester used as a plastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82159313,0,"The polymer is a liquid crystal polymer, which is not bio-based or biodegradable",d68832c374,gpt-4.1-mini-2025-04-14
+89617760,0,"the invention is about a radio wave absorber with magnetic and dielectric particles, no bioplastic polymer mentioned",d68832c374,gpt-4.1-mini-2025-04-14
+83397249,0,No mention of bio-based or biodegradable polymers in the abstract or title,d68832c374,gpt-4.1-mini-2025-04-14
+89191313,0,"no bio-based or biodegradable polymer mentioned, focus on inorganic particles and thermally conductive material",d68832c374,gpt-4.1-mini-2025-04-14
+89170346,1,"The invention is about a resin composition containing a biodegradable resin, matching rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+87544099,0,cellulosic particles are natural biomaterials but not modified or crosslinked as plastics (rule on natural biomaterials),d68832c374,gpt-4.1-mini-2025-04-14
+87521672,1,biodegradable cellulose particles with plastic-like coatings (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87521677,0,"The invention focuses on cellulose particles with additives, not on a bio-based or biodegradable plastic material itself (rule 0).",d68832c374,gpt-4.1-mini-2025-04-14
+86760488,1,"The resin molding contains polylactic acid (PLA), a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87544104,0,"natural biomaterial without modification or crosslinking, not a plastic material",d68832c374,gpt-4.1-mini-2025-04-14
+82058398,1,"2,5-furandicarboxylic acid (FDCA) is a monomer used for bioplastics (rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+82058495,1,"2,5-furandicarboxylic acid (FDCA) is a monomer used for bioplastics (Rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+82058254,1,"2,5-furandicarboxylic acid (FDCA) is a monomer used for bioplastics (Rule 1, borderline case monomer)",d68832c374,gpt-4.1-mini-2025-04-14
+82058463,1,"2,5-furandicarboxylic acid (FDCA) is a monomer used for bioplastics (Rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+84043880,1,"poly(ethylene 2,5-furandicarboxylate) (PEF) is a bio-based polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+83438734,1,"2,5-furandicarboxylic acid (FDCA) is a monomer used for bioplastics (Rule: monomer whose main use is a bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+84527132,1,"the invention uses a bioabsorbable material as a scaffold fiber structure, which is a resorbable polymer (rule on medical devices made of resorbable polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+80349719,1,Medical device made of resorbable polymer (bioabsorbable surgical suture),d68832c374,gpt-4.1-mini-2025-04-14
+82941706,1,medical device made of resorbable polymer (polyglycolide) is a bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+85118192,1,bioabsorbable nonwoven fabric used as a tissue reinforcement material (medical device made of resorbable polymer),d68832c374,gpt-4.1-mini-2025-04-14
+89029110,1,medical device made of resorbable polymer PLA/PLGA (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83851059,1,medical device made of resorbable polymer polyglycolide (PGA) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+86335995,1,medical device made of resorbable polymer PLA as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+85508784,1,"the nonwoven fabric contains bioabsorbable material, which is a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81945749,1,medical device made of resorbable polymers (PLA/PLGA/PCL) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+82457189,1,medical device made of resorbable polymer (PLA/PCL copolymer) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+85157104,1,bioabsorbable polymer matrix in particles for medical use fits rule on medical devices made of resorbable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+86540325,1,"biodegradable polymer composition and article described, matching rule 1 for biodegradable polymers and their compositions",d68832c374,gpt-4.1-mini-2025-04-14
+85240547,1,PHA production method is about a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88834955,1,"composition contains poly(3-hydroxyalkanoate)-based resin and polycaprolactone, both biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+87564360,1,"The invention is about a biodegradable laminate containing poly(3-hydroxyalkanoate)-based resin, a known biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+86335884,1,"the sealant layer contains polyhydroxyalkanoate resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+82548203,1,"the invention is about producing molded articles containing P3HB-based resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84328537,1,"the invention is about a biodegradable laminate with a P3HA-based resin layer, which is a bioplastic polymer",d68832c374,gpt-4.1-mini-2025-04-14
+81383700,1,PHB copolymer is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+87348695,1,"the invention is about a modified aliphatic polyester resin including poly(3-hydroxyalkanoate), which is a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+88201479,1,polyhydroxyalkanoate resin is a biodegradable polymer (Rule 1 bioplastic) and crosslinked resin particles are solid devices (Extra rule 2),d68832c374,gpt-4.1-mini-2025-04-14
+81706834,1,"polyhydroxyalkanoate (PHA) is a biodegradable polymer, so the resin composition is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88201542,1,"poly(3-hydroxybutylate) is a PHA biodegradable polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+81126888,1,poly(3-hydroxyalkanoate) resin is a biodegradable bioplastic polymer,d68832c374,gpt-4.1-mini-2025-04-14
+86902400,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+89848821,1,PHA is a biodegradable polymer and the invention is about producing it (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87936762,1,the invention uses a biodegradable thermoplastic resin in the mask filter layer,d68832c374,gpt-4.1-mini-2025-04-14
+83722253,1,poly(3-hydroxybutyrate-co-3-hydroxyhexanoate) is a biodegradable polymer (PHA) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+81208088,1,PHA production method is about a biodegradable polymer (Rule 1: polymerisation of PHA),d68832c374,gpt-4.1-mini-2025-04-14
+83546276,0,"the invention is about water recycling from PHA production wastewater, not about bioplastic material or processing",d68832c374,gpt-4.1-mini-2025-04-14
+86730330,1,"the invention is about a melt-blown nonwoven fabric made of poly(3-hydroxyalkanoate)-based resin, a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+81755740,1,PHA production method is about a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83461767,1,"the invention relates to producing a biodegradable polymer by culturing microorganisms, matching rule 1 for bioplastic polymer production",d68832c374,gpt-4.1-mini-2025-04-14
+87552561,1,PHA is a biodegradable polymer and the invention is about PHA powder and its production (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81126886,1,"contains poly(3-hydroxyalkanoate)-based resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80632124,1,poly(3-hydroxyalkanoate) is a biodegradable polymer and the invention is about producing its foam particles (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86396887,1,"the film is made of poly(3-hydroxybutyrate), a biodegradable bioplastic polymer",d68832c374,gpt-4.1-mini-2025-04-14
+87348657,1,"the invention concerns modification of biodegradable aliphatic or aliphatic-aromatic polyesters including PLA, PHA, PBS, PBAT, and PCL (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+86335887,1,PHA production from microorganisms is a bioplastic process (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+89849352,1,PHA is a biodegradable polymer and the invention is about producing PHA (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88201481,1,"contains polyhydroxyalkanoate resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88288018,1,"biodegradable polyester solution containing polyhydroxyalkanoate resin (PHA), a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+80846614,1,poly(3-hydroxyalkanoate) resin is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82272979,1,"contains poly(3-hydroxyalkanoate)-based copolymer resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88201492,1,"contains polyhydroxyalkanoate resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+79555366,1,"aliphatic polyester-based resin composition containing poly(3-hydroxyalkanoate), a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+83847072,1,"poly(3-hydroxyalkanoate) is a biodegradable polymer, so the invention is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+82740619,0,"no mention of bioplastic materials or polymers, only a culture device with sensors",d68832c374,gpt-4.1-mini-2025-04-14
+83397113,1,"the invention is about multifilaments containing poly(3-hydroxyalkanoate) and polycaprolactone, both biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+87546132,1,biodegradable resin as main component in thermoplastic resin layers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+84442454,1,contains poly(3-hydroxyalkanoate)-based resin and biodegradable polyesters (Rule 1 and Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+83464287,1,"the invention is about manufacturing biodegradable resin particles, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+88100507,1,PHA is a biodegradable polymer and the invention is about producing its aqueous suspension (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88201062,1,"The invention is about P3HA-based resin foam particles, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85506409,1,"PHA is a biodegradable polymer, so producing PHA is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84527519,1,"contains polyhydroxyalkanoate resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+79553022,1,"the resin tube is made of poly(3-hydroxyalkanoate), a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+87474570,1,"The invention is about a biodegradable film containing a poly(3-hydroxybutyrate)-based resin, which is a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89941567,1,"the resin layer contains polyhydroxyalkanoate resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80846630,1,poly(3-hydroxyalkanoate) resin is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87546125,1,biodegradable resin as main component of thermoplastic resin layers in laminate (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80353181,1,"the invention is about a resin film made of poly(3-hydroxyalkanoate), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85239523,1,poly (3-hydroxyalkanoate)-based resin is a biodegradable polymer (PHA) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+86902279,1,PHA is a biodegradable polymer and the invention is about its production method,d68832c374,gpt-4.1-mini-2025-04-14
+85780756,1,"production method of poly(3-hydroxyalkanoate), a biodegradable polymer (Rule 1 and 3)",d68832c374,gpt-4.1-mini-2025-04-14
+89620450,1,PHA is a biodegradable polymer and the invention is about its production process (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88200510,1,"the invention is about aliphatic polyester-based foam particles from poly(3-hydroxyalkanoate), a biodegradable polymer (rule 1 and 5)",d68832c374,gpt-4.1-mini-2025-04-14
+87518145,1,"PHA is a biodegradable polymer and the invention is about producing PHA cake, a bioplastic material (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80396766,1,"PLA resin is a bio-based biodegradable polymer, and the invention is about a PLA alloy material (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+86551776,1,aliphatic-aromatic polyesters are biodegradable polymers according to the extra rules,d68832c374,gpt-4.1-mini-2025-04-14
+85766602,1,biodegradable polyester composition and its use for degradable bags (Rule 1 and Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+85481562,1,"the invention relates to a semi-aromatic polyether ester containing aliphatic dicarboxylic acid units, which are biodegradable polymers (rule on aliphatic-aromatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+85418036,1,biodegradable aliphatic polyester is a biodegradable polymer (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+86078236,1,"semi-aromatic polyester compatible with polylactic acid, an aliphatic-aromatic polyester which is biodegradable (rule on aliphatic-aromatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+82763586,1,bio-based polyamide using bio-based pentamethylene diamine and bio-based acids (furandicarboxylic acid) is a bio-based polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83614012,0,"the invention is about liquid crystal polymers, which are not bio-based or biodegradable plastics",d68832c374,gpt-4.1-mini-2025-04-14
+85481490,1,"the polyester described is based on succinic acid and 1,4-butanediol, indicating a bio-based and potentially biodegradable aliphatic polyester (rule on aliphatic polyesters)",d68832c374,gpt-4.1-mini-2025-04-14
+85065514,1,"the invention is about a biodegradable thermal shrinkage film made from aliphatic biodegradable copolyester and polylactic acid, applying rule 1 for biodegradable polymers and their articles",d68832c374,gpt-4.1-mini-2025-04-14
+84168761,1,biodegradable polymers (polylactic acid and flexible biodegradable polyester) and articles made from them (biodegradable edge sealing bag) are described,d68832c374,gpt-4.1-mini-2025-04-14
+84860281,1,"composition includes polylactic acid and aliphatic-aromatic polyesters, which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+82532283,1,"the invention is about a polylactic acid (PLA) master batch, a bio-based polymer material (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84474439,1,"The invention is about a polylactic acid composition, which is a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+86550561,1,"biodegradable polymer composition containing PLA and PBS, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85390873,1,"The invention is about a biodegradable material comprising PBS and polylactic acid, which are bio-based and biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+86487683,1,"the material contains polylactic acid (PLA) and polyadipic acid butylene terephthalate (PBAT), both biodegradable polymers, matching rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+82329526,1,"The composition includes bio-based and biodegradable polymers such as PLA, PBS, PBAT, PCL, and PHA, matching rule 1 for bio-based or biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+88101348,1,polylactide (PLA) resin composition is a bio-based polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+85326825,1,"The invention is about a biodegradable copolymer (poly(lactic acid-3-hydroxypropionic acid)) and its preparation method, matching rule 1 for biodegradable polymers and their preparation.",d68832c374,gpt-4.1-mini-2025-04-14
+86946255,1,"the polyester is made from 2,5-furandicarboxylic acid, a bio-based monomer (PEF), so it is a bioplastic according to rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+85323333,1,biodegradable polymer with environmental friendliness claimed,d68832c374,gpt-4.1-mini-2025-04-14
+89717189,0,"the invention is about producing butadiene, not about bioplastic polymers or materials",d68832c374,gpt-4.1-mini-2025-04-14
+84539634,1,PLA is a bio-based biodegradable polymer and the invention is about its preparation (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+89385459,1,"The invention is about a biodegradable composition comprising PBAT, an aliphatic-aromatic polyester, which is a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+85328341,1,"the invention is about polymerization of a biodegradable resin, a bioplastic polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88919447,1,biodegradable resin composition with improved compatibility between heterogeneous biodegradable resins (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86731018,1,"The invention is about a biodegradable polyester resin composition and products made from it, matching rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+89958408,1,"the invention is about a biodegradable polymer (poly 3-hydroxypropionic acid) and its copolymers, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+83640781,1,"the invention is about polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88519339,1,polylactide resin is a bio-based biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83446780,1,"the invention is about a polylactic acid resin composition, which is a bio-based biodegradable polymer (PLA)",d68832c374,gpt-4.1-mini-2025-04-14
+81755842,1,medical device made of resorbable polymer PLA/PLGA (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87471919,1,PBAT is an aliphatic-aromatic polyester considered biodegradable (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+83932329,1,"the invention is about a copolymer containing poly(lactic acid) and poly(3-hydroxypropionic acid), both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84800689,1,"method to prepare polylactic acid polymer, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+89118565,1,"the invention is about polylactide resin, a bio-based biodegradable polymer (PLA)",d68832c374,gpt-4.1-mini-2025-04-14
+87935531,1,"The film is biodegradable and contains PBAT, a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+85220760,1,"the invention is about a biodegradable copolymer including polylactic acid and polyhydroxyalkanoates, which are bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+86059552,0,No mention of bio-based or biodegradable polymers; machinery with no material claim,d68832c374,gpt-4.1-mini-2025-04-14
+87568503,1,"The invention is about a resin comprising polylactic acid block copolymer with biodegradability claimed, matching rule 1 for bio-based or biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+88835859,1,polymeric materials claimed as biodegradable (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87868425,1,lactide is a monomer whose main use is a bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+85502591,1,"process to make a block copolymer including polylactic acid and poly(3-hydroxypropionate), both biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+89717110,1,"method to produce lactic acid from polylactic acid, a bioplastic monomer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83451966,1,"method to manufacture a lactic acid polymer (PLA), a bio-based polymer",d68832c374,gpt-4.1-mini-2025-04-14
+85946488,1,"The invention is about a biodegradable copolymer resin composition, applying rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+85510671,1,"the invention is about producing a block copolymer from polylactic acid and poly(3-hydroxypropionate), both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87841512,1,"The invention is about polylactic acid, a biodegradable polymer (Rule 1 bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+89163845,1,glycolide is a monomer whose main use is a bioplastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+85321913,1,"the invention is about a block copolymer containing lactic acid units, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84236236,1,the invention is about a biodegradable copolymer preparation method (Rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+84041552,1,"The invention is about a branched poly(lactic acid-3-hydroxypropionic acid) copolymer, which is a bio-based and biodegradable polymer (PLA and PHA derivative)",d68832c374,gpt-4.1-mini-2025-04-14
+88101349,1,"The invention is about a polylactide resin composition, which is a bio-based polymer (PLA) as per rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+89118682,1,"composition includes PBAT and thermoplastic starch, both biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86408719,0,"biodegradable carrier mentioned but no polymer or plastic material specified, likely not a bioplastic (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+88196500,1,"The film is biodegradable and contains PBAT, a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+85202715,1,"poly(3-hydroxypropionic acid) is a biodegradable polymer, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+89091645,1,"the invention is about a copolymer containing lactic acid and 3-hydroxypropionic acid, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84041805,1,poly(3-hydroxypropionic acid) is a bio-based biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+89025152,1,glycolide is a monomer whose main use is a bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+89721851,1,"the invention is about a material made of poly(lactide-glycolide), a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85220781,1,"The invention is about preparing a biodegradable copolymer including polylactic acid, a bio-based biodegradable polymer.",d68832c374,gpt-4.1-mini-2025-04-14
+88745374,1,polybutylene adipate terephthalate (PBAT) is a biodegradable polymer (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+86540237,1,"the polymer is a polybutylene adipate terephthalate copolymer, an aliphatic-aromatic polyester considered biodegradable (Extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+89118689,1,"PBAT is a biodegradable polymer, so the composition and film are bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+88964891,1,"method to produce lactide, a monomer for bioplastics (Rule 1 and Extra rule 3)",d68832c374,gpt-4.1-mini-2025-04-14
+84236276,1,biodegradable copolymer of poly(lactic acid-3-hydroxypropionic acid) is a bioplastic polymer,d68832c374,gpt-4.1-mini-2025-04-14
+86059242,1,"The invention is about a biodegradable polyester resin composition and molded articles, matching rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+88919735,0,no mention of bio-based or biodegradable polymers or materials in the abstract,d68832c374,gpt-4.1-mini-2025-04-14
+80845653,1,biodegradable polymer material claimed as a super absorbent polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+85220850,1,biodegradable poly(lactic acid-β-4-hydroxybutyrate) block copolymer and articles containing it (Rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+86761436,1,"the polymer is a polybutylene adipate terephthalate copolymer, an aliphatic-aromatic polyester considered biodegradable (Extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+90013725,1,"polymer composition forms a biodegradable material, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+89716559,1,polymer material with excellent biodegradability based on oxidized polysaccharide (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88101354,1,"PLA is a bio-based biodegradable polymer, so a polylactide resin composition is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+84535623,1,lactide is a monomer whose main use is a bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+87472294,1,"The resin includes a block copolymer of lactic acid and 3-hydroxypropionic acid, both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85202625,1,poly(3-hydroxypropionic acid) is a bio-based biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+88101421,1,polylactide resin is a bio-based biodegradable polymer (PLA) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+84800692,1,biodegradable polymer material claimed as a super absorbent polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80817144,1,"The invention is about a biodegradable polylactate stereocomplex polymer (PLA-based), matching rule 1 for bio-based or biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+84425284,1,lactide is a monomer whose main use is a bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+83049518,1,"the invention is about a block copolymer based on polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89385604,1,"The invention is about a biodegradable film comprising PBAT, a biodegradable polymer (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+85510340,1,"The invention is about polylactic acid, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87154100,1,polymer with excellent biodegradability and carbohydrate polymer content indicates a biodegradable bioplastic (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+89167180,1,"the invention is about a polylactide resin, a bio-based biodegradable polymer (PLA)",d68832c374,gpt-4.1-mini-2025-04-14
+89025155,1,"poly(3-hydroxypropionate) is a bio-based polymer related to bioplastics, so the method to produce acrylic acid from it is about bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+85155866,1,"poly(3-hydroxypropionic acid) is a biodegradable polymer, rule 1 on biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+84101701,1,"the invention is about producing a block copolymer of polylactide and poly(3-hydroxypropionate), both biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85111153,0,"superabsorbent polymer is a hydrogel, not a plastic material (borderline case)",d68832c374,gpt-4.1-mini-2025-04-14
+85502774,1,"the invention is about preparing a block copolymer including polylactic acid and poly(3-hydroxypropionate), both biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+81384234,1,polybutylene adipate-co-terephthalate (PBAT) is a biodegradable polymer (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+80491325,1,polylactide is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83061551,1,"the invention is about a block copolymer based on polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81382817,1,biodegradable polymer composite is a plastic-like material claimed as biodegradable (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86763618,1,cellulose acetate-based resin composition claimed as biodegradable plastic material (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83049478,1,"the invention is about a block copolymer based on polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81591322,1,"the invention is about a biodegradable polymer composite and its production process, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+89717126,1,lactide is a monomer whose main use is a bioplastic (rule: borderline cases),d68832c374,gpt-4.1-mini-2025-04-14
+89380767,1,cross-linked modified polysaccharide polymer with claimed biodegradability (rule on crosslinked natural polymers),d68832c374,gpt-4.1-mini-2025-04-14
+81125897,1,"The invention is about a copolymer maintaining polylactic acid properties, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83932253,1,poly(3-hydroxypropionic acid) is a bio-based biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+85328177,1,poly(3-hydroxypropionate-b-lactide) is a bio-based and biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86988494,1,"The invention is about a biodegradable polyester resin composition and products, matching rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+85783079,0,No mention of bio-based or biodegradable polymers; focus is on thermal interface material and flame retardants,d68832c374,gpt-4.1-mini-2025-04-14
+81187928,1,"The invention is about a copolymer maintaining properties of polylactic acid (PLA), a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+84539777,1,"method to prepare polylactide, a bio-based biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80786525,1,"PHA is a biodegradable polymer, so a composition comprising PHA is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80787450,1,"composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80736111,1,"composition comprises polyhydroxyalkanoate (PHA) copolymers, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80736002,1,"The invention involves polyhydroxyalkanoate (PHA), a biodegradable polymer, in a composition (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80786523,1,"PHA is a biodegradable polymer, so the invention about PHA copolymers is about bioplastics (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80786779,1,"the invention is about a cosmetic composition comprising polyhydroxyalkanoate (PHA) copolymers, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85177725,1,"composition comprises polyhydroxyalkanoate, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83059123,1,"composition comprises polyhydroxyalkanoate, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80736149,1,PHA copolymers are biodegradable polymers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80735847,1,"PHA copolymers are biodegradable polymers, rule 1 applies",d68832c374,gpt-4.1-mini-2025-04-14
+80736078,1,PHA copolymers are biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80735961,1,"the invention is about polyhydroxyalkanoate (PHA) copolymers, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80787101,1,"PHA is a biodegradable polymer, so the composition is about a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83598354,1,"the substrate and adhesive are made of polyhydroxyalkanoate, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83006208,1,poly(lactic acid) and poly(3-hydroxypropionate) are biodegradable polymers and the invention is about their blends (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88647070,1,"the invention is about a pouch made with polyhydroxyalkanoates, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83693062,1,"film layers include poly(3-hydroxypropionate), a biodegradable polymer, matching rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+80979042,1,"The invention is about a home compostable extrusion coating made of bio-based and biodegradable polymers including PHA, PLA, PCL, PBS, PBAT (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83546937,1,poly(hydroxyalkanoate) is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82942576,1,"the invention is about poly(3-hydroxypropionate), a polyhydroxyalkanoate bioplastic polymer",d68832c374,gpt-4.1-mini-2025-04-14
+85222455,1,"PHA is a biodegradable polymer, so the invention about PHA cake is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+80740011,1,"biodegradable polymer label material described, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+85384404,1,"The invention is about a biodegradable aqueous coating made from polyhydroxyalkanoates (PHA), a biodegradable polymer (rule 1 and 3)",d68832c374,gpt-4.1-mini-2025-04-14
+83194620,1,"The extrusion coating is made of bio-based and biodegradable polymers including PHA, PLA, PCL, PBS, PBAT, which are bioplastics (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+86142654,1,polyhydroxyalkanoates and listed biodegradable polymers are bio-based or biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83355636,1,PHA extraction from biomass is a process to recover a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82019565,1,"the invention includes biodegradable polymers PLA and PHA in the composition, applying rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86902666,1,"contains PEF, a bio-based polyester, as a key polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85780718,0,"The invention is about ABS resin and ethylene-vinyl alcohol resin, which are fossil-based plastics, not bio-based or biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+88202742,0,ethylene-vinyl alcohol copolymer is not a bio-based or biodegradable polymer,d68832c374,gpt-4.1-mini-2025-04-14
+80353354,1,"the support material contains polylactone, a biodegradable polymer, and is biodegradable (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89706500,1,"contains an aliphatic polyester-based resin and cellulose, fitting the bio-based or biodegradable polymer rule",d68832c374,gpt-4.1-mini-2025-04-14
+83847185,1,"5-hydroxymethylfurfural (5-HMF) is a monomer used to produce bioplastics like PEF, so the invention relates to bioplastic monomer production",d68832c374,gpt-4.1-mini-2025-04-14
+85804321,1,polybutylene succinate sebacate is a biodegradable polyester resin,d68832c374,gpt-4.1-mini-2025-04-14
+80355353,0,"EVOH is a fossil-based polymer and the invention is about modified EVOH resin, not a bio-based or biodegradable plastic (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+88202550,1,"PEF is a bio-based polyester, so the production method relates to a bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88202393,1,"the invention is about an aliphatic-aromatic polyester-based resin with high biodegradation rate, which is a biodegradable polymer (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+88201928,1,"the invention concerns an aliphatic-aromatic polyester resin, which is a biodegradable polymer (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+84082839,1,biodegradable resin composition containing a polyester resin (Rule 1: biodegradable polymer),d68832c374,gpt-4.1-mini-2025-04-14
+86539515,1,the resin composition is biodegradable and used as a plastic material (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81290667,0,"bioplastic polymers not clearly claimed; PLA polymer excluded, no bioplastic focus",d68832c374,gpt-4.1-mini-2025-04-14
+79554816,1,aliphatic-aromatic polyester is a biodegradable polymer as per extra rule 5,d68832c374,gpt-4.1-mini-2025-04-14
+83722336,1,"contains aliphatic polyester resin, which is biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87935018,1,"contains aliphatic polyester and aliphatic-aromatic polyester, which are biodegradable polymers (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+83397348,0,"The film is based on polyvinyl alcohol and casein, with no clear claim of bio-based or biodegradable plastic material as per the rules",d68832c374,gpt-4.1-mini-2025-04-14
+83558458,1,"the invention involves polymerization of polylactide and polycaprolactone, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83900286,1,PHA production from polyester waste is a bioplastic polymer production process,d68832c374,gpt-4.1-mini-2025-04-14
+83505759,1,the invention is about a packaging item with a biodegradable multilayer film liner including biodegradable polymer layers (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80628511,1,"the pod includes a compostable biopolymer layer, making it a bioplastic article (rule: articles whose material is the point)",d68832c374,gpt-4.1-mini-2025-04-14
+84923174,1,"the packaging uses biopolymer and starch-based polymers as reinforcing materials, fitting the bio-based polymer rule",d68832c374,gpt-4.1-mini-2025-04-14
+83546930,1,"the pod is made of a biodegradable cellulose-based material, a bio-based polymer (rule 1 and 3)",d68832c374,gpt-4.1-mini-2025-04-14
+81585686,0,"biodegradable fibres are part of a non-woven layer in a capsule, but the invention is about the capsule structure, not a bioplastic material itself",d68832c374,gpt-4.1-mini-2025-04-14
+81327008,1,"capsule made of a biodegradable, preferably compostable material composition (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80953635,1,"the container is made of poly hydroxyalcanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83049694,1,"The invention is about a compostable pod made from a biodegradable cellulose-based material, which is a bioplastic article (Rule 1: articles whose material is the point)",d68832c374,gpt-4.1-mini-2025-04-14
+81748505,0,"biodegradable paper-based packaging with no polymer material named, rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+81585358,1,"The invention involves a biodegradable polymeric composition including polyhydroxyalkanoates (PHA), a known bioplastic (Rule 1 bioplastic polymers).",d68832c374,gpt-4.1-mini-2025-04-14
+80628631,0,"The invention is about a manufacturing method for a pod, with no mention of bio-based or biodegradable plastic materials (rule: machinery and packaging with no material claim).",d68832c374,gpt-4.1-mini-2025-04-14
+82898999,0,"The invention is about a compostable capsule made of biodegradable cellulose-based material, which is a natural polymer but not modified or crosslinked as a plastic material (borderline rule for natural polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+80999417,1,"the invention is about a biodegradable composite containing PHA, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81384643,1,"The invention is about biodegradable multilayer films comprising aliphatic and aliphatic-aromatic polyesters, which are bioplastics (rule 1 and extra rule 5).",d68832c374,gpt-4.1-mini-2025-04-14
+85556688,1,polyester obtained from a renewable source suitable for film-forming and packaging (bio-based polymer),d68832c374,gpt-4.1-mini-2025-04-14
+84370094,1,biodegradable moulded article is a plastic-like material with claimed biodegradability (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80461357,1,aliphatic-aromatic polyesters are biodegradable polymers according to the extra rules,d68832c374,gpt-4.1-mini-2025-04-14
+83900158,1,"film made of lactic acid polyesters, a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+83900055,1,biodegradable polymer compositions with diacid-diol polyester are bioplastics (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80461244,1,aliphatic-aromatic polyesters are biodegradable polymers according to the extra rules,d68832c374,gpt-4.1-mini-2025-04-14
+87340708,1,"the invention uses polylactic acid (PLA), a bio-based biodegradable polymer, as the material (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85704573,0,machinery for resin foam production with no mention of bio-based or biodegradable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+82547442,1,"the foam sheet contains an aliphatic polyester resin, which is biodegradable (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+88598641,1,"the invention is about a polylactic acid resin composition, a bio-based and biodegradable polymer (PLA)",d68832c374,gpt-4.1-mini-2025-04-14
+83457009,1,"the invention is about a foamed polylactic acid (PLA) sheet, a biodegradable bioplastic material",d68832c374,gpt-4.1-mini-2025-04-14
+84888590,1,"contains an aliphatic polyester resin, which is biodegradable (rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+81658036,1,"the foam sheet is made of polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87934118,1,"The invention is about a polylactic acid resin composition, which is a bio-based polymer (PLA) as per rule 1",d68832c374,gpt-4.1-mini-2025-04-14
+85704987,0,machinery for molding plastic with no material claim,d68832c374,gpt-4.1-mini-2025-04-14
+81327988,0,machinery for plastic manufacturing with no specific claim to bioplastic materials,d68832c374,gpt-4.1-mini-2025-04-14
+81811536,1,"The invention is about a foamed sheet made primarily of polylactic acid, a biodegradable polymer (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+81658032,1,"the foam sheet is made of polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80629435,1,"foam made of polylactic resin with biodegradability, matching rule 1 and 3",d68832c374,gpt-4.1-mini-2025-04-14
+80979027,0,machinery for plastic manufacturing with no material claim,d68832c374,gpt-4.1-mini-2025-04-14
+88598730,1,"the invention is about a foamed polylactic acid (PLA) sheet, a bio-based biodegradable polymer material",d68832c374,gpt-4.1-mini-2025-04-14
+87403558,1,"the foam sheet comprises an aliphatic polyester resin, which is a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85727155,1,"The invention is about a polylactic acid resin composition, which is a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85724746,0,machinery with no material claim,d68832c374,gpt-4.1-mini-2025-04-14
+80855050,1,"foam made of polylactic resin, a biodegradable bioplastic polymer",d68832c374,gpt-4.1-mini-2025-04-14
+85384333,1,aliphatic polyester is a biodegradable polymer (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+81811594,1,"the foamed sheet is made of polylactic acid, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+88144476,1,"The resin composition includes polylactic resin (PLA), a bio-based biodegradable polymer, so it is about a bioplastic.",d68832c374,gpt-4.1-mini-2025-04-14
+86241412,1,biodegradable resin composition and biodegradable polyester film explicitly claimed (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+84236162,1,the laminate is biodegradable and described as a plastic-like packaging material (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80251811,1,"biodegradable polyester resin composition and film described, matching rule for biodegradable polymers and articles made thereof",d68832c374,gpt-4.1-mini-2025-04-14
+85603112,1,"the invention is about a biodegradable film containing polylactic acid-based resin, a known bioplastic (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85603114,1,"the invention is about a multi-layer biodegradable film containing polylactic acid and aliphatic polyester-based resins, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83640458,1,"the invention is about films and laminates made of PLA and PHA, which are biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83804177,1,"The invention is about a biodegradable film made of PLA and PHA, which are bio-based and biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+80268871,1,biodegradable polyester resin composition and film are bio-based or biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81854607,0,implant is resorbable but no polymer or bioplastic material is named (Rule 3 and borderline cases),d68832c374,gpt-4.1-mini-2025-04-14
+81579549,0,The invention is about absorbable implants with hydrogels and water-soluble polymers but does not specify bio-based or biodegradable plastics as the material (Rule 3 and borderline cases),d68832c374,gpt-4.1-mini-2025-04-14
+80937248,0,implant is absorbable but no polymer or bioplastic material is specified,d68832c374,gpt-4.1-mini-2025-04-14
+85109051,1,"The invention is about a biodegradable fiber made from PHA and PLA, which are bio-based and biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+88991167,1,biodegradable resin based on polylactic acid and film made from it (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86435011,1,biodegradable film with claimed biodegradability and plastic-like properties (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88983755,1,"The invention is about a biodegradable resin based on polylactic acid and films made from it, matching the rule for bio-based or biodegradable polymers and their articles.",d68832c374,gpt-4.1-mini-2025-04-14
+86436969,1,"film contains polyhydroxyalkanoate resin, a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+86444716,1,"The invention is about a biodegradable resin containing polyhydroxyalkanoate (PHA), a known bioplastic polymer.",d68832c374,gpt-4.1-mini-2025-04-14
+86440730,1,"the invention is about a biodegradable film containing polyhydroxyalkanoate resin, a known bioplastic (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89706424,1,"the adhesion-preventing layer is composed of polylactic acid resin, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+85803428,1,biodegradable filament for 3D printer made of biodegradable polyester (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+80035576,0,the invention involves thermosetting and thermoplastic resins without specifying bio-based or biodegradable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+86539416,1,polyamide fiber with at least 50% biobased content is bio-based polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+81706772,1,polymer composition includes dilactide/ε-caprolactone copolymers which are biodegradable polymers (Rule 1 and Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+88065408,1,"the fabric's core component is mainly polylactic acid-based resin, a bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81382502,1,polymer composition includes a biodegradable polymer as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+82273202,1,"the membrane uses polylactic acid, a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83058928,1,"the filament comprises a biodegradable polyester, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86613121,1,medical device made of resorbable polymer (bioabsorbable polyester copolymer),d68832c374,gpt-4.1-mini-2025-04-14
+82848413,1,"the bristle material is mainly polybutylene succinate (PBS), a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+90000307,1,"the invention is about a composite film made of PHA, PLA, PBSA, and PCL, which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+89431975,1,"the film includes polylactic acid, a bio-based biodegradable polymer, as a material (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80109878,1,biodegradable resin particle with biodegradable resin (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87576279,1,"biodegradable plastic-like material claimed without polymer named, rule 1 applied",d68832c374,gpt-4.1-mini-2025-04-14
+80225248,1,biodegradable resin particle with biodegradable resin base (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+82361130,1,"material contains polyhydroxyalkanoate resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83658862,1,"the invention is about a polylactic acid-based biodegradable film, a bioplastic (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+81521894,1,"The resin composition contains polylactic acid polymer (PLA), a bio-based and biodegradable polymer (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+83460271,1,"The invention is about a biodegradable polyester film including polyhydroxy alkanoate and polycaprolactone, which are biodegradable polymers (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+80324884,1,the invention involves an aliphatic polyester-based resin known to be biodegradable (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+87546335,1,biodegradable resin composition explicitly claimed (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88050354,1,biodegradable resin composition and film with biodegradable polyester resin (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+83559216,1,biodegradable resin composition is a plastic-like material with claimed biodegradability (Extra rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+87473293,1,"composition includes polylactic acid and starch, both bioplastics (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+85509519,1,polybutylene succinate is a biodegradable polymer (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+83460396,1,"the invention involves a modifier for aliphatic polyester containing polylactic acid, a bioplastic (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87887717,1,"the invention is about polyethylene furanoate, a bio-based polyester (PEF), which is a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+83464801,1,aliphatic-aromatic polyesters are biodegradable polymers (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+88145852,1,"the invention involves biodegradable plastic pellets used in a plant cultivation device, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+87551636,1,"PEF is a bio-based polyester, so this invention about PEF composition is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+88252977,1,"polyester molding from biomass raw material including 2,5-furandicarboxylic acid-derived units is bio-based polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88286905,1,"the laminate includes a polyester with 2,5-furandicarboxylic acid-derived units, a bio-based polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83460367,1,"The invention is about a biodegradable resin composition including aliphatic and aliphatic-aromatic polyester resins, which are biodegradable polymers (rule 1 and extra rule 5).",d68832c374,gpt-4.1-mini-2025-04-14
+89621106,1,"the polyester resin contains furandicarboxylic acid units, indicating a bio-based polyester (PEF), which is a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+88253360,1,the invention concerns an aliphatic-aromatic polyester-based resin which is biodegradable (rule on aliphatic-aromatic polyesters),d68832c374,gpt-4.1-mini-2025-04-14
+83231893,1,aliphatic-aromatic polyesters are biodegradable polymers (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+81593836,1,"The resin composition contains a polylactic acid-based polymer, which is a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+88349376,1,"the invention is about a polyester resin composition with marine biodegradability, including aliphatic polyesters which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+88287799,1,"the invention is about a polylactic acid (PLA) film, a bio-based polymer film (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+80220366,1,"The invention concerns a biodegradable resin composition including aliphatic and aliphatic-aromatic polyester resins, which are biodegradable polymers (rule 1 and extra rule 5).",d68832c374,gpt-4.1-mini-2025-04-14
+88349620,1,"The invention is about a polylactic acid (PLA) film, a bio-based and biodegradable polymer film (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83426437,1,aliphatic-aromatic polyesters are biodegradable polymers according to the extra rules,d68832c374,gpt-4.1-mini-2025-04-14
+85203677,1,aliphatic-aromatic polyester resin is a biodegradable polymer (Extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+89122970,1,"the polyester resin includes a structural unit derived from furandicarboxylic acid (FDCA), a bio-based monomer, indicating a bio-based polyester (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+83556786,1,"polyethylene furanoate (PEF) is a bio-based polyester resin, rule 1 on bio-based polymers",d68832c374,gpt-4.1-mini-2025-04-14
+88778080,1,biodegradable polyester resin composition with aliphatic-aromatic polyester is a biodegradable polymer (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+88957868,1,"the invention is about biodegradable polyester resin compositions and films, matching the rule for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86469304,1,"biodegradable polyester resin composition with aliphatic-aromatic polyester, rule 1 and 5 applied",d68832c374,gpt-4.1-mini-2025-04-14
+86497823,1,biodegradable polyester resin and film are bio-based or biodegradable polymers as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+82845429,1,"biodegradable polyester resin and film described, matching rule on biodegradable polymers and articles made thereof",d68832c374,gpt-4.1-mini-2025-04-14
+88778093,1,biodegradable polyester resin composition and molded article (Rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+81804313,1,biodegradable polyester resin composition and film are bio-based or biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88514021,1,"biodegradable polyester resin composition and film mentioned, matching rule for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86426103,1,"biodegradable polyester resin and composition described, matching rule for biodegradable polymers and their compositions",d68832c374,gpt-4.1-mini-2025-04-14
+86497970,1,biodegradable polyester resin and film are bio-based or biodegradable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86497532,1,biodegradable polyester resin composition and articles made thereof (Rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+86059398,1,biodegradable polyester resin and film are biodegradable polymers as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+88778097,1,biodegradable polyester resin composition with aliphatic-aromatic polyester (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+88514042,1,biodegradable polyester resin composition with aliphatic-aromatic polyester (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+88514014,1,"biodegradable polyester resin composition and film described, matching rule on biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+88514063,1,biodegradable polyester resin composition with aliphatic-aromatic polyester (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+81601371,1,biodegradable resin composition used as substrate layer in laminated film (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+88778083,1,biodegradable polyester resin composition with aliphatic-aromatic polyester is a biodegradable polymer (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+82845394,1,"biodegradable polyester resin and film with bio-derived softener, matching rule for bio-based or biodegradable polymers and their articles",d68832c374,gpt-4.1-mini-2025-04-14
+88957740,1,biodegradable polyester resin composition with aliphatic dicarboxylic acid is a biodegradable polymer (rule on aliphatic-aromatic polyesters),d68832c374,gpt-4.1-mini-2025-04-14
+88514086,1,biodegradable polyester resin composition is a biodegradable polymer (rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+81850728,1,"biodegradable polyester resin and film described, matching rule for biodegradable polymers and articles made thereof",d68832c374,gpt-4.1-mini-2025-04-14
+81850097,1,biodegradable polyester resin and molded articles are bioplastics as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+88778091,1,"the invention is about a biodegradable polyester resin and film, matching the rule for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+86497462,1,biodegradable polyester resin composition with aliphatic-aromatic polyester (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+86497845,1,biodegradable polyester resin composition is a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86497426,1,biodegradable polyester resin composition is a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86497873,1,biodegradable polyester resin composition with aliphatic dicarboxylic acid is a biodegradable polymer (rule 1 and extra rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+86469342,1,biodegradable polyester resin composition is a biodegradable polymer (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+86497907,1,biodegradable polyester resin composition is a biodegradable polymer (rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+88695711,1,PHA is a biodegradable polymer and the invention is about its extrusion process,d68832c374,gpt-4.1-mini-2025-04-14
+87797803,1,"The invention is about poly(hydroxyalkanoates), which are biodegradable polymers (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+87695877,1,"the invention is about a biodegradable film made of poly(hydroxyalkanoate), a biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+83999547,1,composition includes biodegradable polymers like polylactic acid and polyhydroxyalkanoates as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+89849554,1,biodegradable resin composition and molded article explicitly claimed as biodegradable plastic-like material,d68832c374,gpt-4.1-mini-2025-04-14
+89849550,1,"the invention is about a biodegradable resin composition and molded product, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+91378647,1,"composition includes a biobased polymer and biobased wax, indicating a bioplastic material",d68832c374,gpt-4.1-mini-2025-04-14
+91195805,1,"the invention involves PHA, a biodegradable plastic, and processes related to its recovery and recycling",d68832c374,gpt-4.1-mini-2025-04-14
+91485306,1,"The invention is about a biodegradable resin composition including PLA and PHA resins, which are bio-based biodegradable polymers (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+91949504,1,"The tray is made of an environmentally friendly biodegradable resin, a plastic-like material with claimed biodegradability (Extra rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+90737981,1,composition and article made of biodegradable PHA resin (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+91196229,1,"composition includes biodegradable PHA resin and film made thereof, matching rule for bio-based or biodegradable polymers and articles",d68832c374,gpt-4.1-mini-2025-04-14
+90590553,1,"composition for biodegradable fibers comprising PHA resin, a biodegradable polymer (rule 1 bioplastic)",d68832c374,gpt-4.1-mini-2025-04-14
+90738253,1,"contains polyhydroxyalkanoates (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+91324232,0,"the invention is about an enzyme and microorganism for producing a chemical, not a bioplastic polymer or material",d68832c374,gpt-4.1-mini-2025-04-14
+91324700,1,"composition includes polyhydroxyalkanoate (PHA), a biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+90930837,1,"the invention is about a biodegradable resin composition comprising PHA, a known biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+90931031,1,"composition comprises polyhydroxyalkanoate (PHA), a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+91033221,1,"PHA is a biodegradable polymer, so the composition is about a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+91196193,1,polyhydroxyalkanoate (PHA) is a biodegradable polymer and the invention is about producing pellets of it,d68832c374,gpt-4.1-mini-2025-04-14
+90454492,1,biodegradable polymer resin based on polylactone polyol (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+91498305,1,biodegradable cellulose esters and articles made from them are bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+90830872,1,"composition contains polylactic acid and polyhydroxyalkanoate resin, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+92394397,1,"the invention concerns modification of biodegradable aliphatic or aliphatic aromatic polyesters such as PHA, PBAT, PBS, PCL, PLA (rule 1 and extra rule 5)",d68832c374,gpt-4.1-mini-2025-04-14
+90585099,1,PHA is a biodegradable polymer and the invention is about producing polyhydroxyalkanoate (PHA) (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+91484919,1,poly(3-hydroxyalkanoate) resin is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+90830630,1,"the invention is about producing multifilaments from poly(3-hydroxyalkanoate) resin, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+90737530,1,poly(3-hydroxybutyrate) and poly(3-hydroxyalkanoate) are biodegradable bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+90830873,1,aliphatic polyester is a biodegradable polymer (rule 5),d68832c374,gpt-4.1-mini-2025-04-14
+91588484,1,PHA production method is about a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+90275103,1,"the invention is about a microorganism producing a copolyester of hydroxyalkanoic acids, which are biodegradable bioplastics (PHA), applying rule 1 for bio-based polymers",d68832c374,gpt-4.1-mini-2025-04-14
+90608187,1,PHA copolymer production by microorganism culture is a bioplastic process,d68832c374,gpt-4.1-mini-2025-04-14
+91323925,1,poly(3-hydroxyalkanoate)-based copolymer is a biodegradable bioplastic polymer,d68832c374,gpt-4.1-mini-2025-04-14
+91589656,1,polymer formed by cross-linking a biodegradable material with biodegradability claimed,d68832c374,gpt-4.1-mini-2025-04-14
+91073464,1,poly(3-hydroxypropionic acid) is a biodegradable polymer (PHA family) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+91486072,1,"the invention is about a block copolymer including poly(lactic acid) and poly(3-hydroxypropionic acid), both biodegradable polymers, and a film made thereof",d68832c374,gpt-4.1-mini-2025-04-14
+90608390,1,biodegradable resin composition with polybutylene adipate terephthalate or polylactic acid (Rule 1 and 5),d68832c374,gpt-4.1-mini-2025-04-14
+90041976,1,poly(3-hydroxypropionic acid) is a bio-based biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+90714678,1,lactide and glycolide are monomers mainly used for bioplastics (rule: monomer whose main use is a bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+90061717,1,"The invention is about a copolymer including poly(lactic acid), a bio-based biodegradable polymer (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+90737697,1,manufacturing hydroxyalkanoic acid and lactic acid monomers used for bioplastics (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+90667062,1,alkyl lactate is a monomer whose main use is a bioplastic (rule: monomer whose main use is a bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+90667066,1,"The invention is about a biodegradable resin composition containing PBAT and polylactic acid, which are bioplastics (rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+91710862,1,"the invention is about a block copolymer including poly(lactic acid), a bio-based biodegradable polymer, and a film made of it (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+91379699,1,"The invention is about a biodegradable copolymer, applying rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+90481100,1,"The resin composition includes PBAT and polylactic acid, both biodegradable polymers (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+91073642,1,"the invention is about a branched poly(lactic acid-3-hydroxypropionic acid) copolymer, which is a bio-based and biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+90714467,1,"the invention is about a biodegradable resin composition including PBAT and thermoplastic starch, which are bioplastics (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+91075728,1,"the invention is about a molded body made of glycolic acid (co)polymer resin which is biodegradable, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+90884106,1,the invention includes a method for producing a bioplastic synthesis monomer (Rule 3),d68832c374,gpt-4.1-mini-2025-04-14
+93814223,1,poly(3-hydroxypropionic acid) is a biodegradable polymer (PHA family) as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+90882243,1,alkyl lactate is a monomer whose main use is a bioplastic (rule: monomer whose main use is a bioplastic),d68832c374,gpt-4.1-mini-2025-04-14
+91398663,1,"The invention is about a biodegradable resin composition and product, applying rule 1 for biodegradable polymers and articles made thereof.",d68832c374,gpt-4.1-mini-2025-04-14
+91073404,1,poly(3-hydroxypropionic acid) is a biodegradable polymer and the invention concerns its crosslinked product (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+90142905,1,poly(3-hydroxypropionic acid) is a bio-based biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+90680155,1,glycolide is a monomer whose main use is a bioplastic (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+90667103,1,"The invention is about a biodegradable resin composition comprising PBAT and polylactic acid, which are biodegradable polymers (rule 1 and extra rule 5).",d68832c374,gpt-4.1-mini-2025-04-14
+90931087,1,"The invention is about a biodegradable resin composition containing polylactic acid and polybutylene adipate terephthalate, which are biodegradable polymers (Rule 1).",d68832c374,gpt-4.1-mini-2025-04-14
+90098379,1,"polymer composition with excellent biodegradability based on polysaccharides, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+91481202,1,"copolymer with biodegradability claimed, matching rule 1 for biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+90667246,1,process to recover a polymer used in biodegradable plastics (PHA derivative),d68832c374,gpt-4.1-mini-2025-04-14
+91073675,1,poly(3-hydroxypropionic acid) is a biodegradable polymer as per rule 1,d68832c374,gpt-4.1-mini-2025-04-14
+90271958,1,"the invention is about a biodegradable resin composition including PBAT and polylactic acid, which are biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+91073630,1,poly(3-hydroxypropionic acid) is a biodegradable polymer (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+91609590,1,the polymer is a biodegradable aliphatic-aromatic polyester (PBAT type) as per rule 5,d68832c374,gpt-4.1-mini-2025-04-14
+91077236,1,"microcapsule made of polylactic acid and poly(hydroxyalkanoate) oligomers, both bioplastics (Rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+90884201,1,"the invention includes a method for producing a bio-plastic synthesis monomer, which is a bioplastic-related process",d68832c374,gpt-4.1-mini-2025-04-14
+90882082,1,"the invention is about recycling a hydroxyalkanoate-lactide copolymer, which is a bioplastic (Rule 1: processes to recover bioplastics)",d68832c374,gpt-4.1-mini-2025-04-14
+90041851,1,"polymer material with excellent biodegradability claimed, rule 1 for biodegradable plastic-like material",d68832c374,gpt-4.1-mini-2025-04-14
+90882433,1,poly(3-hydroxypropionate) and poly(3-hydroxypropionate-b-lactate) are bio-based biodegradable polymers (PHA family),d68832c374,gpt-4.1-mini-2025-04-14
+90930972,1,poly(3-hydroxypropionic acid) is a biodegradable polymer (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+90478156,0,polyester production described without specifying bio-based or biodegradable polymers (Rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+90790224,1,"polymer composition includes polylactic acid resin, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+90997368,1,poly (butylene succinate sebacate) is a biodegradable polyester resin,d68832c374,gpt-4.1-mini-2025-04-14
+90099724,1,"The invention is about a resin composition containing a biodegradable resin, matching rule 1 for biodegradable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+91064930,1,"the invention is about a polylactic acid (PLA) foam sheet, a bio-based biodegradable polymer material",d68832c374,gpt-4.1-mini-2025-04-14
+90326366,1,The invention is about a polylactic acid resin composition which is biodegradable (Rule 1: bio-based or biodegradable polymers),d68832c374,gpt-4.1-mini-2025-04-14
+90106162,1,"foam sheet contains polylactic acid resin, a bio-based biodegradable polymer",d68832c374,gpt-4.1-mini-2025-04-14
+90360649,1,"the film includes polylactic acid, a bio-based biodegradable polymer, as a material option",d68832c374,gpt-4.1-mini-2025-04-14
+91321653,1,"the invention is about a polyester-based polymer with marine biodegradability, applying rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+90481763,1,"the invention involves a resin composition bonding to a biodegradable resin layer like polylactic acid (PLA), indicating it is about bioplastics",d68832c374,gpt-4.1-mini-2025-04-14
+90716273,1,"poly(alkylene furandicarboxylate) is a bio-based polymer related to PEF, a bioplastic",d68832c374,gpt-4.1-mini-2025-04-14
+90622075,1,the invention is about producing a biodegradable resin (Rule 1 and 3),d68832c374,gpt-4.1-mini-2025-04-14
+90308981,1,"contains 2,5-furandicarboxylic acid (FDCA), a monomer used for bio-based plastics (Rule 1 and borderline case for monomers)",d68832c374,gpt-4.1-mini-2025-04-14
+90716570,1,"the filament comprises a biodegradable thermoplastic resin, matching rule 1 for bio-based or biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+93891860,1,"the invention is about a pouch made with polyhydroxyalkanoates, a biodegradable polymer (rule 1)",d68832c374,gpt-4.1-mini-2025-04-14
+91496053,1,"the invention is about a biodegradable polyester resin composition and its production method, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+91196328,1,the invention is about a biodegradable polyester resin composition and film (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+92820516,1,PHA is a biodegradable polymer and the invention is about a coating made from PHA particles (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+91324226,1,biodegradable resin composition and molded article explicitly claimed as biodegradable (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
