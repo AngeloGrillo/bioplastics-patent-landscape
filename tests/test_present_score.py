@@ -215,10 +215,16 @@ def test_ep_only_families_are_counted_and_can_change_the_selection(cfg):
     assert per.loc["NOVAMONT", "ep_only"] == 0
 
 
-def test_title_sample_has_a_column_to_fill(cfg):
+
+def test_llm_check_flags_firms_and_rescores_without_non_bioplastics(cfg):
     families, applicants, cpc = make_data()
     table = score.present_score(applicants, families, cpc, cfg)
-    text = pd.DataFrame({"docdb_family_id": range(1, 11), "appln_title": [f"title {i}" for i in range(1, 11)]})
-    titles = score.title_sample(table, applicants, families, text, cfg, firms=1, per_firm=2)
-    assert set(titles["applicant"]) == {table.index[0], "JOHNSON & JOHNSON"}
-    assert titles["is_bioplastic"].eq("").all() and titles["year"].ge(2016).all()
+    labels = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4, 5, 6, 7], "llm_label": [1, 1, 0, 0, 0, 1, 1]})
+    per, summary = score.llm_check(table, applicants, families, cpc, cfg, labels)
+    assert per.loc["NOVAMONT", "bioplastic_share"] == pytest.approx(0.667, abs=1e-3)
+    assert per.loc["NOVAMONT", "verdict"] == "flagged"                  # 2 of 3: below 0.7
+    assert per.loc["SMALL CO", "verdict"] == "out of the quadrant"      # 1 of 3: below 0.5
+    assert per.loc["JOHNSON & JOHNSON", "verdict"] == "ok"              # family 8 unlabelled: 1 of 1 labelled
+    assert per.loc["NOVAMONT", "score"] == table.loc["NOVAMONT", "present_score"]
+    assert summary["families_dropped"] == 3 and summary["families_labelled"] == 7
+    assert isinstance(summary["into_step0"], bool)

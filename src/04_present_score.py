@@ -1,7 +1,7 @@
 """Step 3 · Present score of the selected firms (y-axis of the quadrant). Run after 02_clean.py.
 
     python src/04_present_score.py      # -> outputs/tables/present_score.csv, present_score_sensitivity.csv
-    python src/04_present_score.py checks   # review checks: self-citations, EP-only families, titles to read
+    python src/04_present_score.py checks   # review checks: self-citations, EP-only families, LLM labels
 
 Firms: the `present_score.top` largest applicants by fractional families in the window
 (`present_score.first_year` to the last complete year), of the types in `present_score.types`, with at
@@ -30,7 +30,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from config import DATA_DIR, TABLES_DIR, ensure_dirs, load_config
+from config import DATA_DIR, ROOT, TABLES_DIR, ensure_dirs, load_config
 from indicators import grant_rate, relative_citations
 
 AREAS = ("influence", "volume", "success", "globalisation")
@@ -357,26 +357,47 @@ def ep_only_check(table, applicants, families, offices, cfg, segments=None):
     return per.reindex(table.index).rename_axis("applicant"), summary
 
 
-def title_sample(table, applicants, families, text, cfg, firms=10, per_firm=10, seed=31):
-    """Random titles of the families of the `firms` best ranked targets and of the client, with an empty
-    is_bioplastic column to fill by hand: does each score rest on bioplastics patents or on noise of the
-    query? (Precision is 58-78% depending on the labels, docs/sector_query.md.)"""
+def llm_check(table, applicants, families, cpc, cfg, labels):
+    """How much of each firm's score rests on families that are not bioplastics, by an LLM's labels.
+
+    `labels`: docdb_family_id, llm_label (1/0), from notebooks/step3_llm_check.ipynb (the team's
+    labelling guide as prompt). Per firm: the share of its labelled families in the window that are
+    bioplastics and the verdict of the rules in config `present_score.llm_check` (flagged below
+    flag_below, out of the quadrant below drop_below). Then every family labelled 0 is removed, as if
+    the query had left it out (cohort means and the sector total change with it; unlabelled families
+    stay), and the same firms are scored again. Summary: compare_rankings of the two scores, and
+    `into_step0`, true when the rules set before the run say the filter must go into Step 0.
+    """
+    c = cfg["present_score"]["llm_check"]
+    weights = cfg["present_score"]["weights"]
     fam = window_families(families, cfg)
-    year = fam.set_index("docdb_family_id")["year"]
-    title = text.drop_duplicates("docdb_family_id").set_index("docdb_family_id")["appln_title"]
-    chosen = table[~table["is_client"]].sort_values("rank").head(firms).index.tolist() + table.index[table["is_client"]].tolist()
-    pairs = firm_family_ids(table.loc[chosen], applicants, fam)
-    rows = []
-    for firm in chosen:
-        ids = pairs.loc[pairs["applicant"] == firm, "docdb_family_id"]
-        for fid in ids.sample(min(per_firm, len(ids)), random_state=seed).sort_values():
-            rows.append({"applicant": firm, "rank": table.loc[firm, "rank"], "docdb_family_id": fid,
-                         "year": int(year[fid]), "title": title.get(fid, ""), "is_bioplastic": ""})
-    return pd.DataFrame(rows)
+    label = labels.dropna(subset=["llm_label"]).drop_duplicates("docdb_family_id").set_index("docdb_family_id")["llm_label"]
+    pairs = firm_family_ids(table, applicants, fam)
+    pairs = pairs.assign(llm_label=pairs["docdb_family_id"].map(label))
+    per = pairs.groupby("applicant").agg(families=("docdb_family_id", "size"), labelled=("llm_label", "count"),
+                                         bioplastic=("llm_label", "sum"))
+    per["bioplastic_share"] = (per["bioplastic"] / per["labelled"].replace(0, np.nan)).round(3)
+    per["verdict"] = np.select([per["bioplastic_share"].isna(), per["bioplastic_share"] < c["drop_below"],
+                                per["bioplastic_share"] < c["flag_below"]],
+                               ["not labelled", "out of the quadrant", "flagged"], default="ok")
+    per = per.reindex(table.index)
+
+    dropped = set(label.index[label.eq(0)])
+    kept = window_families(families[~families["docdb_family_id"].isin(dropped)], cfg)
+    s_base, r_base = rescore(table, area_values(table, applicants, fam, cpc, cfg), weights)
+    s_kept, r_kept = rescore(table, area_values(table, applicants, kept, cpc, cfg), weights)
+    per = per.assign(score=s_base, rank=r_base, score_kept=s_kept, rank_kept=r_kept)
+    per.index.name = "applicant"
+    summary = compare_rankings(s_base, s_kept, table["is_client"])
+    summary["top5_changes"] = summary["top5_size"] - summary["same_top5"]
+    summary["families_labelled"] = int(pairs.drop_duplicates("docdb_family_id")["llm_label"].notna().sum())
+    summary["families_dropped"] = len(dropped & set(fam["docdb_family_id"]))
+    summary["into_step0"] = bool(summary["spearman"] < c["min_spearman"] or summary["top5_changes"] > c["max_top5_changes"])
+    return per, summary
 
 
 def run_checks(cfg, data, table):
-    """The three checks of the 2 Dec review, each written to outputs/tables and summarised."""
+    """The checks of the 2 Dec review, each written to outputs/tables and summarised."""
     env = cfg["env"].lower()
     ensure_dirs()
     sc, sc_sum = self_citation_check(table, data["applicants"], data["families"], data["cpc"], cfg)
@@ -398,13 +419,18 @@ def run_checks(cfg, data, table):
         print(ep.sort_values("ep_only_pct", ascending=False).head(10).to_string())
     else:
         print("EP-only: data/raw/offices_*.parquet missing")
-    text_path = DATA_DIR / "raw" / f"text_{env}.parquet"
-    if text_path.exists():
-        titles = title_sample(table, data["applicants"], data["families"], pd.read_parquet(text_path), cfg)
-        titles.to_csv(TABLES_DIR / "present_score_titles.csv", index=False)
-        print(f"\ntitles to read: {len(titles)} rows -> {TABLES_DIR}/present_score_titles.csv (fill is_bioplastic)")
+    c = cfg["present_score"].get("llm_check")
+    labels_path = ROOT / c["labels"] if c else None
+    if labels_path is not None and labels_path.exists():
+        per, s = llm_check(table, data["applicants"], data["families"], data["cpc"], cfg, pd.read_csv(labels_path))
+        per.to_csv(TABLES_DIR / "present_score_llm.csv")
+        print(f"\nLLM check: {s['families_labelled']:,} families labelled, {s['families_dropped']:,} not bioplastics; "
+              f"score on the kept families: Spearman {s['spearman']:.2f}, {s['top5_changes']} of the top 5 changed")
+        print(per.sort_values("rank").to_string())
+        verdict = "the filter goes into Step 0 (rerun every step)" if s["into_step0"] else "robustness check for the appendix"
+        print(f"rule (Spearman >= {c['min_spearman']}, at most {c['max_top5_changes']} top-5 change): {verdict}")
     else:
-        print("titles: data/raw/text_*.parquet missing (`01_extract.py text`)")
+        print("LLM check: no labels yet; run notebooks/step3_llm_check.ipynb on TIP")
 
 
 def main():

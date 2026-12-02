@@ -251,12 +251,12 @@ in 73-97% of the replicates, and the order among them cannot be told apart.
 
 ## Checks, 2 Dec 2026: how to run them and the rules set before the run
 
-Three open points of the review now have code. On TIP:
+Three open points of the review now have code. On TIP, for checks 1 and 2:
 
 ```
 python src/01_extract.py tables citing_applicants   # applicants of the families citing ours (new table only)
 python src/02_clean.py                              # families get fwd_cites_table, self_cites, fwd_cites_noself
-python src/04_present_score.py checks               # the three checks, no bootstrap
+python src/04_present_score.py checks               # the checks, no bootstrap (check 3 once its labels exist)
 ```
 
 1. **Self-citations** (`present_score_selfcites.csv`). The lecture on patent valuation warns that
@@ -275,12 +275,26 @@ python src/04_present_score.py checks               # the three checks, no boots
    if they counted as international. **Rule**: if no firm enters or leaves and EP-only families are
    under 10% of the window, one sentence in the deck; otherwise count EP-only families as
    international (a change to `select_firms`) and rerun.
-3. **Titles of the top firms** (`present_score_titles.csv`, 10 random titles per firm for the top 10
-   and J&J, seed 31). The query's precision is 58-78% depending on the labels, and two of the
-   leaders (Nestle, P&G) use bioplastics rather than make them. Fill `is_bioplastic` with the labelling
-   guide. **Rule**: a firm with fewer than 7 of 10 bioplastics titles is flagged in the deck; with
-   fewer than 5, its score rests on noise and it leaves the quadrant. The file holds PATSTAT titles,
-   so it stays in `outputs/` (git-ignored): copy only the counts into this doc.
+3. **Do the scored firms patent bioplastics? An LLM check** (`present_score_llm.csv`). The query's
+   precision is 58-78% depending on the labels (Step 0). Noise spread evenly barely moves trends, but
+   noise concentrated on a few firms moves this ranking and the quadrant. GPT-4.1-mini labels every
+   family of the 30 firms and J&J in the window (about 1,460), with Grillo's method of 13-20 Nov
+   (`notebooks/step3_llm_check.ipynb`, built on `angelo_llm_labelling.ipynb`): the prompt is the
+   labelling guide plus four rules proposed by Grillo on 20 Nov and **not yet approved by the team**
+   (`validation/llm/rules_grillo_20nov.md`), temperature 0, seed 31, every answer cached. The professor
+   allowed sending these abstracts to the OpenAI API (2 Dec 2026). Only the labels are committed, not
+   the abstracts. Validation: 5 families per firm, shuffled and without the firm's name, labelled blind
+   by two team members (`validation/step3_llm_sheet.csv`); kappa human-human and human-LLM.
+   **Rules, set before the run** (`present_score.llm_check` in the config): a firm is flagged if fewer
+   than 70% of its labelled families are bioplastics, and leaves the quadrant below 50%; the families
+   labelled 0 are removed and the same firms scored again; the filter goes into Step 0, and every step
+   is rerun, if that ranking has a Spearman below 0.9 with the current one or more than 1 of the top 5
+   changes. Otherwise it is a robustness check for the appendix.
+
+```
+# on TIP, after the notebook has written validation/step3_llm_labels.csv
+python src/04_present_score.py checks
+```
 
 Results: to be added after the run.
 
