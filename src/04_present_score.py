@@ -154,11 +154,18 @@ def combine(percentiles, weights):
     return (percentiles.fillna(0) * w).sum(axis=1) / (available * w).sum(axis=1).where(lambda s: s > 0)
 
 
-def present_score(applicants, families, cpc, cfg, segments=None):
-    """The Step 3 table: one row per selected firm, raw areas, percentiles, score and rank."""
+def present_score(applicants, families, cpc, cfg, segments=None, selection_families=None):
+    """The Step 3 table: one row per selected firm, raw areas, percentiles, score and rank.
+
+    `selection_families`: the families the firms are selected on, when they differ from those they are
+    scored on. With the LLM filter, firms are selected on the query's families and scored on the kept
+    ones, so the filter cleans the scores without moving firms across the size thresholds (2 Dec 2026:
+    selecting on the kept families dropped BD, Toray, Ricoh and CNRS, all above 70% bioplastics).
+    """
     p = cfg["present_score"]
     fam = window_families(families, cfg)
-    firms = select_firms(applicants, fam, cfg, segments)
+    pool = fam if selection_families is None else window_families(selection_families, cfg)
+    firms = select_firms(applicants, pool, cfg, segments)
     raw = area_values(firms, applicants, fam, cpc, cfg)
     targets = ~firms["is_client"]
     pct = pd.DataFrame({a: percentile_against(raw[a], raw.loc[targets, a]) for a in AREAS})
@@ -262,7 +269,9 @@ def bootstrap(table, applicants, families, cpc, cfg, n=1000, seed=31):
     for b in range(n):
         values = np.full((len(firms), len(AREAS)), np.nan)
         for i, firm in enumerate(firms):
-            d = by_firm[firm]
+            d = by_firm.get(firm)
+            if d is None:                        # selected, but none of its families kept (LLM filter)
+                continue
             pick = rng.integers(0, len(d["share"]), len(d["share"]))
             values[i] = areas_of({c: d[c][pick] for c in cols}, n_sector)
         pct = percentile_matrix(values, is_target)
@@ -460,7 +469,8 @@ def main():
     data = dict(raw, families=families)
     if n_out:
         print(f"LLM filter on: {n_out:,} families of the scored firms labelled not bioplastics are left out")
-    table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"])
+    table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"],
+                          selection_families=raw["families"])
     if sys.argv[1:] == ["checks"]:
         run_checks(cfg, data, table, unfiltered=raw)
         return

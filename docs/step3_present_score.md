@@ -323,7 +323,9 @@ the quadrant: 3M (49%). Flagged: BASF (67%: detergents and coatings), Fujifilm (
 but 2 of the top 5 changed (BASF 3rd → 7th, BD 4th → 6th): the rule triggered again. **Decision**: no
 query v8; the main Step 3 ranking leaves out the families the LLM labels 0
 (`present_score.llm_check.use_in_score`), and the blind sheet (`validation/step3_llm_sheet.csv`, 154
-families, two labellers) must show that the LLM agrees with humans before the deck relies on it.
+families, two labellers) must show that the LLM agrees with humans before the deck relies on it. Firms are
+selected on the v7 families and scored on the kept ones: selecting on the kept families dropped BD,
+Toray, Ricoh and CNRS (all above 70% bioplastics) only because they fell under the size thresholds.
 
 **Self-citations** (v7): 15.8% of all forward citations. Influence without them: Spearman 0.92, 4 of the
 top 5 kept: the rule keeps the current influence. To say in the deck: Kaneka (66%), LG Chem (72%),

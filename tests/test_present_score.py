@@ -240,3 +240,12 @@ def test_llm_filter_leaves_out_families_labelled_0(cfg, tmp_path, monkeypatch):
     assert n_out == 2 and set(kept["docdb_family_id"]) == set(range(1, 11)) - {2, 3}
     cfg["present_score"]["llm_check"]["use_in_score"] = False
     assert score.llm_filtered(families, cfg)[1] == 0                   # off: nothing left out
+
+
+def test_firms_can_be_selected_on_other_families_than_they_are_scored_on(cfg):
+    families, applicants, cpc = make_data()
+    kept = families[~families["docdb_family_id"].isin([5, 6])]          # SMALL CO keeps 1 family of 3
+    assert "SMALL CO" not in score.present_score(applicants, kept, cpc, cfg).index   # below min_families
+    table = score.present_score(applicants, kept, cpc, cfg, selection_families=families)
+    assert "SMALL CO" in table.index                                     # selected on all its families
+    assert table.loc["SMALL CO", "volume"] == pytest.approx(1 / len(score.window_families(kept, cfg)))
