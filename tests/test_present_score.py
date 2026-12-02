@@ -172,3 +172,53 @@ def test_bootstrap_intervals_contain_the_rank_and_repeat_with_the_seed(cfg):
     assert boot.loc["JOHNSON & JOHNSON", "score_p05"] <= boot.loc["JOHNSON & JOHNSON", "score_p95"]
     again = score.bootstrap(table, applicants, fam, cpc, cfg, n=200, seed=1)
     pd.testing.assert_frame_equal(boot, again)
+
+
+def with_self_citations(families):
+    """make_data families with the citation split of 02_clean: half of NOVAMONT's citations are its own."""
+    f = families.copy()
+    f["fwd_cites_table"] = f["fwd_cites"]
+    f["self_cites"] = [5, 1, 2, 0, 0, 0, 0, 0, 0, 0]
+    f["fwd_cites_noself"] = f["fwd_cites_table"] - f["self_cites"]
+    return f
+
+
+def test_influence_can_leave_out_self_citations():
+    families, _, cpc = make_data()
+    f = with_self_citations(families)
+    assert score.family_influence(f, cpc, cites_col="fwd_cites_noself")[2] < score.family_influence(f, cpc)[2]
+
+
+def test_self_citation_check(cfg):
+    families, applicants, cpc = make_data()
+    f = with_self_citations(families)
+    table = score.present_score(applicants, f, cpc, cfg)
+    out, summary = score.self_citation_check(table, applicants, f, cpc, cfg)
+    assert out.loc["NOVAMONT", "self_cites_pct"] == pytest.approx(100 * 8 / 16)
+    assert out.loc["NOVAMONT", "influence_noself"] < out.loc["NOVAMONT", "influence"]
+    assert out.loc["SMALL CO", "self_cites_pct"] == 0
+    assert out.loc["NOVAMONT", "score"] == table.loc["NOVAMONT", "present_score"]   # same counts: same score
+    assert set(summary) >= {"spearman", "same_top5", "same_top10"}
+    assert score.self_citation_check(table, applicants, families, cpc, cfg) == (None, None)   # no split: skipped
+
+
+def test_ep_only_families_are_counted_and_can_change_the_selection(cfg):
+    families, applicants, cpc = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], select_by="international", min_offices=2, min_families=2)
+    table = score.present_score(applicants, families, cpc, cfg)
+    offices = pd.DataFrame({"docdb_family_id": [4, 4, 5, 6, 6, 1, 1],
+                            "office": ["EP", "WO", "EP", "CN", "EP", "EP", "US"]})
+    # SMALL CO's families 4 and 5 are EP only (WO aside); 6 is CN + EP. As international, SMALL CO enters
+    per, summary = score.ep_only_check(table, applicants, families, offices, cfg)
+    assert "SMALL CO" not in table.index and summary["enter_if_international"] == ["SMALL CO"]
+    assert summary["ep_only"] == 2
+    assert per.loc["NOVAMONT", "ep_only"] == 0
+
+
+def test_title_sample_has_a_column_to_fill(cfg):
+    families, applicants, cpc = make_data()
+    table = score.present_score(applicants, families, cpc, cfg)
+    text = pd.DataFrame({"docdb_family_id": range(1, 11), "appln_title": [f"title {i}" for i in range(1, 11)]})
+    titles = score.title_sample(table, applicants, families, text, cfg, firms=1, per_firm=2)
+    assert set(titles["applicant"]) == {table.index[0], "JOHNSON & JOHNSON"}
+    assert titles["is_bioplastic"].eq("").all() and titles["year"].ge(2016).all()

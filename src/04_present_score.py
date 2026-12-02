@@ -1,6 +1,7 @@
 """Step 3 · Present score of the selected firms (y-axis of the quadrant). Run after 02_clean.py.
 
     python src/04_present_score.py      # -> outputs/tables/present_score.csv, present_score_sensitivity.csv
+    python src/04_present_score.py checks   # review checks: self-citations, EP-only families, titles to read
 
 Firms: the `present_score.top` largest applicants by fractional families in the window
 (`present_score.first_year` to the last complete year), of the types in `present_score.types`, with at
@@ -23,6 +24,8 @@ not flatten the others; the score is the weighted mean of the percentiles availa
 area undefined (no family old enough for the grant rate) is scored on the others and flagged.
 The sensitivity table shows how much the ranking moves when an area is dropped or doubled.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -51,18 +54,19 @@ def main_subclass(cpc):
     return counts.drop_duplicates("docdb_family_id").set_index("docdb_family_id")["subclass"]
 
 
-def family_influence(families, cpc, cohort_offices=()):
+def family_influence(families, cpc, cohort_offices=(), cites_col="fwd_cites"):
     """Forward citations of each family relative to its cohort (main subclass x priority year x office).
 
     The office part keeps apart the families first filed at `cohort_offices` (e.g. CN), whose
     examiners cite mostly domestic patents; all other families share one cohort. Families without a
-    class form a cohort of their own per year, so they are not dropped.
+    class form a cohort of their own per year, so they are not dropped. `cites_col`: fwd_cites
+    (PATSTAT's count) or, for the self-citation check, fwd_cites_noself.
     """
-    df = families[["docdb_family_id", "year", "fwd_cites"]].copy()
+    df = families[["docdb_family_id", "year", cites_col]].copy()
     df["cpc_subclass"] = df["docdb_family_id"].map(main_subclass(cpc)).fillna("none")
     office = families["first_office"] if "first_office" in families else pd.Series(None, index=families.index)
     df["office"] = office.where(office.isin(list(cohort_offices)), "other")
-    df["influence"] = relative_citations(df, cites_col="fwd_cites", cohort_cols=("cpc_subclass", "year", "office"))
+    df["influence"] = relative_citations(df, cites_col=cites_col, cohort_cols=("cpc_subclass", "year", "office"))
     return df.set_index("docdb_family_id")["influence"]
 
 
@@ -114,10 +118,10 @@ def select_firms(applicants, families, cfg, segments=None):
     return pd.concat([targets, firms[firms["is_client"]].assign(selected_by="client")])
 
 
-def area_values(firms, applicants, families, cpc, cfg):
+def area_values(firms, applicants, families, cpc, cfg, cites_col="fwd_cites"):
     """Raw value of the four areas for each selected firm (columns of AREAS)."""
     p = cfg["present_score"]
-    influence = family_influence(families, cpc, p.get("cohort_offices", ()))
+    influence = family_influence(families, cpc, p.get("cohort_offices", ()), cites_col)
     fam = families.set_index("docdb_family_id")
     rows = applicants[applicants["applicant"].isin(firms.index)
                       & applicants["docdb_family_id"].isin(families["docdb_family_id"])]
@@ -278,10 +282,138 @@ def bootstrap(table, applicants, families, cpc, cfg, n=1000, seed=31):
     return out[order]
 
 
+# ---------------------------------------------------------------- checks (review of 2 Dec 2026)
+
+def rescore(table, raw, weights):
+    """Score and rank from raw areas, as present_score: percentiles against the targets, weighted mean."""
+    targets = ~table["is_client"]
+    pct = pd.DataFrame({a: percentile_against(raw[a], raw.loc[targets, a]) for a in AREAS})
+    score = combine(pct, weights).round(3)
+    return score, score[targets].rank(ascending=False, method="min")
+
+
+def compare_rankings(base, alt, is_client):
+    """Spearman between two scores of the targets, and the firms kept in the top 5 and top 10 (ties kept)."""
+    b, a = base[~is_client], alt[~is_client]
+    return {"spearman": round(b.rank().corr(a.rank()), 3), "same_top5": len(top_n(b, 5) & top_n(a, 5)),
+            "top5_size": len(top_n(b, 5)), "same_top10": len(top_n(b) & top_n(a)), "top10_size": len(top_n(b))}
+
+
+def firm_family_ids(table, applicants, families):
+    """(applicant, family) pairs of the selected firms among the given families."""
+    rows = applicants[applicants["applicant"].isin(table.index) & applicants["docdb_family_id"].isin(families["docdb_family_id"])]
+    return rows[["applicant", "docdb_family_id"]].drop_duplicates()
+
+
+def self_citation_check(table, applicants, families, cpc, cfg):
+    """Influence without self-citations, the other three areas unchanged.
+
+    Both rankings are computed from the citations table (fwd_cites_table and fwd_cites_noself, from
+    02_clean.self_citations), so the only difference between them is the self-citations. Returns a
+    table per firm (share of self-citations, influence and rank with and without) and a summary
+    (compare_rankings), or (None, None) when 02_clean.py ran without the citing_applicants table.
+    """
+    if "fwd_cites_noself" not in families:
+        return None, None
+    fam = window_families(families, cfg)
+    weights = cfg["present_score"]["weights"]
+    with_self = area_values(table, applicants, fam, cpc, cfg, cites_col="fwd_cites_table")
+    no_self = with_self.assign(
+        influence=area_values(table, applicants, fam, cpc, cfg, cites_col="fwd_cites_noself")["influence"])
+    s_with, r_with = rescore(table, with_self, weights)
+    s_no, r_no = rescore(table, no_self, weights)
+    f = fam.set_index("docdb_family_id")
+    pairs = firm_family_ids(table, applicants, fam)
+    sums = pairs.assign(self_cites=pairs["docdb_family_id"].map(f["self_cites"]),
+                        cites=pairs["docdb_family_id"].map(f["fwd_cites_table"])).groupby("applicant")[["self_cites", "cites"]].sum()
+    out = pd.DataFrame({"self_cites_pct": (100 * sums["self_cites"] / sums["cites"].replace(0, np.nan)).round(1),
+                        "influence": with_self["influence"].round(2), "influence_noself": no_self["influence"].round(2),
+                        "score": s_with, "score_noself": s_no, "rank": r_with, "rank_noself": r_no}).reindex(table.index)
+    out.index.name = "applicant"
+    return out, compare_rankings(s_with, s_no, table["is_client"])
+
+
+def ep_only_check(table, applicants, families, offices, cfg, segments=None):
+    """Families filed only at the EPO (WO aside). n_offices counts the EP as one office, so such a
+    family is not international for the selection and counts 1 in globalisation, although the EP
+    covers about 39 countries (Harhoff et al., 2003, count jurisdictions). Per selected firm: its
+    EP-only families; summary: their share of the window, and the firms that would enter or leave the
+    selection if EP-only families counted as international. `offices`: one row per (family, office)."""
+    fam = window_families(families, cfg)
+    sets = offices[offices["office"].ne("WO")].groupby("docdb_family_id")["office"].agg(frozenset)
+    is_ep_only = fam["docdb_family_id"].map(sets).map(lambda s: s == frozenset({"EP"}) if isinstance(s, frozenset) else False)
+    ep_ids = set(fam.loc[is_ep_only.to_numpy(), "docdb_family_id"])
+    pairs = firm_family_ids(table, applicants, fam)
+    per = pairs.assign(ep_only=pairs["docdb_family_id"].isin(ep_ids)).groupby("applicant")["ep_only"].agg(
+        families="size", ep_only="sum")
+    per["ep_only_pct"] = (100 * per["ep_only"] / per["families"]).round(1)
+    min_offices = cfg["present_score"].get("min_offices", 2)
+    as_intl = fam.assign(n_offices=np.where(is_ep_only.to_numpy(), np.maximum(fam["n_offices"], min_offices), fam["n_offices"]))
+    alt = select_firms(applicants, as_intl, cfg, segments)
+    summary = {"families_window": len(fam), "ep_only": len(ep_ids),
+               "ep_only_pct": round(100 * len(ep_ids) / len(fam), 1) if len(fam) else float("nan"),
+               "enter_if_international": sorted(set(alt.index) - set(table.index)),
+               "leave_if_international": sorted(set(table.index) - set(alt.index))}
+    return per.reindex(table.index).rename_axis("applicant"), summary
+
+
+def title_sample(table, applicants, families, text, cfg, firms=10, per_firm=10, seed=31):
+    """Random titles of the families of the `firms` best ranked targets and of the client, with an empty
+    is_bioplastic column to fill by hand: does each score rest on bioplastics patents or on noise of the
+    query? (Precision is 58-78% depending on the labels, docs/sector_query.md.)"""
+    fam = window_families(families, cfg)
+    year = fam.set_index("docdb_family_id")["year"]
+    title = text.drop_duplicates("docdb_family_id").set_index("docdb_family_id")["appln_title"]
+    chosen = table[~table["is_client"]].sort_values("rank").head(firms).index.tolist() + table.index[table["is_client"]].tolist()
+    pairs = firm_family_ids(table.loc[chosen], applicants, fam)
+    rows = []
+    for firm in chosen:
+        ids = pairs.loc[pairs["applicant"] == firm, "docdb_family_id"]
+        for fid in ids.sample(min(per_firm, len(ids)), random_state=seed).sort_values():
+            rows.append({"applicant": firm, "rank": table.loc[firm, "rank"], "docdb_family_id": fid,
+                         "year": int(year[fid]), "title": title.get(fid, ""), "is_bioplastic": ""})
+    return pd.DataFrame(rows)
+
+
+def run_checks(cfg, data, table):
+    """The three checks of the 2 Dec review, each written to outputs/tables and summarised."""
+    env = cfg["env"].lower()
+    ensure_dirs()
+    sc, sc_sum = self_citation_check(table, data["applicants"], data["families"], data["cpc"], cfg)
+    if sc is None:
+        print("self-citations: no fwd_cites_noself; run `01_extract.py tables citing_applicants`, then 02_clean.py")
+    else:
+        sc.to_csv(TABLES_DIR / "present_score_selfcites.csv")
+        print(f"self-citations, influence without them (other areas unchanged): Spearman {sc_sum['spearman']:.2f}, "
+              f"{sc_sum['same_top5']} of the top 5 and {sc_sum['same_top10']} of the top 10 kept")
+        print(sc.sort_values("rank").head(15).to_string())
+    offices_path = DATA_DIR / "raw" / f"offices_{env}.parquet"
+    if offices_path.exists():
+        offices = pd.read_parquet(offices_path).rename(columns={"appln_auth": "office"})
+        ep, ep_sum = ep_only_check(table, data["applicants"], data["families"], offices, cfg, data["segments"])
+        ep.to_csv(TABLES_DIR / "present_score_ep_only.csv")
+        print(f"\nEP-only families: {ep_sum['ep_only']:,} of {ep_sum['families_window']:,} in the window "
+              f"({ep_sum['ep_only_pct']}%); if they counted as international, entering: "
+              f"{ep_sum['enter_if_international'] or 'none'}; leaving: {ep_sum['leave_if_international'] or 'none'}")
+        print(ep.sort_values("ep_only_pct", ascending=False).head(10).to_string())
+    else:
+        print("EP-only: data/raw/offices_*.parquet missing")
+    text_path = DATA_DIR / "raw" / f"text_{env}.parquet"
+    if text_path.exists():
+        titles = title_sample(table, data["applicants"], data["families"], pd.read_parquet(text_path), cfg)
+        titles.to_csv(TABLES_DIR / "present_score_titles.csv", index=False)
+        print(f"\ntitles to read: {len(titles)} rows -> {TABLES_DIR}/present_score_titles.csv (fill is_bioplastic)")
+    else:
+        print("titles: data/raw/text_*.parquet missing (`01_extract.py text`)")
+
+
 def main():
     cfg = load_config()
     data = load_processed(cfg)
     table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"])
+    if sys.argv[1:] == ["checks"]:
+        run_checks(cfg, data, table)
+        return
     sens = sensitivity(table, cfg["present_score"]["weights"])
     p = cfg["present_score"]
     boot = bootstrap(table, data["applicants"], window_families(data["families"], cfg), data["cpc"], cfg,

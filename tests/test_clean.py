@@ -121,3 +121,22 @@ def test_families_without_cpc_take_their_ipc_codes():
         [1, "C08L67/04", "cpc"], [2, "C08L3/02", "ipc"], [2, "B65D65/46", "ipc"]]   # 1 keeps its CPC only
     assert out["subclass"].tolist() == ["C08L", "C08L", "B65D"]
     assert clean.clean_cpc(cpc, families)["scheme"].eq("cpc").all()
+
+
+def test_self_citations_share_an_owner_after_harmonisation():
+    citations = pd.DataFrame({"docdb_family_id": [1, 1, 1, 2, 2], "citing_family_id": [10, 11, 12, 10, 2],
+                              "citing_year": 2020})
+    applicants = pd.DataFrame({"docdb_family_id": [1, 2], "applicant": ["JOHNSON & JOHNSON", "NOVAMONT"],
+                               "type": ["firm", "firm"]})
+    citing = pd.DataFrame({
+        "citing_family_id": [10, 11, 11, 12],
+        "psn_id": [1, 2, 3, 4],
+        "psn_name": ["ETHICON LLC", "NOVAMONT S.P.A.", "SMITH JOHN", "DEPUY SYNTHES PRODUCTS INC"],
+        "psn_sector": ["COMPANY", "COMPANY", "INDIVIDUAL", "COMPANY"],
+    })
+    out = clean.self_citations(citations, applicants, citing, load_config())
+    # J&J's family 1 is cited by Ethicon (J&J), Novamont and DePuy (J&J): 2 self-citations of 3
+    assert out.loc[1].tolist() == [3, 2, 1]
+    # Novamont's family 2: cited by J&J, and by itself (a family citing itself is dropped)
+    assert out.loc[2].tolist() == [1, 0, 1]
+    assert list(out.columns) == ["fwd_cites_table", "self_cites", "fwd_cites_noself"]

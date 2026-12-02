@@ -32,6 +32,14 @@ the targets, never ranked among them.
 | Success | share of granted families among those at least 5 years old (`indicators.grant_rate`) | Guellec & van Pottelsberghe (2000): a grant is an external check on quality; young families are still under examination |
 | Globalisation | mean number of distinct filing offices per family, WO not counted | protection bought abroad is a costly signal of expected value (Putnam, 1996; Harhoff et al., 2003) |
 
+**Influence departs from the slide on purpose.** The slide counts forward citations within 5 years.
+In the window 2016-2022 a 5-year count is only defined up to 2017, so it would leave out most of the
+families. Influence therefore counts all citations received so far and divides them by the mean of
+the cohort. This is the *fixed-effects approach* of Hall, Jaffe & Trajtenberg (2001, NBER WP 8498,
+section on truncation): a family is compared only with families of the same priority year (and
+subclass), which have had the same time to be cited, so the truncation cancels out within each
+cohort. The price is that younger cohorts rest on fewer citations and are noisier.
+
 ## From areas to one score
 
 - Each area becomes a **percentile** among the target firms (mid-rank for ties): close to 1 = best.
@@ -241,15 +249,43 @@ Medtronic, with Sofradim, is 18th (19 families). Weights: Spearman 0.84 at worst
 kept. To say in the deck: five firms are ahead (Nestle, BASF, Teknor Apex, P&G, BD), each in the top 5
 in 73-97% of the replicates, and the order among them cannot be told apart.
 
+## Checks, 2 Dec 2026: how to run them and the rules set before the run
+
+Three open points of the review now have code. On TIP:
+
+```
+python src/01_extract.py tables citing_applicants   # applicants of the families citing ours (new table only)
+python src/02_clean.py                              # families get fwd_cites_table, self_cites, fwd_cites_noself
+python src/04_present_score.py checks               # the three checks, no bootstrap
+```
+
+1. **Self-citations** (`present_score_selfcites.csv`). The lecture on patent valuation warns that
+   citations from the same firm say more about the firm than about the field, and Hall, Jaffe &
+   Trajtenberg (2001) treat them apart. A citation is a self-citation when the citing family shares an
+   owner with the cited one after our harmonisation (Ethicon citing J&J is J&J citing itself);
+   individuals are left out on both sides. The check recomputes influence without them, the other
+   areas unchanged, and compares the two rankings; both come from the citations table, so they differ
+   only by the self-citations. **Rule, set before the run** (the same as for robust influence): keep
+   the current influence if the Spearman is at least 0.9 and 4 of the top 5 stay; otherwise influence
+   without self-citations becomes the main one, and the deck says why.
+2. **EP-only families** (`present_score_ep_only.csv`). A family filed only at the EPO (WO aside) has
+   `n_offices = 1`, so it is not international for the selection and counts 1 in globalisation,
+   although the EP covers about 39 countries; Harhoff, Scherer & Vopel (2003) count jurisdictions.
+   The check counts them per scored firm and lists the firms that would enter or leave the selection
+   if they counted as international. **Rule**: if no firm enters or leaves and EP-only families are
+   under 10% of the window, one sentence in the deck; otherwise count EP-only families as
+   international (a change to `select_firms`) and rerun.
+3. **Titles of the top firms** (`present_score_titles.csv`, 10 random titles per firm for the top 10
+   and J&J, seed 31). The query's precision is 58-78% depending on the labels, and two of the
+   leaders (Nestle, P&G) use bioplastics rather than make them. Fill `is_bioplastic` with the labelling
+   guide. **Rule**: a firm with fewer than 7 of 10 bioplastics titles is flagged in the deck; with
+   fewer than 5, its score rests on noise and it leaves the quadrant. The file holds PATSTAT titles,
+   so it stays in `outputs/` (git-ignored): copy only the counts into this doc.
+
+Results: to be added after the run.
+
 ## Open points
 
-- The checks listed below, before the deck relies on single values.
-- **EP counts as one office.** A family filed only at EP (with or without WO) has `n_offices = 1`, so
-  it is not international and its globalisation is 1, although EP covers about 39 countries. To count
-  on TIP before deciding: how many families of the scored firms are EP only.
-- **Self citations** are in `fwd_cites` (PATSTAT's `nb_citing_docdb_fam`). They matter most where a
-  few families carry the influence (BASF, P&G, BD: 41-43% from their top 3); worth counting before
-  the deck relies on those values.
 - **Success has a ceiling**: BD, SKC, Medtronic and Biotyx are at 1.00, so the area does not separate
   the leaders. One sentence in the deck.
 - **SKC's type is `unknown`**: a group takes its most frequent type, and the Ecovance rows have none.
@@ -261,4 +297,5 @@ in 73-97% of the replicates, and the order among them cannot be told apart.
 - Mixed-script names in general: a name with Latin and CJK characters keeps only the Latin part.
   Harmless when the Latin part is the firm's name (LG); to check on the top applicants of Step 2.
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
-  (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window.
+  (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window (see "Influence
+  departs from the slide on purpose" above).

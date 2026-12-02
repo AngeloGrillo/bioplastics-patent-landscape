@@ -276,3 +276,15 @@ def test_ipc_and_offices_tables(extract, full_db):
     offices = {(auth, first) for _fam, auth, first in extract.office_query(full_db, [1], cfg).all()}
     # the first date per office; the dummy application (EP, 2015 by default) is left out
     assert offices == {("EP", date(2015, 1, 1)), ("US", date(2014, 3, 1)), ("WO", date(2015, 2, 1))}
+
+
+def test_applicants_of_citing_families(extract, full_db):
+    full_db.add_all([
+        TLS206_PERSON(person_id=3, psn_id=300, psn_name="ETHICON LLC", psn_sector="COMPANY", person_ctry_code="US"),
+        TLS207_PERS_APPLN(person_id=3, appln_id=30, applt_seq_nr=1),       # family 3 cites family 1
+        TLS207_PERS_APPLN(person_id=2, appln_id=90, applt_seq_nr=0),       # family 9: an inventor only
+    ])
+    full_db.commit()
+    rows = extract.citing_applicant_query(full_db, [1], load_config()).all()
+    assert rows == [(3, 300, "ETHICON LLC", "COMPANY")]
+    assert "citing_applicants" in extract.TABLES
