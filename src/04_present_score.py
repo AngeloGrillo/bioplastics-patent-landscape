@@ -396,8 +396,9 @@ def llm_check(table, applicants, families, cpc, cfg, labels):
     return per, summary
 
 
-def run_checks(cfg, data, table):
-    """The checks of the 2 Dec review, each written to outputs/tables and summarised."""
+def run_checks(cfg, data, table, unfiltered=None):
+    """The checks of the 2 Dec review, each written to outputs/tables and summarised. The LLM check
+    compares with the families before the LLM filter (`unfiltered`), so its effect stays visible."""
     env = cfg["env"].lower()
     ensure_dirs()
     sc, sc_sum = self_citation_check(table, data["applicants"], data["families"], data["cpc"], cfg)
@@ -422,7 +423,8 @@ def run_checks(cfg, data, table):
     c = cfg["present_score"].get("llm_check")
     labels_path = ROOT / c["labels"] if c else None
     if labels_path is not None and labels_path.exists():
-        per, s = llm_check(table, data["applicants"], data["families"], data["cpc"], cfg, pd.read_csv(labels_path))
+        base = unfiltered if unfiltered is not None else data
+        per, s = llm_check(table, base["applicants"], base["families"], base["cpc"], cfg, pd.read_csv(labels_path))
         per.to_csv(TABLES_DIR / "present_score_llm.csv")
         print(f"\nLLM check: {s['families_labelled']:,} families labelled, {s['families_dropped']:,} not bioplastics; "
               f"score on the kept families: Spearman {s['spearman']:.2f}, {s['top5_changes']} of the top 5 changed")
@@ -433,12 +435,34 @@ def run_checks(cfg, data, table):
         print("LLM check: no labels yet; run notebooks/step3_llm_check.ipynb on TIP")
 
 
+def llm_filtered(families, cfg):
+    """The families without those the LLM labelled 0, when `present_score.llm_check.use_in_score` is on.
+
+    Decided on 2 Dec 2026 by the rule set before the LLM check: after query v7 and the fifth labelling
+    rule, the ranking on the kept families still changed 2 of the top 5, so the main Step 3 ranking
+    uses the kept families. Only families of the scored firms (and J&J) are labelled; the others stay.
+    Returns the families and how many were left out.
+    """
+    c = cfg["present_score"].get("llm_check") or {}
+    path = ROOT / c["labels"] if c.get("labels") else None
+    if not c.get("use_in_score") or path is None or not path.is_file():
+        return families, 0
+    labels = pd.read_csv(path)
+    zero = set(labels.loc[labels["llm_label"].eq(0), "docdb_family_id"])
+    keep = ~families["docdb_family_id"].isin(zero)
+    return families[keep], int((~keep).sum())
+
+
 def main():
     cfg = load_config()
-    data = load_processed(cfg)
+    raw = load_processed(cfg)
+    families, n_out = llm_filtered(raw["families"], cfg)
+    data = dict(raw, families=families)
+    if n_out:
+        print(f"LLM filter on: {n_out:,} families of the scored firms labelled not bioplastics are left out")
     table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"])
     if sys.argv[1:] == ["checks"]:
-        run_checks(cfg, data, table)
+        run_checks(cfg, data, table, unfiltered=raw)
         return
     sens = sensitivity(table, cfg["present_score"]["weights"])
     p = cfg["present_score"]

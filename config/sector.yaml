@@ -231,6 +231,8 @@ present_score:
     drop_below: 0.5          # below it, the firm's score rests on noise and it leaves the quadrant
     min_spearman: 0.9        # rules set before the run: the filter goes into Step 0 if the ranking on the kept
     max_top5_changes: 1      # families has a Spearman below min_spearman, or more top-5 changes than this
+    use_in_score: true       # 2 Dec 2026: after query v7 and the fifth rule, 2 of the top 5 still changed (rule
+                             # above), so the main Step 3 ranking leaves out the families the LLM labels 0
 
 # ---------------------------------------------------------------- applicants (02_clean)
 # Names are cleaned as in tutorial 11 (upper case, legal forms dropped), then grouped by

@@ -296,7 +296,41 @@ python src/04_present_score.py checks               # the checks, no bootstrap (
 python src/04_present_score.py checks
 ```
 
-Results: to be added after the run.
+### Results, PROD, 2 Dec 2026 (Grillo, with Claude)
+
+**LLM check on query v6** (1,441 families of 30 firms and J&J; prompt `fb18b0da61`): 401 not bioplastics
+(28%). Spearman 0.80, 2 of the top 5 changed: the rule sent the filter into Step 0. By route, `core` was
+the noisiest (64% bioplastics), `keyword` the cleanest (89%). By code, among the families entering by
+`core`: C08G63/06 64%, C08L67/04 72%, A61L31/148 38%, B65D65/466 57%. Ten dropped titles per code, read
+by hand, agreed with the LLM in 37 of 40: liquid crystal polyesters (aromatic hydroxy acids), iron and
+zinc implants, packaging with no material. The three disagreements were aliphatic-aromatic polyesters
+(PBAT) and polyester capsules labelled 0.
+
+**Query v7** (config comments; its section in `docs/sector_query.md` is still to write): C08G63/06, C08L67/04 and B65D65/466 moved to
+`broad`, A61L31/148 removed. 80,168 → 72,415 families; recall on the known players 67.2% → 64.3%
+(most of the families lost are Novamont's biorefinery chemicals, not bioplastics, and resorbable
+devices of Tepha and Poly-Med whose abstracts do not name the polymer). Of the families the LLM had
+labelled on v6, v7 drops 187 of the 401 zeros and 41 of the 1,040 ones: precision on the scored firms'
+families 72% → 82%. Step 3 on v7: 22 firms (P&G, Sumitomo, Celanese, Kuraray, Huhtamaki, Medtronic,
+Biotyx and Lifetech leave); top 5 Nestle, Teknor Apex, BASF, BD, SKC; Spearman 0.84 at worst.
+
+**Fifth labelling rule.** The LLM labelled 0 the production and purification of aliphatic-aromatic
+polyesters (BASF). The query already counts "aliphatic-aromatic polyester" as a keyword, so the
+prompt now says so (`rules_grillo_20nov.md`, rule 5; prompt `d68832c374`).
+
+**LLM check on v7** (1,114 families of 22 firms and J&J): 146 not bioplastics, precision 87%. Out of
+the quadrant: 3M (49%). Flagged: BASF (67%: detergents and coatings), Fujifilm (60%). Spearman 0.92,
+but 2 of the top 5 changed (BASF 3rd → 7th, BD 4th → 6th): the rule triggered again. **Decision**: no
+query v8; the main Step 3 ranking leaves out the families the LLM labels 0
+(`present_score.llm_check.use_in_score`), and the blind sheet (`validation/step3_llm_sheet.csv`, 154
+families, two labellers) must show that the LLM agrees with humans before the deck relies on it.
+
+**Self-citations** (v7): 15.8% of all forward citations. Influence without them: Spearman 0.92, 4 of the
+top 5 kept: the rule keeps the current influence. To say in the deck: Kaneka (66%), LG Chem (72%),
+Nestle (62%) and SKC (63%) cite themselves most; Kaneka would fall from 7th to 12th.
+
+**EP-only families** (v7): 147 of 25,039 in the window (0.6%), but Evonik would enter the selection if
+they counted as international: by the rule, `select_firms` must count them as international (to do).
 
 ## Open points
 

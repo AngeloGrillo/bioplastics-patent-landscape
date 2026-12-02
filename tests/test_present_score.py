@@ -228,3 +228,15 @@ def test_llm_check_flags_firms_and_rescores_without_non_bioplastics(cfg):
     assert per.loc["NOVAMONT", "score"] == table.loc["NOVAMONT", "present_score"]
     assert summary["families_dropped"] == 3 and summary["families_labelled"] == 7
     assert isinstance(summary["into_step0"], bool)
+
+
+def test_llm_filter_leaves_out_families_labelled_0(cfg, tmp_path, monkeypatch):
+    families, _, _ = make_data()
+    path = tmp_path / "labels.csv"
+    pd.DataFrame({"docdb_family_id": [1, 2, 3], "llm_label": [1, 0, 0]}).to_csv(path, index=False)
+    monkeypatch.setattr(score, "ROOT", tmp_path)
+    cfg["present_score"]["llm_check"] = dict(cfg["present_score"]["llm_check"], labels="labels.csv", use_in_score=True)
+    kept, n_out = score.llm_filtered(families, cfg)
+    assert n_out == 2 and set(kept["docdb_family_id"]) == set(range(1, 11)) - {2, 3}
+    cfg["present_score"]["llm_check"]["use_in_score"] = False
+    assert score.llm_filtered(families, cfg)[1] == 0                   # off: nothing left out
