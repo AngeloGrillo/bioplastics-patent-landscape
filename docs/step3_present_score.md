@@ -280,7 +280,7 @@ python src/04_present_score.py checks               # the checks, no bootstrap (
    noise concentrated on a few firms moves this ranking and the quadrant. GPT-4.1-mini labels every
    family of the 30 firms and J&J in the window (about 1,460), with Grillo's method of 13-20 Nov
    (`notebooks/step3_llm_check.ipynb`, built on `angelo_llm_labelling.ipynb`): the prompt is the
-   labelling guide plus four rules proposed by Grillo on 20 Nov and **not yet approved by the team**
+   labelling guide plus four rules proposed by Grillo on 20 Nov and **not yet approved by the team**, and a fifth added on 2 Dec (PBAT-type polyesters, PBS and PBSA are 1: the query already counts "aliphatic-aromatic polyester" as a keyword)
    (`validation/llm/rules_grillo_20nov.md`), temperature 0, seed 31, every answer cached. The professor
    allowed sending these abstracts to the OpenAI API (2 Dec 2026). Only the labels are committed, not
    the abstracts. Validation: 5 families per firm, shuffled and without the firm's name, labelled blind

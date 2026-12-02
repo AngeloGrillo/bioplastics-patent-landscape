@@ -11,3 +11,8 @@ Decided from the EPO (2021) definition, not from the disagreements with any LLM.
 3. **Test or treatment methods**: **1** if specific to a bioplastic; **0** if the bioplastic is one item
    in a list.
 4. **Drug carriers made of a resorbable polymer**: **1** (confirms the rule on PLA/PLGA microspheres).
+5. **Aliphatic-aromatic polyesters (PBAT type), PBS and PBSA are biodegradable polymers**: **1**, even when
+   the text does not say "biodegradable". Added on 2 Dec 2026, after reading the families of BASF the LLM
+   labelled 0: it gave 0 to the production and purification of aliphatic-aromatic polyesters. The query
+   already treats "aliphatic-aromatic polyester" as a sector keyword, so this aligns the prompt with a
+   decision the team had taken, not a new one.
