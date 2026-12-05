@@ -43,6 +43,7 @@ python src/03_landscape.py      # Steps 1-2: landscape and competition
 python src/04_present_score.py  # Step 3: present score (y-axis)
 python src/05_future_score.py   # Step 4: future score (x-axis), our algorithm
 python src/06_quadrant.py       # Step 5: Magic Quadrant
+python src/07_recommend.py      # Step 6: core competences and fit with the client, for the recommendation
 pytest                          # unit tests for the indicators (also run locally)
 ```
 
@@ -72,7 +73,8 @@ team-31-bioplastics/
 │   ├── 03_landscape.py     Steps 1-2
 │   ├── 04_present_score.py Step 3, y-axis
 │   ├── 05_future_score.py  our algorithm, x-axis
-│   └── 06_quadrant.py      Steps 3-4 figures
+│   ├── 06_quadrant.py      Step 5, the Magic Quadrant
+│   └── 07_recommend.py     Step 6, evidence for the recommendation
 ├── notebooks/              exploration only
 ├── tests/                  unit tests for indicators
 ├── data/                   PATSTAT extracts (git-ignored)
