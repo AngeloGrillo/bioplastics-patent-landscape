@@ -5,8 +5,8 @@ Draft for the deck, to be validated by the team. Evidence: `src/07_recommend.py`
 
 ## The client's position
 
-J&J sits with the **Challengers**: the second-strongest portfolio today (present score 0.71) but little
-growth signal (future score 0.29, last of the large firms). Its competence is narrow and deep: medical
+J&J sits with the **Challengers**: the second-strongest portfolio today (present score 0.71) but a weak
+signal in its newest filings (future score 0.29, last of the large firms). Its competence is narrow and deep: medical
 resorbables, with a revealed technological advantage (RTA) of 8.6. It has no advantage in any other
 segment, and none at all in PHA (polyhydroxyalkanoates made by fermentation), the material where the
 sector grows.
@@ -31,8 +31,8 @@ J&J and BD cite each other's patents (13 and 18 citations): they compete for the
 | Complementarity | 100% of its families in segments where J&J has no advantage | |
 
 Teknor Apex bought Danimer Scientific's assets and patents out of Chapter 11 in 2025, for about
-$19 million. Danimer runs on as a separate entity under its own name. Its portfolio is the strongest
-growth signal of the sector, and the cheapest Leader to reach.
+$19 million. Danimer runs on as a separate entity under its own name. Its newest filings carry the strongest
+forward signal of the sector, and it is the cheapest Leader to reach.
 
 ## Recommendation: partner now, with an option to acquire
 
@@ -57,8 +57,9 @@ Why partner and not acquire outright (Teece, 1986):
 
 1. **It is the strongest firm of the quadrant on the future axis, and among the top five today.**
    Future score 0.78, first of 30; present score 0.71, in the top 5 in 83% of the bootstrap replicates.
-   In the backtest the future score predicted which firms grow better than past impact did
-   (`docs/step4_future_score.md`).
+   In the backtest the future score ranks the firms whose new filings will be cited: it beats size and
+   trend there and ties past impact (`docs/step4_future_score.md`). Read x as the value of new filings,
+   not as a growth forecast (`docs/step5_quadrant.md`).
 2. **Its competence is hard to imitate.** It is specialised in PHA (RTA 10.3), broad (31 subclasses,
    6 of 7 segments), cited by 631 other applicants and filing for 18 years. Patel & Pavitt (1997):
    specialisation that persists is the signature of a core competence.
@@ -95,10 +96,10 @@ Why partner and not acquire outright (Teece, 1986):
 |---|---|---|
 | CJ CheilJedang | Leader (0.60, 0.56) | strongest PHA specialist (RTA 12.6), but a large Korean conglomerate: a second-source supplier, not a target |
 | Kaneka | Leader (0.57, 0.55) | PHBH (RTA 8.0), largest international portfolio; a Japanese chemical group, partner at most |
-| Gunze | Niche player (0.31, 0.14) | the closest medical specialist (RTA 7.9; 16 and 19 citations with J&J), but no growth signal: it would add more of what J&J has |
+| Gunze | Niche player (0.31, 0.14) | the closest medical specialist (RTA 7.9; 16 and 19 citations with J&J), but a weak forward signal (0.14): it would add more of what J&J has |
 | Becton Dickinson | Challenger | owns Tepha; J&J's competitor, not a target |
 | Medtronic | Niche player | J&J's competitor |
-| Biotyx, Lifetech | Niche players | small Chinese device makers in resorbables, no growth signal; Lifetech's scaffolds are iron |
+| Biotyx, Lifetech | Niche players | small Chinese device makers in resorbables, weak forward signal; Lifetech's scaffolds are iron |
 | Ultra V, 206 Ortho, Axogen | not on the quadrant | emerging medical players (Step 2), 3 to 7 families in 2020-2022: too small to score; worth a watch list |
 
 ## The client's three questions
