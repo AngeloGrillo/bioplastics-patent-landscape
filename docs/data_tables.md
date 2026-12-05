@@ -79,6 +79,12 @@ Rules applied in the database:
   magnesium, zinc and iron implants. The labelling guide counts them as not bioplastics (8 Nov 2026);
   Step 2 found them as a topic of their own (about 380 families, 1.4%), mostly in the medical-resorbable
   segment. Rule in `exclude_metals` (`config/sector.yaml`); `02_clean.py` prints how many go.
+  Run of 5 Dec 2026: 731 sector families (696 in 2000-2025), more than the topic, because the topic
+  model split the metal implants between two topics. 695 are in the medical-resorbable segment, 32 in
+  PLA and 4 in PHA. Top applicants: Biotronik (magnesium scaffolds, 75 rows), Shanghai Jiao Tong,
+  Boston Scientific, Chinese Academy of Sciences, University of Science and Technology Beijing,
+  U&I (magnesium screws), Lifetech (iron scaffolds). J&J loses 9 families (DePuy Synthes, DePuy Mitek,
+  Ethicon), 260 -> 251. Codes besides A61L: C22C alloys, B22F metal powders, C23C coatings of metal.
 - **Fractional share.** A family with k applicants gives 1/k to each, so firm shares add up to the
   sector. Full counts are still possible: one row per family and applicant.
 
