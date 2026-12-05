@@ -177,7 +177,13 @@ def signals_at(T, rows, families, cpc, flags, citations, cfg):
 
 
 def hot_fields(rows, fam, cpc, recent, base, smooth=5):
-    """Early filing in hot subfields, per applicant, from the families in `fam` (all up to T).
+    """Early filing in hot subfields, per applicant: the mean of `hot_family_values` over its recent families."""
+    per_family = hot_family_values(rows, fam, cpc, recent, base, smooth)
+    return per_family.groupby(level="applicant").mean() if len(per_family) else pd.Series(dtype=float)
+
+
+def hot_family_values(rows, fam, cpc, recent, base, smooth=5):
+    """Early filing in hot subfields, per (applicant, recent family), from the families in `fam` (all up to T).
 
     Per CPC main group g:
         hot(g)   = max(0, log((n_g recent + 5) / (n_g base + 5)) - log(N recent / N base)): growth of the
@@ -215,8 +221,51 @@ def hot_fields(rows, fam, cpc, recent, base, smooth=5):
     recent_pairs = mine[mine["year"].between(*recent)].merge(entry[["applicant", "main_group", "early"]],
                                                             on=["applicant", "main_group"])
     recent_pairs["v"] = recent_pairs["main_group"].map(hot).to_numpy() * recent_pairs["early"]
-    per_family = recent_pairs.groupby(["applicant", "docdb_family_id"])["v"].mean()
-    return per_family.groupby(level="applicant").mean()
+    return recent_pairs.groupby(["applicant", "docdb_family_id"])["v"].mean()
+
+
+def family_values_at(T, rows, families, cpc, flags, citations, cfg):
+    """One row per (applicant, family up to T) with what the six signals average: year, share, novel,
+    originality, early (relative early citations), global, hot. `signals_of` on a firm's rows gives
+    the signals of `signals_at` (tested); resampling the rows gives the bootstrap of Step 5. Sector
+    references (cohorts, group growth, each firm's entry year in a group) stay as computed on all data."""
+    f = cfg["future_score"]
+    r, w = f["recent_years"], f["early_window"]
+    recent, base = (T - r + 1, T), (T - 2 * r + 1, T - r)
+    fam = families[families["year"] <= T]
+    rows = rows.merge(fam[["docdb_family_id", "year"]], on="docdb_family_id")
+    out = rows[["applicant", "docdb_family_id", "year", "share"]].copy()
+    ids = out["docdb_family_id"]
+    out["novel"] = ids.map(flags["novel"]).to_numpy(dtype=float)
+    out["originality"] = ids.map(fam.set_index("docdb_family_id")["originality"]).to_numpy(dtype=float) \
+        if "originality" in fam else np.nan
+    early = cohort_relative(fam[fam["year"] <= T - w], citations_known(citations, fam, T, w), cpc,
+                            cfg["present_score"].get("cohort_offices", ()))
+    out["early"] = ids.map(early).to_numpy(dtype=float)
+    out["global"] = ids.map(flags["global"]).to_numpy(dtype=float)
+    hot = hot_family_values(rows, fam, cpc, recent, base)
+    if len(hot):
+        out = out.merge(hot.rename("hot").reset_index(), on=["applicant", "docdb_family_id"], how="left")
+    else:
+        out["hot"] = np.nan
+    return out
+
+
+def _mean(v):
+    v = v[~np.isnan(v)]
+    return v.mean() if len(v) else np.nan
+
+
+def signals_of(s, T, cfg):
+    """The six signals (in SIGNALS order) of one firm, from the arrays of its rows of `family_values_at`."""
+    f = cfg["future_score"]
+    r, w = f["recent_years"], f["early_window"]
+    y = s["year"]
+    within = lambda a, b: (y >= a) & (y <= b)
+    recent, base = within(T - r + 1, T), within(T - 2 * r + 1, T - r)
+    return (np.log((s["share"][recent].sum() + 1) / (s["share"][base].sum() + 1)), _mean(s["hot"][recent]),
+            _mean(s["novel"][recent]), _mean(s["originality"][recent]), _mean(s["early"][within(T - w - 2, T - w)]),
+            _mean(s["global"][within(T - 3, T - 1)]))
 
 
 def score(signals, weights, targets):
