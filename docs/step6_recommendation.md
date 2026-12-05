@@ -63,8 +63,8 @@ Why partner and not acquire outright (Teece, 1986):
    6 of 7 segments), cited by 631 other applicants and filing for 18 years. Patel & Pavitt (1997):
    specialisation that persists is the signature of a core competence.
 3. **It fills exactly J&J's gap, where J&J's own segment shrinks and its competitor already moved.**
-   - Medical resorbables, J&J's one specialisation, decline: -4.5% a year since 2016, -8.5% outside
-     China (Step 1). PHA grows: +7.0% a year, +19.2% outside China.
+   - Medical resorbables, J&J's one specialisation, decline: -5.2% a year since 2016, -9.3% outside
+     China (Step 1). PHA grows: +7.0% a year, +19.1% outside China.
    - All of Teknor Apex's families sit in segments where J&J has no advantage (complementarity 100%),
      and J&J has none in PHA.
    - BD has PHA through Tepha. Without its own access to PHA, J&J's leadership in resorbables rests on
@@ -100,18 +100,18 @@ Why partner and not acquire outright (Teece, 1986):
 ## The client's three questions
 
 1. **How is the sector doing?** It grows 3.9% a year since 2016 (log-linear trend). China, two thirds
-   of the families, is flat (+1.6%); the rest of the world grows 9.6% a year. Five firms lead today:
+   of the families, is flat (+1.5%); the rest of the world grows 10.0% a year. Five firms lead today:
    Nestle, BASF, Teknor Apex, P&G and BD (Steps 1-3).
 2. **Which segments grow, which fade?**
    - Growing: bio-packaging (+23.2% a year), bio-sourced monomers (+12.3%), natural polymers
-     (+7.4%, +27.5% outside China) and PHA (+7.0%, +19.2% outside China).
+     (+7.4%, +27.5% outside China) and PHA (+7.0%, +19.1% outside China).
    - Mature: PLA (+2.8%).
-   - Fading: medical resorbables (-4.5%, -8.5% outside China), where J&J is strong and BD has added
+   - Fading: medical resorbables (-5.2%, -9.3% outside China), where J&J is strong and BD has added
      PHA (Steps 1-2).
 3. **Who are the emerging players to buy or partner with?** Teknor Apex (Danimer), as a partner with
    an option to acquire; CJ CheilJedang and Kaneka as second sources (Steps 4-6).
 
 Sources on the Danimer sale: SpecialChem and Plastics News (June 2025); SC&H Capital (adviser to
-Teknor Apex). The Step 1-2 numbers are from the runs of 21-28 Nov, before the degradable metals were
-dropped (5 Dec): the medical segment lost 695 families, so its decline must be checked again on the
-final run of `03_landscape.py` before the deck.
+Teknor Apex). Step 1 numbers from the run of 5 Dec 2026, after the degradable metals were dropped:
+without the 695 metal-implant families the medical decline is steeper (-5.2% a year, -9.3% outside
+China; -4.5% and -8.5% with them). Step 2 numbers are from the run of 28 Nov.
