@@ -241,6 +241,21 @@ future_score:
 quadrant:
   split: median              # the lines between quadrants: the median of the targets on each axis
   recommended: TEKNOR APEX   # Step 6: the applicant highlighted in orange (docs/step6_recommendation.md)
+  bootstrap: 1000            # replicates of each firm's families, both scores together (quadrant_bootstrap.csv);
+                             # 0 skips it (it needs the data, the rest of the step only the tables)
+  seed: 31
+  stable_share: 0.75         # below it a firm is drawn hollow, "on the line": in its quadrant in fewer replicates
+  segment_groups:            # bubble colour: the group with most of the firm's families in the Step 3 window,
+    medical_resorbable: Medical resorbables          # families counted once per group. Tags that cut across
+    pla_polyhydroxy_acids: PLA and PHA               # materials (biodegradable_general, unspecified) do not
+    pha_bio_production: PLA and PHA                  # count. PLA and PHA share a group: C08L67/04 covers both.
+    bio_sourced_monomers: Bio-based monomers         # Order = colour (blue, green, pink, then grey) and wins ties
+    bio_packaging: Packaging and natural polymers
+    natural_polymers: Packaging and natural polymers
+  competitors: [BECTON DICKINSON, MEDTRONIC]         # MedTech rivals of the client: drawn as squares
+  pitch_labels:              # quadrant_pitch.png names only these (plus the client and the recommended firm)
+    [NESTLE, TEKNOR APEX, P AND G PROCTER AND GAMBLE, BASF, SKC, EASTMAN, CELANESE, DAICEL, L OREAL, FUJIFILM,
+     BECTON DICKINSON, MEDTRONIC]
   names:                     # labels on the figure (otherwise the applicant name in title case)
     P AND G PROCTER AND GAMBLE: P&G
     TEKNOR APEX: Teknor Apex (Danimer)
