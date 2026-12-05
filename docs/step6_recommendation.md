@@ -64,7 +64,8 @@ Why partner and not acquire outright (Teece, 1986):
    specialisation that persists is the signature of a core competence.
 3. **It fills exactly J&J's gap, where J&J's own segment shrinks and its competitor already moved.**
    - Medical resorbables, J&J's one specialisation, decline: -5.2% a year since 2016, -9.3% outside
-     China (Step 1). PHA grows: +7.0% a year, +19.1% outside China.
+     China (Step 1); outside China every medical CPC group shrinks, sutures and implants materials
+     (A61L31) by 14.9% a year (Step 2). PHA grows: +7.0% a year, +19.1% outside China.
    - All of Teknor Apex's families sit in segments where J&J has no advantage (complementarity 100%),
      and J&J has none in PHA.
    - BD has PHA through Tepha. Without its own access to PHA, J&J's leadership in resorbables rests on
@@ -82,6 +83,8 @@ Why partner and not acquire outright (Teece, 1986):
    - Danimer went bankrupt in 2025: its patents are strong, its business model was not.
    - The partnership depends on one supplier whose owner is a private compounder, and scaling
      medical-grade production may take years.
+   - PHA is the most concentrated segment of the sector (the four largest hold 27.7% of its families
+     outside China, Step 2): few sources, so dependency cuts both ways.
    - Mitigation: milestones in the contract, the option priced now at the 2025 asset value, and a
      second source. CJ CheilJedang is a Leader with an even higher PHA specialisation (RTA 12.6);
      Kaneka has 8.0.
@@ -96,6 +99,7 @@ Why partner and not acquire outright (Teece, 1986):
 | Becton Dickinson | Challenger | owns Tepha; J&J's competitor, not a target |
 | Medtronic | Niche player | J&J's competitor |
 | Biotyx, Lifetech | Niche players | small Chinese device makers in resorbables, no growth signal; Lifetech's scaffolds are iron |
+| Ultra V, 206 Ortho, Axogen | not on the quadrant | emerging medical players (Step 2), 3 to 7 families in 2020-2022: too small to score; worth a watch list |
 
 ## The client's three questions
 
@@ -114,4 +118,4 @@ Why partner and not acquire outright (Teece, 1986):
 Sources on the Danimer sale: SpecialChem and Plastics News (June 2025); SC&H Capital (adviser to
 Teknor Apex). Step 1 numbers from the run of 5 Dec 2026, after the degradable metals were dropped:
 without the 695 metal-implant families the medical decline is steeper (-5.2% a year, -9.3% outside
-China; -4.5% and -8.5% with them). Step 2 numbers are from the run of 28 Nov.
+China; -4.5% and -8.5% with them). Step 2 numbers from the rerun of the same day (topics: run of 28 Nov).

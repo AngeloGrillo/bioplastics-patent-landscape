@@ -96,6 +96,20 @@ python src/03_landscape.py topics     # needs data/raw/text_*.parquet and senten
 - **J&J leads the resorbable implants topic (T10)** outside China with 41.7 families, three times
   Becton Dickinson, in a topic that shrinks by 7.9% a year.
 
+## Rerun without degradable metals (PROD, 5 Dec 2026)
+
+`03_landscape.py step2` on the data of PR #14, which dropped 731 metal-implant families (695 of
+them medical resorbable). The concentration, entry and top-applicant tables barely move: the metals
+were 1.1% of the sector. What changes is the medical segment:
+
+- **Every medical CPC group declines outside China, faster than before**: within the segment, A61L31
+  -14.9% a year, A61F2 -13.7%, A61B17 -12.1%, A61L27 -7.8%; only 3D-printed products (B33Y80) grow.
+- **Emerging medical players**: Ultra V (KR), 206 Ortho (US), Axogen (US) and Bone Solutions (US),
+  all small (3 to 7 families in 2020-2022). University of Science and Technology Beijing is still
+  listed, with 4 families left after its magnesium alloys went.
+- **PHA remains the most concentrated segment**: HHI 92 (288 outside China), the four largest hold
+  14.0% of its families (27.7% outside China).
+
 ## Data fixes made in Step 2
 
 Found while reading the applicant lists; all are rules in `config/sector.yaml` or `02_clean.py`, so
