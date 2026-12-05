@@ -185,3 +185,45 @@ def test_backtest_and_live_score_run_end_to_end(cfg):
     live = fs.live_score(d, cfg, flags, step3)
     assert live.index[0] == "GROWER" and live.index[-1] == "THIRD"
     assert np.isnan(live.loc["THIRD", "rank"])
+
+def test_family_values_give_the_signals_of_signals_at(cfg):
+    """The Step 5 bootstrap starts from the same numbers as the live score: no resampling, same six signals."""
+    d = make_data()
+    rows = fs.firm_rows(d["applicants"], cfg)
+    flags = {"novel": fs.novel_families(d["cpc"], d["families"]), "global": fs.global_families(d["offices"], d["families"])}
+    for T in (2010, 2012):
+        sig = fs.signals_at(T, rows, d["families"], d["cpc"], flags, d["forward_citations"], cfg)
+        fv = fs.family_values_at(T, rows, d["families"], d["cpc"], flags, d["forward_citations"], cfg)
+        cols = ["year", "share", "novel", "originality", "early", "global", "hot"]
+        for firm, g in fv.groupby("applicant"):
+            got = fs.signals_of({c: g[c].to_numpy(dtype=float) for c in cols}, T, cfg)
+            for name, value in zip(fs.SIGNALS, got):
+                assert value == pytest.approx(sig.loc[firm, name], nan_ok=True), (T, firm, name)
+
+
+def test_family_values_keep_hot_fields_when_groups_take_off(cfg):
+    """Same check on data where hot fields is above zero (the data of the hot fields test)."""
+    fam_rows = []
+    for y in range(2004, 2011):
+        fam_rows += [("EARLY", y, "G1", "US"), ("FLAT", y, "G2", "US")]
+        fam_rows += [("OTHERS", y, "G1", "EP")] * (1 if y < 2008 else 6) + [("OTHERS", y, "G2", "EP")]
+    fam_rows += [("LATE", 2010, "G1", "US")]
+    families = pd.DataFrame({"docdb_family_id": range(1, len(fam_rows) + 1), "year": [r[1] for r in fam_rows],
+                             "first_office": [r[3] for r in fam_rows]})
+    cpc = pd.DataFrame({"docdb_family_id": families["docdb_family_id"], "main_group": [r[2] for r in fam_rows],
+                        "subclass": "C08L"})
+    applicants = pd.DataFrame({"docdb_family_id": families["docdb_family_id"], "applicant": [r[0] for r in fam_rows],
+                               "type": "firm", "is_client": False, "share": 1.0})
+    offices = pd.DataFrame({"docdb_family_id": families["docdb_family_id"], "appln_auth": "WO",
+                            "first_filing": [f"{r[1]}-06-01" for r in fam_rows]})
+    citations = pd.DataFrame({"docdb_family_id": [1, 3], "citing_family_id": 99, "citing_year": [2005, 2006]})
+    rows = fs.firm_rows(applicants, cfg)
+    flags = {"novel": fs.novel_families(cpc, families), "global": fs.global_families(offices, families)}
+    sig = fs.signals_at(2010, rows, families, cpc, flags, citations, cfg)
+    assert sig.loc["EARLY", "hot_fields"] > sig.loc["LATE", "hot_fields"] > 0
+    fv = fs.family_values_at(2010, rows, families, cpc, flags, citations, cfg)
+    cols = ["year", "share", "novel", "originality", "early", "global", "hot"]
+    for firm, g in fv.groupby("applicant"):
+        got = fs.signals_of({c: g[c].to_numpy(dtype=float) for c in cols}, 2010, cfg)
+        for name, value in zip(fs.SIGNALS, got):
+            assert value == pytest.approx(sig.loc[firm, name], nan_ok=True), (firm, name)
