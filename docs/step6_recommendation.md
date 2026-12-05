@@ -5,8 +5,9 @@ Draft for the deck, to be validated by the team. Evidence: `src/07_recommend.py`
 
 ## The client's position
 
-J&J sits with the **Challengers**: the second-strongest portfolio today (present score 0.71) but a weak
-signal in its newest filings (future score 0.29, last of the large firms). Its competence is narrow and deep: medical
+J&J sits with the **Challengers**, in all 1,000 replicates of the joint bootstrap: the second-strongest
+portfolio today (present score 0.71) but a weak signal in its newest filings (future score 0.29). Of
+all 31 firms, its future score falls furthest below what its present score predicts (-0.37; BD -0.24). Its competence is narrow and deep: medical
 resorbables, with a revealed technological advantage (RTA) of 8.6. It has no advantage in any other
 segment, and none at all in PHA (polyhydroxyalkanoates made by fermentation), the material where the
 sector grows.
@@ -57,6 +58,9 @@ Why partner and not acquire outright (Teece, 1986):
 
 1. **It is the strongest firm of the quadrant on the future axis, and among the top five today.**
    Future score 0.78, first of 30; present score 0.71, in the top 5 in 83% of the bootstrap replicates.
+   It is a Leader in all 1,000 replicates of the joint bootstrap (both scores resampled together,
+   Step 5 review), and its future score is 0.12 above what its present score predicts: its newest
+   filings add more than its size today.
    In the backtest the future score ranks the firms whose new filings will be cited: it beats size and
    trend there and ties past impact (`docs/step4_future_score.md`). Read x as the value of new filings,
    not as a growth forecast (`docs/step5_quadrant.md`).
