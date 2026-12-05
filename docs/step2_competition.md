@@ -110,6 +110,23 @@ were 1.1% of the sector. What changes is the medical segment:
 - **PHA remains the most concentrated segment**: HHI 92 (288 outside China), the four largest hold
   14.0% of its families (27.7% outside China).
 
+**Topics, rerun the same day** (D'Ettorre; `01_extract.py text`, then `03_landscape.py topics`,
+embeddings recomputed): 40,576 families 2016-2025 with an English abstract, k = 30. Without the metal
+families KMeans numbers the topics differently, so they were renamed from their terms and typical
+titles (`topics.names` in `sector.yaml`); the T numbers above, from 28 Nov, no longer match. The
+metal-alloy topic is gone; stents now form a topic of their own. Trends 2016-2022, % a year, outside
+China:
+
+- **Fastest**: biodegradable polyester resin compositions (T02, +29.6; LG Chem, SKC, CJ), thermoplastic
+  starch (T23, +22.4), degradable plastics and films (T01, +22.0), cellulose and plant fibre composites
+  (T10, +21.1; Eastman, Daicel), food packaging bags (T08, +19.6), **PHA by fermentation (T20, +19.4;
+  Kaneka, CJ CheilJedang)**, mulch films (T29, +16.2).
+- **Medical, all declining**: drug-eluting and resorbable stents (T28, -21.1; Boston Scientific),
+  bone scaffolds (T18, -11.6), drug nanoparticles (T19, -7.4), **resorbable implants and sutures (T14,
+  -5.3; J&J first outside China with 41.2 families, then Gunze and BD)**, drug microspheres (T16, -4.8).
+- The topics confirm the segment figures with a method that does not depend on CPC codes: PHA grows
+  about 19% a year outside China while every medical topic shrinks.
+
 ## Data fixes made in Step 2
 
 Found while reading the applicant lists; all are rules in `config/sector.yaml` or `02_clean.py`, so

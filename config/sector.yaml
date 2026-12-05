@@ -455,45 +455,47 @@ cpc_group_titles:
 # flat over 10-30 (0.043 to 0.053, rising slowly with k, no peak), so it does not pick a number of
 # topics: k = 30 is the largest tried and every topic reads as one technology or use. Names given
 # from the terms and typical titles; the numbers hold for this k, the cached embeddings and seed 0.
-# 10 is not only stents: J&J leads it outside China with Ethicon's absorbable staple adjuncts,
-# sutures and staples (49 families 2016-2022).
+# Renamed on 5 Dec 2026, after the degradable metals were dropped (PR #14): the corpus changed, so
+# KMeans numbered the topics differently and the metal-alloy topic is gone (D'Ettorre's run on TIP,
+# embeddings recomputed). 14 is the resorbable devices topic: J&J leads it outside China (41.2
+# families 2016-2022), with Gunze and BD; 28 is stents (Boston Scientific, Efemoral).
 topics:
   k: 30
   names:
     0: PLA composites, modified PLA
-    1: Copolyesters and PBAT synthesis
+    1: Degradable plastics and films, general
     2: Biodegradable polyester resin compositions
-    3: PLA and PBAT foams
-    4: Degradable plastics, general
+    3: Foams and rubber composites
+    4: Copolyesters, PBS and PBAT synthesis
     5: Paper and plastic laminates, coatings
-    6: Compostable containers and capsules
-    7: Food packaging bags
-    8: Wound dressings and tissue materials
-    9: Slow release fertilisers, soil agents
-    10: Resorbable implants (stents, staples, sutures)
-    11: Cellulose and plant fibre composites
-    12: Biodegradable mulch films
-    13: Fibres, yarns and nonwovens
-    14: Resin compositions and moulded articles
+    6: Polymerisation catalysts and copolymers
+    7: Wound dressings and hydrogels
+    8: Food packaging bags
+    9: Compostable containers and capsules
+    10: Cellulose and plant fibre composites
+    11: Resin compositions and moulded articles
+    12: Fibres, yarns and nonwovens
+    13: Slow release fertilisers and agents
+    14: Resorbable implants and sutures
     15: Antibacterial films
-    16: Nano filled and heat resistant composites
-    17: Drug nanoparticles (PLGA)
+    16: Drug release microspheres
+    17: Electrospun nanofibre membranes
     18: Bone scaffolds and repair
-    19: PHA by fermentation
-    20: 3D printing filaments
-    21: Drug release microspheres
-    22: Thermoplastic starch
-    23: Polymerisation catalysts
-    24: Flame retardant PLA
-    25: Electrospun nanofibre membranes
-    26: Hydrogels
-    27: Lactide production
-    28: FDCA (PEF monomer)
-    29: Resorbable magnesium and zinc alloys
+    19: Drug nanoparticles (PLGA)
+    20: PHA by fermentation
+    21: 3D printing filaments
+    22: PLA and PBAT blends
+    23: Thermoplastic starch
+    24: Light-control and UV films
+    25: Flame retardant PLA
+    26: Lactide production
+    27: FDCA (PEF monomer)
+    28: Drug-eluting and resorbable stents
+    29: Biodegradable mulch films
 
 # Degradable metals are not bioplastics (labelling guide, 8 Nov 2026): a family with a metal or alloy
-# code and no polymer code is dropped in 02_clean (Step 2 topic 29, resorbable Mg and Zn alloys, about
-# 380 families). Prefixes of CPC (or IPC) symbols as stored, without blanks.
+# code and no polymer code is dropped in 02_clean (the metal-alloy topic of Step 2; on PROD, 5 Dec 2026,
+# 731 sector families). Prefixes of CPC (or IPC) symbols as stored, without blanks.
 exclude_metals:
   metal: [C22C, C22F, A61L27/04, A61L31/02]       # alloys, their treatment, metal implant materials
   polymer: [C08, A61L27/14, A61L27/16, A61L27/18, A61L27/20, A61L27/22, A61L27/24, A61L27/26, A61L27/34,
