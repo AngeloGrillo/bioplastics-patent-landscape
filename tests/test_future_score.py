@@ -26,6 +26,7 @@ def make_data():
     families["originality"] = [0.8 if a == "GROWER" else 0.2 for a, _ in fam]
     families["first_office"] = ["US" if a == "GROWER" else "CN" for a, _ in fam]
     families["fwd_cites"] = [3 if a == "GROWER" else 1 for a, _ in fam]          # citations to date
+    families["is_granted"] = [1 if a == "GROWER" else y % 2 for a, y in fam]
     applicants = pd.DataFrame({"docdb_family_id": families["docdb_family_id"], "applicant": [a for a, _ in fam],
                                "type": "firm", "is_client": False, "share": 1.0})
     cpc = pd.DataFrame({"docdb_family_id": families["docdb_family_id"],
@@ -115,6 +116,26 @@ def test_hot_fields_rewards_early_entry_in_groups_that_take_off():
     assert with_cn["FLAT"] > 0                                # counting CN, G2 would look hot
 
 
+def test_kickoff_outcomes_count_grants_and_offices_entered_after_T(cfg):
+    """T = 2010. Families 1, 2 and 4 (2010) share a cohort; 3 (2007) is older than the recent families.
+    Family 1 is granted and enters JP in 2012 and US in 2014 (counted), KR in 2009 (known at T) and CN in
+    2016 (after its 5 years); family 4 enters US in 2013; family 2 enters nothing after T. WO never counts."""
+    cfg["future_score"] = dict(cfg["future_score"], horizon=5, recent_years=3)
+    families = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "year": [2010, 2010, 2007, 2010],
+                             "is_granted": [1, 0, 1, 0]})
+    cpc = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4], "subclass": "C08L", "main_group": "C08L67"})
+    offices = pd.DataFrame({"docdb_family_id": [1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 4],
+                            "appln_auth": ["EP", "WO", "JP", "US", "KR", "CN", "EP", "WO", "JP", "EP", "US"],
+                            "first_filing": ["2010-03-01", "2011-02-01", "2012-09-01", "2014-01-01", "2009-05-01",
+                                             "2016-01-01", "2010-03-01", "2011-01-01", "2012-01-01",
+                                             "2010-04-01", "2013-01-01"]})
+    out = fs.kickoff_outcomes_after(2010, families, offices, cpc, cfg)
+    assert sorted(out["grants"].index) == [1, 2, 4]                  # family 3 is not a recent family
+    assert out["grants"][1] > out["grants"][2] == out["grants"][4] == 0
+    # offices after T: 2, 0, 1 (mean 1), so relative to the cohort 2, 0, 1; KR or CN counted would change it
+    assert out["family_growth"].to_dict() == {1: 2.0, 2: 0.0, 4: 1.0}
+
+
 def test_compare_gap_is_zero_against_itself():
     firms = pd.DataFrame({"T": [2010] * 6, "past_impact": [1, 2, 3, 4, 5, 6.0], "outcome": [1, 3, 2, 5, 4, 6.0]})
     firms = firms.assign(future_score=firms["past_impact"], growth=firms["outcome"], impact=firms["outcome"])
@@ -156,6 +177,7 @@ def test_backtest_and_live_score_run_end_to_end(cfg):
     gaps = fs.compare(firms, n=50, seed=1)
     assert set(gaps["candidate"]) == {"future_score", "past_plus", "future_score_learned"}
     assert "value" in set(gaps["outcome"]) and "spearman_value" in metrics
+    assert {"grants", "family_growth"} <= set(gaps["outcome"]) and "spearman_family_growth" in metrics
     assert (gaps["low"].dropna() <= gaps["high"].dropna()).all()
     pd.testing.assert_frame_equal(gaps, fs.compare(firms, n=50, seed=1))      # same seed, same intervals
     step3 = pd.DataFrame({"is_client": [False, False, True]}, index=["GROWER", "FLAT", "THIRD"])

@@ -44,9 +44,15 @@ what happened next.
   - growth: log ratio of the firm's fractional families T+1..T+5 against T-4..T;
   - impact: mean citations of the families it filed in T+1..T+5, relative to their cohort;
   - outcome: the mean of the two percentiles.
-- **Baselines**:
-  - size at T: big stays big, the Matthew effect;
-  - past impact: citations known at T, relative to cohort, families T-9..T-1;
+  - added in the Step 4 review, the kickoff's own list, on the families each firm filed in T-2..T
+    (the families the signals read), each relative to its cohort and reported apart: value
+    (citations after T within 5 years of priority), grants (share granted) and family growth
+    (offices entered after T within 5 years of priority).
+- **Baselines** (the kickoff: "compare with baselines from the literature"):
+  - size at T: big stays big, the Matthew effect (Merton, 1968); early patent counts are the
+    productivity baseline of Xu et al. (2024);
+  - past impact: citations known at T, relative to cohort, families T-9..T-1 (Hall, Jaffe &
+    Trajtenberg, 2005; the citation baseline of Xu et al., 2024);
   - momentum alone: trend extrapolation.
 - **Measures**:
   - Spearman correlation of each predictor with each outcome;
@@ -232,7 +238,52 @@ Live ranking at 2022 after the change: Teknor Apex, Eastman, Celanese, Daicel, P
 8th to 4th, L'Oreal from 21st to 11th, Nestle from 5th to 7th, Huhtamaki from 12th to 19th. Step 5
 reads `future_score.csv`, so the quadrant moves with it.
 
-How to read it for the quadrant, for now: the future score ranks the firms whose new filings will be
-cited in every backtest (0.39 to 0.43) and is no longer worse than past impact beyond noise; it does not
-beat it either. Past impact plus our signals is at the edge of beating past impact alone on value
-(+0.04, interval -0.00 to +0.08): our signals may add to the best baseline, but not yet beyond noise.
+**The rest of the kickoff's list, and all three baselines.** The kickoff names four things to
+measure after T: 5-year forward citations (value, above), grants, family growth and the firm's
+later activity (growth, above). Grants and family growth are measured on the same families as
+value: share granted (today's status: the extraction has no grant date, so a few grants may
+precede T), and offices other than WO entered after T and within five years of priority (patents
+worth more are extended to more countries: Harhoff, Scherer & Vopel, 2003). Both are relative to
+cohort and reported apart; the rule, fixed before the run, was to report them and change nothing in
+the score because of them. Gaps are now also computed against size and trend, from the same
+resamples. PROD, 5 Dec 2026, mean of the three T's:
+
+| Spearman | Value | Grants | Family growth |
+|---|---|---|---|
+| Future score | 0.40 | 0.19 | 0.25 |
+| Past impact plus our signals | 0.51 | 0.24 | 0.32 |
+| Baseline: past impact | 0.47 | 0.23 | 0.29 |
+| Baseline: trend (momentum) | 0.15 | 0.08 | 0.15 |
+| Baseline: size | -0.16 | -0.09 | 0.09 |
+
+| Future score, gap to the baseline (90% interval) | Value | Grants | Family growth |
+|---|---|---|---|
+| Size | **+0.56 [+0.44, +0.69]** | **+0.28 [+0.13, +0.42]** | **+0.16 [+0.03, +0.29]** |
+| Trend | **+0.25 [+0.17, +0.34]** | **+0.12 [+0.03, +0.20]** | **+0.10 [+0.01, +0.19]** |
+| Past impact | -0.07 [-0.15, +0.00] | -0.04 [-0.13, +0.06] | -0.04 [-0.12, +0.04] |
+
+Past impact plus our signals against past impact: +0.04 [-0.00, +0.08], +0.02 [-0.03, +0.07] and
++0.03 [-0.02, +0.07]. On growth no candidate beats trend (future score -0.01 [-0.10, +0.08]).
+
+1. On the three outcomes of the kickoff's list that concern the filings themselves, the score beats
+   two of the three literature baselines, size and trend, beyond noise, and ties the third, past
+   impact.
+2. Our signals added to past impact are above it on all three, the same direction each time, but
+   no single interval clears zero.
+3. On firm growth nothing beats trend.
+
+**How this compares with the literature.** Xu et al. (2024, *Technological Forecasting & Social
+Change* 201, 123208) run the closest exercise: firms' early patents predict their later success,
+against early patent counts and citations as baselines, with citations normalised within the year
+(our cohorts do the same) and accuracy reported as a multiple of a random guess. In those terms our
+hit rate in the top 20% is 0.29 against 0.20 by chance, 1.45 times. Their best early signal, the
+stock market's reaction to a patent, needs listed firms and is not available here. Han et al. (2022,
+*PLOS ONE* 17, e0278523) predict 3-year citations of single patents with machine learning; their
+train and test patents are drawn at random from the same years, so the test is not out of time as
+ours is. Signals of theirs we do not use (share of recent patents among those cited, number of
+claims) are left for later: adding them after this run would be choosing on the test.
+
+How to read it for the quadrant: the future score sees the value of new filings in every backtest,
+on every measure of value the kickoff lists. It clearly beats size and trend, and it ties past
+impact, the best baseline, without beating it. The quadrant can use it as the forward axis: it is
+right about the future as often as past impact, while being built from the new filings themselves.

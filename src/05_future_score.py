@@ -37,6 +37,11 @@ and compared with what happened in T+1..T+5:
              relative to their cohort. These are the families the signals read, so it tests the claim
              itself: the signals see the value of filings that have no citations yet. The window closes
              by T+5, so 2017 is as complete as 2013. Reported apart, not part of `outcome`
+    grants   the rest of the kickoff's list, on the same families: share granted (today's status,
+             PATSTAT has no grant date here), relative to cohort. Reported apart
+    family_growth  offices (WO aside) the same families entered after T and within 5 years of their
+             priority, relative to cohort: patents worth more are extended to more countries
+             (Harhoff, Scherer & Vopel, 2003). Reported apart
 Baselines: the firm's size at T (big stays big), its past impact (citations known at T, relative to
 cohort) and its momentum alone (trend extrapolation). Reported per T: Spearman correlation of every
 predictor with each outcome, and the hit rate: share of the real top 20% found in the predicted top
@@ -59,7 +64,7 @@ present = importlib.import_module("04_present_score")
 
 SIGNALS = ("momentum", "hot_fields", "novelty", "originality", "early_impact", "global_intent")
 BASELINES = ("size", "past_impact")       # momentum alone is the third baseline (trend)
-OUTCOMES = ("growth", "impact", "outcome", "value")
+OUTCOMES = ("growth", "impact", "outcome", "value", "grants", "family_growth")
 
 
 # ---------------------------------------------------------------- data
@@ -235,7 +240,20 @@ def value_after(T, families, citations, cpc, cfg):
                            cfg["present_score"].get("cohort_offices", ()))
 
 
-def outcomes_after(T, rows, families, cpc, cfg, citations=None):
+def kickoff_outcomes_after(T, families, offices, cpc, cfg):
+    """Grants and family growth of each family of T-r+1..T, relative to its cohort (the kickoff's list)."""
+    H, r = cfg["future_score"]["horizon"], cfg["future_score"]["recent_years"]
+    fam = families[families["year"].between(T - r + 1, T)]
+    cohorts = cfg["present_score"].get("cohort_offices", ())
+    granted = fam.set_index("docdb_family_id")["is_granted"].astype(float)
+    df = offices[offices["appln_auth"].ne("WO")].merge(fam[["docdb_family_id", "year"]], on="docdb_family_id")
+    filed = pd.to_datetime(df["first_filing"], errors="coerce").dt.year
+    added = df[(filed > T) & (filed <= df["year"] + H)].groupby("docdb_family_id")["appln_auth"].nunique()
+    return {"grants": cohort_relative(fam, granted, cpc, cohorts),
+            "family_growth": cohort_relative(fam, added, cpc, cohorts)}
+
+
+def outcomes_after(T, rows, families, cpc, cfg, citations=None, offices=None):
     """Growth, impact and value of every applicant after T, from today's data (the realised future)."""
     H = cfg["future_score"]["horizon"]
     df = rows.merge(families[["docdb_family_id", "year"]], on="docdb_family_id")
@@ -248,6 +266,10 @@ def outcomes_after(T, rows, families, cpc, cfg, citations=None):
     if citations is not None:
         r = cfg["future_score"]["recent_years"]
         out["value"] = window_mean(df, value_after(T, families, citations, cpc, cfg), T - r + 1, T)
+    if offices is not None:
+        r = cfg["future_score"]["recent_years"]
+        for name, values in kickoff_outcomes_after(T, families, offices, cpc, cfg).items():
+            out[name] = window_mean(df, values, T - r + 1, T)
     return out
 
 
@@ -293,7 +315,7 @@ def backtest(data, cfg, flags):
         sig = signals_at(T, rows, data["families"], data["cpc"], flags, data["forward_citations"], cfg)
         sample = sig[~sig["is_client"].fillna(False) & sig["families_international"].ge(f["min_families"])]
         out = outcomes_after(T, rows, data["families"], data["cpc"], cfg,
-                             data["forward_citations"]).reindex(sample.index)
+                             data["forward_citations"], data["offices"]).reindex(sample.index)
         out["outcome"] = present.combine(pd.DataFrame({o: rank_pct(out[o]) for o in ("growth", "impact")}),
                                          {"growth": 1, "impact": 1})
         targets = pd.Series(True, index=sample.index)
@@ -396,7 +418,12 @@ def main():
         data["applicants"], fam, data["cpc"], cfg, present.load_processed(cfg, ("segments",))["segments"])
     live = live_score(data, cfg, flags, step3)
     f = cfg["future_score"]
-    gaps = compare(firms, n=f.get("bootstrap", 1000), seed=f.get("seed", 31))
+    # every candidate against past impact; the two main ones also against size and trend (the kickoff:
+    # "compare with baselines from the literature"), same resamples for all
+    runs = (("past_impact", ("future_score", "past_plus", "future_score_learned")),
+            ("size", ("future_score", "past_plus")), ("momentum", ("future_score", "past_plus")))
+    gaps = pd.concat([compare(firms, against=b, candidates=c, n=f.get("bootstrap", 1000), seed=f.get("seed", 31))
+                      .assign(against=b) for b, c in runs], ignore_index=True)
     ensure_dirs()
     gaps.to_csv(TABLES_DIR / "future_score_compare.csv", index=False)
     live.to_csv(TABLES_DIR / "future_score.csv")
@@ -415,15 +442,20 @@ def main():
                            ("spearman_growth", "Spearman with growth only"),
                            ("spearman_impact", "Spearman with impact only"),
                            ("spearman_value", "Spearman with value: citations after T to the families filed by T"),
+                           ("spearman_grants", "Spearman with grants of the families filed by T"),
+                           ("spearman_family_growth", "Spearman with family growth: offices entered after T"),
                            ("hit_rate_outcome", f"hit rate in the top {f['top_share']:.0%} (chance = {f['top_share']:.2f})")):
             print(f"{title}:")
             print(table(col))
-        print("gap to the past-impact baseline (Spearman difference, 90% interval, pooled over T):")
-        pooled = gaps[gaps["T"].eq("mean")].pivot(index="candidate", columns="outcome", values=["gap", "low", "high"])
-        for cand in pooled.index:
-            cells = [f"{o} {pooled.loc[cand, ('gap', o)]:+.2f} [{pooled.loc[cand, ('low', o)]:+.2f}, "
-                     f"{pooled.loc[cand, ('high', o)]:+.2f}]" for o in OUTCOMES if ('gap', o) in pooled]
-            print(f"  {cand:<22} " + "   ".join(cells))
+        names = {"past_impact": "past impact", "size": "size", "momentum": "trend (momentum alone)"}
+        for b, _ in runs:
+            print(f"gap to the {names[b]} baseline (Spearman difference, 90% interval, pooled over T):")
+            mean = gaps[gaps["T"].eq("mean") & gaps["against"].eq(b)]
+            pooled = mean.pivot(index="candidate", columns="outcome", values=["gap", "low", "high"])
+            for cand in pooled.index:
+                cells = [f"{o} {pooled.loc[cand, ('gap', o)]:+.2f} [{pooled.loc[cand, ('low', o)]:+.2f}, "
+                         f"{pooled.loc[cand, ('high', o)]:+.2f}]" for o in OUTCOMES if ('gap', o) in pooled]
+                print(f"  {cand:<22} " + "   ".join(cells))
         for line in metrics.loc[metrics["firms"].isna(), "predictor"]:
             print(line)
         print(f"\nfuture score at T = {cfg['years']['last_complete']}, Step 3 firms:")
