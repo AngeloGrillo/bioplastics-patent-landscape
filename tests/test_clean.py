@@ -185,3 +185,14 @@ def test_homonyms_are_split_by_first_office():
     assert (out.loc[[2, 3], "ctry"] == "CN").all()
     # without first offices nothing is split
     assert clean.clean_applicants(raw, cfg)["applicant"].eq("NORTHEASTERN UNIVERSITY").all()
+
+
+def test_metal_only_families_are_found_and_polymers_kept():
+    cfg = load_config()
+    cpc = pd.DataFrame({"docdb_family_id": [1, 1, 2, 2, 3, 3, 4, 5],
+                        "cpc": ["C22C23/00", "A61L31/148", "C22C23/04", "C08L67/04", "A61L31/022", "A61L31/10",
+                                "A61L27/047", "C08G63/08"]})
+    # 1: Mg alloy, resorbable: out; 2: alloy and PLA: kept; 3: metal stent with a polymer coating: kept;
+    # 4: metal implant material only: out; 5: polymer only: kept
+    assert list(clean.metal_only(cpc, cfg["exclude_metals"])) == [1, 4]
+    assert clean.metal_only(cpc, None).empty

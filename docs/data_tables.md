@@ -74,6 +74,11 @@ Rules applied in the database:
   have IPC codes only: in `cpc` they take their IPC symbols, marked `scheme` = `ipc`. Subclasses and main
   groups are the same in the two schemes, so they count in the technology breakdowns. Originality and
   generality still use the CPC codes of the families on the other side of a citation.
+- **Degradable metals out.** Families with a metal or alloy code (C22C, C22F, A61L27/04, A61L31/02) and
+  no polymer code (C08, macromolecular implant materials or coatings) are dropped: resorbable
+  magnesium, zinc and iron implants. The labelling guide counts them as not bioplastics (8 Nov 2026);
+  Step 2 found them as a topic of their own (about 380 families, 1.4%), mostly in the medical-resorbable
+  segment. Rule in `exclude_metals` (`config/sector.yaml`); `02_clean.py` prints how many go.
 - **Fractional share.** A family with k applicants gives 1/k to each, so firm shares add up to the
   sector. Full counts are still possible: one row per family and applicant.
 
