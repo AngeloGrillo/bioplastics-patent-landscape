@@ -8,4 +8,7 @@ sqlalchemy==2.0.41
 matplotlib==3.10.3
 scipy==1.16.0
 pyyaml==6.0.2
+scikit-learn==1.7.1
 pytest==9.1.1
+# Step 2 topics (03_landscape.py topics); installs PyTorch too, not preinstalled on TIP
+sentence-transformers==6.3.0

@@ -1,0 +1,134 @@
+# Step 2 · Competitive landscape
+
+Draft for the deck and the technical appendix. Code: `src/03_landscape.py` (`step2`, `step2_topics`);
+the PEST table is in [step2_pest.md](step2_pest.md).
+
+```
+python src/02_clean.py                # after any change to the name rules in config/sector.yaml
+python src/03_landscape.py step2      # -> outputs/tables/s2_*.csv, outputs/figures/s2_*.png
+python src/03_landscape.py topics     # needs data/raw/text_*.parquet and sentence-transformers
+```
+
+## What the slide asks and where it is
+
+| Slide question | Table | Figure |
+|---|---|---|
+| How concentrated is the field, is it consolidating? (HHI) | `s2_concentration`, `s2_concentration_segments` | `s2_concentration_entry.png` (top) |
+| Incumbents vs new entrants: entry, share of entrants, disappearance | `s2_entry`, `s2_entry_without_china` | `s2_concentration_entry.png` (bottom) |
+| Top applicants with type and country | `s2_top_applicants`, `s2_top_applicants_without_china` | (table in the deck) |
+| Who is new and rising | `s2_emerging`, `s2_emerging_without_china`, `s2_emerging_segments` | (table in the deck) |
+| Fastest growing subfields: CPC groups | `s2_subfields`, `s2_subfields_medical` | `s2_subfield_map.png`, `s2_subfield_growth.png` |
+| Fastest growing subfields: topics of the abstracts | `s2_topics`, `s2_topics_k` | `s2_topic_growth.png` |
+| PEST | [step2_pest.md](step2_pest.md) | (table in the deck) |
+
+## Rules
+
+- **Unit and counting**: DOCDB families, fractional counting (a family with k applicants gives 1/k to
+  each). Individuals are left out of concentration and entry: most are inventors named as applicants
+  (US filings before 2012), not competitors.
+- **Windows**: 3 complete years, the last one 2020-2022 (`window`, `years.last_complete`); the partial
+  window at the start is dropped, so the first is 2002-2004.
+- **Concentration**: HHI on the 0-10,000 scale (below 1,500 is unconcentrated, above 2,500 highly
+  concentrated in the US merger guidelines), CR4 and CR10 in % of fractional families.
+- **Outside China**: for concentration, top applicants and subfields, families whose main applicant
+  country is not CN; for entry, applicants whose own country is not CN. China is two thirds of the
+  families since 2016 and jumps at the 2016 CPC break, so every result is also given without it.
+- **Entry and exit**: an entrant is an applicant with its first family in the sector that year; *gone*
+  means no further family in the sector in the next 3 years (not observable for the last 3 complete
+  years). The first 5 years of data (2000-2004) are left out, as every applicant looks new there.
+  *New to patenting*: no patent in any field before (table `first_patent`).
+- **Incumbents vs entrants**: split at `split_year` 2015. Emerging players: at most 2 families before
+  2015, families in at least 2 distinct years, at least one international family (2+ offices), ranked
+  by families in 2020-2022.
+- **Applicant type**: the most frequent PATSTAT sector of the applicant; when PATSTAT has none, a guess
+  from name keywords (`type_from_name` = True), to check by hand.
+- **CPC subfields**: main groups, technology codes only (indexing codes of the 2000 series and the Y
+  section are left out, they tag rather than classify); growth is the log-linear trend over 2016-2022,
+  overall, in China and outside China.
+- **Topics of the abstracts**: English title and abstract of the families of 2016-2025 (41,025; 98% of
+  the families have one, 94.8% outside China), embedded with `all-MiniLM-L6-v2` (sentence-transformers,
+  cached in `data/processed`), grouped by KMeans and named from their c-TF-IDF terms and typical titles.
+  **k = 30**: the cosine silhouette is low and flat over 10-30 (0.043 to 0.053, rising slowly, no peak),
+  so it does not choose k; 30 topics each read as one technology or use. Names are in `topics.names` of
+  `config/sector.yaml`. In the chart, trends on fewer than 100 families are drawn hollow.
+
+## Findings (PROD, query v6, 28 Nov 2026)
+
+### Concentration: very fragmented, slightly reconsolidating outside China
+
+- HHI is at most 140 in any window, far below the 1,500 threshold: there is no market leader in
+  patenting. Over two decades the field deconcentrates (CR4 of all applicants from 17.0% in
+  2002-2004 to 4.5% in 2020-2022; HHI from 124 to 12). The early windows are high partly because the field was small.
+- Outside China the last window turns: CR4 from 4.3% (2017-2019) to 8.0% (2020-2022), HHI from 16
+  to 29; among firms only, CR4 from 5.8% to 10.0%. Still very low, but the largest players pull ahead.
+- By segment, PHA is the most concentrated, close to a duopoly of CJ CheilJedang (11.4%) and Kaneka (9.5%).
+
+### Entry: a wave of short-lived entrants
+
+- 55-68% of the active applicants each year are entrants, and 75-87% of each year's entrants file nothing
+  more in the sector within 3 years, in and outside China: most entrants are one-shot players.
+- All applicants: a jump in 2016, the year of the CPC break and of the Chinese wave, partly a measurement
+  effect. Outside China entry is flat until 2018, then rises from 2019 to 757-852 entrants a year in
+  2019-2021.
+- Applicants that entered from 2015 hold 66.8% of the 2022 families (52.9% outside China).
+
+### Top applicants and emerging players
+
+- Outside China, J&J is 7th among the applicants of 2016-2022. 13 of the top 15 are scored in Step 3; KRICT and Lotte Chemical are not, as they file only at home
+  (no international family).
+- Emerging players: Wanhua Chemical leads (81 families in 2020-2022); then LX Hausys, SK TBMGeostone,
+  Nan Ya Plastics, Chang Chun and TBM. In `medical_resorbable`: Ultra V, 206 Ortho, Axogen, Bone
+  Solutions, eFemoral, Dermeco.
+
+### Subfields: packaging and natural polymers up, medical down
+
+- CPC groups outside China: cellulose compositions (C08L1) +27.3%/yr, starch (C08L3) +25.7%, unspecified
+  polymers (C08L101) +22.1%, extrusion (B29C48) +19.7%, packaging materials (B65D65) +17.0%;
+  every medical group declines (A61L31 −11.6%, A61F2 −12.5%). In China, polyolefin compositions (C08L23)
+  −19.9%.
+- Topics confirm it with a method that does not depend on how offices assign CPC codes. Fastest outside
+  China: biodegradable polyester resin compositions (T02, +29.7%; LG Chem, SKC, Mitsubishi Chemical),
+  food packaging bags (T07, +21.9%), cellulose and plant fibre composites (T11, +19.8%), PHA by
+  fermentation (T19, +17.8%; Kaneka, CJ), copolyesters and PBAT (T01, +15.9%; LG Chem first).
+  Declining: bone scaffolds (T18, −11.9%), resorbable implants (T10, −7.9%), drug nanoparticles (T17,
+  −6.9%), 3D printing filaments (T20, −16.3% overall).
+- In China the growth is upstream: lactide (T27, +24.9%), FDCA (T28, +19.6%), PHA (+20.2%).
+- **J&J leads the resorbable implants topic (T10)** outside China with 41.7 families, three times
+  Becton Dickinson, in a topic that shrinks by 7.9% a year.
+
+## Data fixes made in Step 2
+
+Found while reading the applicant lists; all are rules in `config/sector.yaml` or `02_clean.py`, so
+every step gets them.
+
+- **Donghua University**: "National Dong Hwa University" (Taiwan) was Donghua University, Shanghai: 188
+  of its 189 families were first filed in China, and one Taiwanese row out of 202 set its country. Fixed
+  with an alias. Step 1 shares move by 0.4 points at most, so the Step 1 doc is unchanged.
+- **Chinese names with "（CN）"**: the cleaning turned them into "CN" and merged 15 applicants into one.
+  `clean_name` now drops country codes in brackets and never returns a single letter.
+- **ExxonMobil** (5 names) and **Michelin** (2 names) grouped.
+- **Northeastern University**: one PSN name for Northeastern University in Boston and Northeastern
+  University in Shenyang; all 19 families had country US. Families first filed in China now go to
+  "NORTHEASTERN UNIVERSITY SHENYANG", country CN (`applicant_homonyms`).
+
+## Caveats and open points
+
+- **J&J files many parallel families** on the same invention line: the title "Compressible non-fibrous
+  adjunct(s)" recurs in at least 13 families of 2019 (Ethicon staple line adjuncts). Its
+  lead in T10 partly reflects a filing strategy; its families there are adjuncts, sutures and staples,
+  not stents.
+- **Scope question for the team**: T29, resorbable magnesium and zinc alloys (380 families, 1.4%), are
+  metals, not bioplastics. They enter through the medical resorbable part of the query (it also explains
+  University of Science and Technology Beijing in the medical lists). Keep or exclude?
+- To check by hand: whether SK TBMGeostone and SK Microworks belong to SKC (not grouped); individuals of
+  unknown type in the emerging lists; the Chinese Academy of Sciences, labelled university by PATSTAT;
+  leftover name artefacts ("DAWIN AND", "P AND G PROCTER AND GAMBLE"); the short titles in
+  `cpc_group_titles` against the official CPC titles.
+- `first_year` 2000 means "2000 or earlier": the data start in 2000.
+
+## Bridge to Step 3
+
+Step 2 says who is competing and where the action is; Step 3 scores the players that deserve it. The
+top applicants outside China are almost all in the Step 3 set (13 of 15); the two missing file only in
+their home country. The emerging players and the leaders of the growing topics (LG Chem, SKC, Kaneka,
+CJ CheilJedang, Wanhua Chemical) are the ones to watch when reading the Step 3 scores.
