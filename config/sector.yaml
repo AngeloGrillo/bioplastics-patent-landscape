@@ -240,7 +240,7 @@ future_score:
 # ---------------------------------------------------------------- Step 5 · Magic Quadrant (06_quadrant)
 quadrant:
   split: median              # the lines between quadrants: the median of the targets on each axis
-  recommended: null          # Step 6: the applicant to highlight in orange
+  recommended: TEKNOR APEX   # Step 6: the applicant highlighted in orange (docs/step6_recommendation.md)
   names:                     # labels on the figure (otherwise the applicant name in title case)
     P AND G PROCTER AND GAMBLE: P&G
     TEKNOR APEX: Teknor Apex (Danimer)
