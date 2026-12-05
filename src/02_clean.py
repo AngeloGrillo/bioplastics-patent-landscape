@@ -42,17 +42,24 @@ def clean_name(name):
     dropped (tutorial 11 left them as "S P A"). "&" is read as AND, so "JOHNSON & JOHNSON" and
     "JOHNSON AND JOHNSON" are one name. Accents are dropped, not the letters that carry them, so
     "SOCIÉTÉ DES PRODUITS NESTLÉ" becomes SOCIETE DES PRODUITS NESTLE, not "SOCI T DES PRODUITS NESTL".
+
+    A country code in brackets is dropped: PATSTAT writes some Chinese names as "万华化学集团股份有限公司（CN）",
+    whose only Latin letters are the code, so fifteen unrelated applicants (Wanhua Chemical, Peking
+    University...) all cleaned to "CN" and were merged. A single letter left is dropped too
+    ("詹姆斯·J·麦考奈里" gave "J"): such names clean to nothing and keep their PATSTAT form.
     """
     if pd.isna(name):
         return ""
     name = "".join(c for c in unicodedata.normalize("NFKD", str(name)) if not unicodedata.combining(c))
     name = name.upper().replace(".", "").replace("&", " AND ")
+    name = re.sub(r"\(\s*[A-Z]{2}\s*\)", " ", name)           # (CN), （CN） after NFKD
     words = re.sub(r"[^A-Z0-9 ]", " ", name).split()
     while words and words[-1] in LEGAL_FORMS:
         words.pop()
     while words and words[0] in LEGAL_FORMS:
         words.pop(0)
-    return " ".join(words)
+    out = " ".join(words)
+    return "" if len(out) == 1 else out
 
 
 def applicant_type(psn_sector):
@@ -101,6 +108,19 @@ def first_office(offices):
     return one.dropna()
 
 
+def split_homonyms(df, homonyms, first_offices):
+    """Two organisations under one PSN name: the rows of `name` whose family was first filed at
+    `office` get `new_name` and `ctry` (config `applicant_homonyms`). Needs the first offices."""
+    if not homonyms or first_offices is None:
+        return df
+    office = df["docdb_family_id"].map(first_offices)
+    for name, rule in homonyms.items():
+        mask = df["name"].eq(name) & office.eq(rule["office"])
+        df.loc[mask, "name"] = rule["name"]
+        df.loc[mask, "ctry"] = rule["ctry"]
+    return df
+
+
 def clean_applicants(raw, cfg, first_offices=None):
     df = raw.copy()
     # a name in another script (Chinese, Cyrillic...) cleans to nothing: keep it as PATSTAT writes it,
@@ -110,6 +130,7 @@ def clean_applicants(raw, cfg, first_offices=None):
     df.loc[blank, "name"] = df.loc[blank, "psn_name"].fillna("").str.strip()
     blank = df["name"].eq("")
     df.loc[blank, "name"] = "PSN " + df.loc[blank, "psn_id"].astype(str)
+    df = split_homonyms(df, cfg.get("applicant_homonyms"), first_offices)
     df["type"] = df["psn_sector"].map(applicant_type)
     df["applicant"] = owner_group(df["name"], df["type"], cfg["applicant_groups"], cfg["applicant_aliases"])
     df["is_client"] = df["applicant"].eq(cfg["client"])
