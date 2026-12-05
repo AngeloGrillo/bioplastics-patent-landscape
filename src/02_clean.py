@@ -207,6 +207,18 @@ def clean_cpc(raw, families, ipc=None):
     return df
 
 
+def metal_only(cpc, rule):
+    """Families classified as metals or alloys and never as a polymer: resorbable magnesium, zinc and
+    iron implants. The labelling guide counts degradable metals as not bioplastics (decided 8 Nov 2026),
+    so they are false positives of the query. `rule`: CPC symbol prefixes `metal` and `polymer`
+    (config `exclude_metals`); a family with any metal prefix and no polymer prefix is returned."""
+    if not rule:
+        return pd.Index([])
+    symbols = cpc[["docdb_family_id", "cpc"]].dropna()
+    has = lambda prefixes: set(symbols.loc[symbols["cpc"].str.startswith(tuple(prefixes)), "docdb_family_id"])
+    return pd.Index(sorted(has(rule["metal"]) - has(rule["polymer"])))
+
+
 def check_names(cfg):
     """How well names are harmonised: scored on the course gold standard, and the variants left among
     the largest applicants, for a person to read before extending `applicant_groups`."""
@@ -276,6 +288,12 @@ def main():
     segments = in_window(raw["sector_rows"])[["docdb_family_id", "segment", "route"]].drop_duplicates()
     applicants = clean_applicants(in_window(raw["applicants"]), cfg, first_offices)
     cpc = clean_cpc(raw["cpc"], families, optional.get("ipc"))
+    metals = metal_only(cpc, cfg.get("exclude_metals"))
+    if len(metals):
+        families = families[~families["docdb_family_id"].isin(metals)]
+        segments, applicants, cpc = (in_window(t) for t in (segments, applicants, cpc))
+        print(f"metals: {len(metals):,} families classified as metal alloys and never as a polymer dropped "
+              f"(degradable metals are not bioplastics); {len(families):,} families left")
 
     no_applicant = ~families["docdb_family_id"].isin(applicants["docdb_family_id"])
     print(f"applicants: {applicants['applicant'].nunique():,} after harmonisation "

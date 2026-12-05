@@ -998,7 +998,8 @@ def topic_terms(docs, labels, n=8):
     tf_norm = tf / tf.sum(axis=1, keepdims=True)
     idf = np.log(1 + tf.sum(axis=1).mean() / tf.sum(axis=0))
     score = tf_norm * idf
-    return {topic: [words[j] for j in np.argsort(-score[i])[:n]] for i, topic in enumerate(joined.index)}
+    # stable sort: tied terms keep the vocabulary's alphabetical order, the same on every numpy version
+    return {topic: [words[j] for j in np.argsort(-score[i], kind="stable")[:n]] for i, topic in enumerate(joined.index)}
 
 
 def topic_examples(docs, vectors, labels, centres, n=3):

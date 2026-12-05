@@ -476,6 +476,14 @@ topics:
     28: FDCA (PEF monomer)
     29: Resorbable magnesium and zinc alloys
 
+# Degradable metals are not bioplastics (labelling guide, 8 Nov 2026): a family with a metal or alloy
+# code and no polymer code is dropped in 02_clean (Step 2 topic 29, resorbable Mg and Zn alloys, about
+# 380 families). Prefixes of CPC (or IPC) symbols as stored, without blanks.
+exclude_metals:
+  metal: [C22C, C22F, A61L27/04, A61L31/02]       # alloys, their treatment, metal implant materials
+  polymer: [C08, A61L27/14, A61L27/16, A61L27/18, A61L27/20, A61L27/22, A61L27/24, A61L27/26, A61L27/34,
+            A61L31/04, A61L31/06, A61L31/10]      # polymers, macromolecular implant materials and coatings
+
 ipr_type: PI                 # patents of invention only (excludes utility models)
 top_n: 15                    # rows in the tables of top applicants
 split_year: 2015             # incumbents file before this year, entrants from it on
