@@ -14,6 +14,7 @@ Step 2: concentration (HHI per window), entry and exit, top and emerging applica
     python src/03_landscape.py step1
     python src/03_landscape.py step2
     python src/03_landscape.py topics   # needs data/raw/text_*.parquet and sentence-transformers
+    python src/03_landscape.py topics freeze   # cluster again and save the centres (the reference run)
 
 Output: outputs/tables/s1_*.csv, s2_*.csv and outputs/figures/s1_*.png, s2_*.png. Every function takes
 data frames and returns data frames, so the exploration notebook calls the same code as the script.
@@ -36,7 +37,7 @@ from matplotlib.ticker import FuncFormatter, NullFormatter
 import numpy as np
 import pandas as pd
 
-from config import DATA_DIR, FIGURES_DIR, TABLES_DIR, ensure_dirs, load_config
+from config import DATA_DIR, FIGURES_DIR, ROOT, TABLES_DIR, ensure_dirs, load_config
 from indicators import grant_rate, herfindahl
 
 # Categorical colours in a fixed order (validated, colour-blind safe), grey for "other"
@@ -976,6 +977,44 @@ def cluster(vectors, k, seed=0):
     return np.array([renumber[label] for label in km.labels_]), km.cluster_centers_[order]
 
 
+def centres_path(cfg):
+    """The frozen topics of the reference run: committed with the code, unlike the data."""
+    return ROOT / "config" / f"topic_centres_{cfg['env'].lower()}.npz"
+
+
+def freeze(path, centres, ids, labels):
+    """Save the centres of a run (in topic order) and its labels, so other machines can assign families to
+    the same topics and measure how many land where the reference run put them."""
+    np.savez_compressed(path, centres=np.asarray(centres, dtype="float32"), ids=np.asarray(ids, dtype="int64"),
+                        labels=np.asarray(labels, dtype="int16"), model=TEXT_MODEL)
+
+
+def assign(vectors, centres):
+    """Each document to the nearest frozen centre (cosine; the vectors are unit length). KMeans at k = 30 is
+    not stable on these embeddings: tiny differences between machines (torch build, CPU or GPU) change its
+    split and so the numbers the names in config belong to. Fixed centres keep the topics, and their names,
+    the same on every machine; only documents on a boundary can move."""
+    c = np.asarray(centres, dtype=float)
+    c = c / np.linalg.norm(c, axis=1, keepdims=True)
+    return np.asarray(vectors @ c.T).argmax(axis=1)
+
+
+def topic_stability(vectors, labels, k, seeds=(1, 2, 3, 4)):
+    """How much of each topic comes back when KMeans starts again: for every seed, the Jaccard index of the
+    topic with the most similar cluster of that run, averaged over the seeds. 1 = the same documents every
+    time; low values mark topics that depend on the run, not to be argued on."""
+    from sklearn.cluster import KMeans
+
+    labels = np.asarray(labels)
+    out = np.zeros(k)
+    for seed in seeds:
+        other = KMeans(k, n_init=4, random_state=seed).fit_predict(vectors)
+        both = pd.crosstab(labels, other).reindex(index=range(k), fill_value=0).to_numpy()
+        union = both.sum(axis=1, keepdims=True) + both.sum(axis=0, keepdims=True) - both
+        out += (both / np.where(union > 0, union, 1)).max(axis=1)
+    return pd.Series(out / len(seeds), index=[f"T{t:02d}" for t in range(k)]).round(2)
+
+
 def _stopwords():
     from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
@@ -1055,11 +1094,13 @@ def topic_growth(assigned, families, applicants, cfg, terms=None, examples=None,
     return pd.DataFrame(rows).set_index("topic").sort_values("families", ascending=False)
 
 
-def step2_topics(cfg, k=None):
+def step2_topics(cfg, k=None, refreeze=False):
     """Topics of the sector from its abstracts and their growth since the CPC break: a view of the
     subfields that does not depend on how each office assigns CPC codes. k: config `topics.k` (the
     silhouette search is then skipped), else the best silhouette over 10-30 (s2_topics_k.csv). Writes
-    s2_topics.csv, s2_topic_growth.png and the topic of each family to data/processed/topics_{env}.parquet."""
+    s2_topics.csv, s2_topic_growth.png and the topic of each family to data/processed/topics_{env}.parquet.
+    With config/topic_centres_{env}.npz (the frozen reference run) the families go to its topics; refreeze
+    clusters again and overwrites it. A stability column says how much of each topic KMeans finds again."""
     data = load_processed(cfg, names=("families", "applicants"))
     fam, apps = data["families"], data["applicants"]
     path = DATA_DIR / "raw" / f"text_{cfg['env'].lower()}.parquet"
@@ -1078,13 +1119,29 @@ def step2_topics(cfg, k=None):
     if not k:
         ks = choose_k(vectors)
         k = int(ks["silhouette"].idxmax())
-    labels, centres = cluster(vectors, k)
+    path, agreement = centres_path(cfg), None
+    frozen = path.exists() and not refreeze
+    if frozen:
+        ref = np.load(path)
+        if ref["centres"].shape != (k, vectors.shape[1]) or str(ref["model"]) != TEXT_MODEL:
+            sys.exit(f"topics: {path.name} holds {ref['centres'].shape[0]} topics of {ref['model']}, the config "
+                     f"asks for {k} of {TEXT_MODEL}: run `topics freeze` to make a new reference")
+        centres = ref["centres"]
+        labels = assign(vectors, centres)
+        same = pd.Series(ref["labels"], index=ref["ids"]).reindex(docs.index)
+        agreement = (same.dropna().to_numpy() == labels[same.notna().to_numpy()]).mean(), int(same.notna().sum())
+    else:
+        labels, centres = cluster(vectors, k)
+        if refreeze:
+            freeze(path, centres, docs.index, labels)
     assigned = pd.Series(labels, index=docs.index)
+    stability = topic_stability(vectors, labels, k)
     terms = topic_terms(docs, labels)
     examples = topic_examples(docs, vectors, labels, centres)
     names = {int(t): n for t, n in (settings.get("names") or {}).items()}
     leaders = topic_leaders(assigned, fam, apps, cfg)
     table = topic_growth(assigned, fam, apps, cfg, terms, examples, names, leaders)
+    table.insert(1, "stability", stability.reindex(table.index))
 
     ensure_dirs()
     table.to_csv(TABLES_DIR / "s2_topics.csv")
@@ -1104,6 +1161,16 @@ def step2_topics(cfg, k=None):
         print(ks.T.to_string())
     else:
         print("k from config (topics.k): silhouette search skipped")
+    if frozen:
+        print(f"topics frozen in {path.name}: {agreement[0]:.1%} of the {agreement[1]:,} families of the reference "
+              "run land in the same topic here")
+    elif refreeze:
+        print(f"topics clustered here and frozen in {path.name}: commit it to make this run the reference")
+    else:
+        print(f"topics clustered here, not frozen: the names in config may not match ({path.name} missing; "
+              "`topics freeze` makes this run the reference)")
+    print(f"stability (Jaccard with the closest topic of 4 other KMeans runs): median {stability.median():.2f}, "
+          f"{int((stability >= 0.7).sum())} of {k} topics at 0.7 or more")
     print(f"\ntopics, families {span} (trend in % a year):")
     print(table.drop(columns=["terms", "leaders_rest", "leaders_china", "examples"]).to_string())
     print("\nleading applicants (fractional families), outside China / China:")
@@ -1197,7 +1264,7 @@ def main():
     if command in ("all", "step2"):
         step2(cfg)
     if command in ("all", "topics"):
-        step2_topics(cfg)
+        step2_topics(cfg, refreeze=len(sys.argv) > 2 and sys.argv[2] == "freeze")
 
 
 if __name__ == "__main__":

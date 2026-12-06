@@ -51,6 +51,23 @@ python src/03_landscape.py topics     # needs data/raw/text_*.parquet and senten
   **k = 30**: the cosine silhouette is low and flat over 10-30 (0.043 to 0.053, rising slowly, no peak),
   so it does not choose k; 30 topics each read as one technology or use. Names are in `topics.names` of
   `config/sector.yaml`. In the chart, trends on fewer than 100 families are drawn hollow.
+- **Frozen topics and their stability** (6 Dec 2026). KMeans at k = 30 is not stable on these
+  embeddings: two runs on the same 40,576 families (on two TIP accounts, after the degradable
+  metals went) gave different topics, because the embeddings differ slightly between machines (torch
+  build, CPU or GPU) and that is enough to move the split. Measured on one machine, 5 KMeans seeds each:
+
+  | k | 10 | 15 | 20 | 25 | 30 | 35 | 40 |
+  |---|---|---|---|---|---|---|---|
+  | Silhouette (cosine) | 0.043 | 0.052 | 0.050 | 0.052 | 0.048 | 0.051 | 0.060 |
+  | Adjusted Rand index between seeds, mean | 0.92 | 0.65 | 0.66 | 0.66 | 0.59 | 0.65 | 0.64 |
+
+  The inertia falls smoothly (24,490 at k = 10 to 21,993 at k = 40), with no elbow. No criterion picks
+  k: only k = 10 is stable, and it is too coarse to show the small subfields (PHA, lactide, FDCA). So
+  k = 30 stays, the reference run is frozen (`config/topic_centres_prod.npz`: its 30 centres and labels;
+  every machine assigns each family to the nearest centre, so the numbers and the names in config hold
+  everywhere), and each topic gets a stability score: the Jaccard index with the closest topic of 4
+  other KMeans runs, averaged (`stability` in `s2_topics.csv`). Arguments rest on stable topics only.
+  `python src/03_landscape.py topics freeze` clusters again and replaces the reference.
 
 ## Findings (PROD, query v6, 28 Nov 2026)
 
