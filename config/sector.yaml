@@ -20,14 +20,16 @@ env: PROD                    # developed on TEST; PROD since 27 Oct 2026 (query 
 segments:
   pla_polyhydroxy_acids:     # PLA, PCL, PGA: polyesters from hydroxycarboxylic acids
     core:
-      - C08L67/04            # compositions of polyesters from hydroxycarboxylic acids, e.g. lactones
-      - C08G63/06            # polyesters derived from hydroxycarboxylic acids
       - C08G63/08            # ... lactones or lactides
       - C08G63/823           # catalysts for preparing polylactones or polylactides
       - C08J2367/04          # films/foams/treatment: main polymer from hydroxy carboxylic acids
       - C08J2467/04          # ... same, as secondary polymer
       - B29K2067/046         # moulding material: PLA
       - D01F6/625            # man-made fibres from hydroxy-carboxylic acid polyesters
+    broad:                   # moved from core on 2 Dec 2026 (v7): "hydroxycarboxylic acids" includes aromatic
+      - C08L67/04            # ones, so liquid crystal polyesters (Sumitomo, Celanese) entered as PLA. LLM check
+      - C08G63/06            # of the Step 3 firms: 72% and 64% bioplastics; 9 and 10 of 10 read titles confirm. Real
+                             # PLA/PCL texts name the polymer: the keyword route keeps them
   pha_bio_production:        # polymers made by microorganisms
     core:
       - C12P7/625            # fermentation: polyesters of hydroxy carboxylic acids (PHA)
@@ -42,15 +44,17 @@ segments:
       - C08L2201/06          # tyre rubber, pipe linings (labelled sample 4/8 bioplastic, text support 62%)
       - B29K2995/006         # moulding: bio-degradable, bioabsorbable (sample 0/4, text support 16%)
   bio_packaging:
-    core:
-      - B65D65/466           # bio- or photodegradable packaging materials
-    broad:                   # moved from core on 27 Oct 2026: only 14% of its 48,336 families have a
+    broad:                   # Y02W90/10 moved from core on 27 Oct 2026: only 14% of its 48,336 families have a
       - Y02W90/10            # sector or context word, and the sample shows packaging machinery and cartons
+      - B65D65/466           # bio- or photodegradable packaging materials; moved from core on 2 Dec 2026 (v7):
+                             # 57% bioplastics in the LLM check, the rest lids, pods and systems with no material
   medical_resorbable:        # closest to the client's MedTech competences (Ethicon, DePuy Synthes)
     core:
       - A61L17/105           # sutures of polyesters other than glycolic/lactic (e.g. polydioxanone)
       - A61L17/12            # sutures of glycolic or lactic acid (co)polymers
-      - A61L31/148           # other surgical articles: materials resorbable by the body
+      # A61L31/148 (materials resorbable by the body) removed on 2 Dec 2026 (v7): 38% bioplastics in the LLM
+      # check; "resorbable" includes iron, zinc and magnesium implants, which also say "absorbable", so a
+      # context word would not keep them out. Polymer implants name the polymer: the keyword route keeps them
       - A61L15/62            # dressings: compostable, hydrosoluble or hydrodegradable materials
     broad:                   # moved from core on 11 Nov 2026 (v5): hand spot check 8-10 of 20 bioplastics,
       - A61L27/58            # text support 30%; its zeros are cells, ceramics, metals, natural gels
@@ -221,6 +225,14 @@ present_score:
   weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
   bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
   seed: 31                   # fixed, so every run gives the same intervals
+  llm_check:                 # review 2 Dec 2026: an LLM labels the scored firms' families (notebooks/step3_llm_check.ipynb)
+    labels: validation/step3_llm_labels.csv   # docdb_family_id, llm_label (1/0), reason: no abstracts
+    flag_below: 0.7          # share of a firm's labelled families that are bioplastics: below it, flagged in the deck
+    drop_below: 0.5          # below it, the firm's score rests on noise and it leaves the quadrant
+    min_spearman: 0.9        # rules set before the run: the filter goes into Step 0 if the ranking on the kept
+    max_top5_changes: 1      # families has a Spearman below min_spearman, or more top-5 changes than this
+    use_in_score: true       # 2 Dec 2026: after query v7 and the fifth rule, 2 of the top 5 still changed (rule
+                             # above), so the main Step 3 ranking leaves out the families the LLM labels 0
 
 # ---------------------------------------------------------------- Step 4 · future score (05_future_score)
 # Six signals a firm shows at a year T, each computed only from what was public at T, turned into

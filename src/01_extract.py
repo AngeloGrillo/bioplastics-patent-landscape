@@ -11,6 +11,7 @@ queries/ (committed). The query is validated by src/01b_validate_query.py.
     python src/01_extract.py          # sector, then tables
     python src/01_extract.py sector   # the sector query only (about 5 minutes on PROD)
     python src/01_extract.py tables   # the tables, for the families already in data/raw
+    python src/01_extract.py tables citing_applicants   # only the tables named (here: Step 3 check)
     python src/01_extract.py text     # English titles and abstracts, for NLP (Steps 2 and 4)
 """
 
@@ -270,6 +271,27 @@ def citing_cpc_query(db, ids, cfg):
     )
 
 
+def citing_applicant_query(db, ids, cfg):
+    """Applicants of the families citing ours: tells self-citations (same owner on both sides) from the
+    others (Step 3 check; the lecture on patent valuation warns that self-citations say more about the
+    firm than about the field). Names are harmonised in 02_clean.py with the same rules as ours."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN as A,
+        TLS206_PERSON as P,
+        TLS207_PERS_APPLN as PA,
+        TLS228_DOCDB_FAM_CITN as F,
+    )
+
+    return (
+        db.query(F.docdb_family_id.label("citing_family_id"), P.psn_id, P.psn_name, P.psn_sector)
+        .join(A, A.docdb_family_id == F.docdb_family_id)
+        .join(PA, PA.appln_id == A.appln_id)
+        .join(P, P.person_id == PA.person_id)
+        .filter(F.cited_docdb_family_id.in_(ids), PA.applt_seq_nr > 0)
+        .distinct()
+    )
+
+
 def subclass(symbol_column):
     """First 4 characters of the symbol: the CPC subclass, e.g. C08L."""
     return func.substr(symbol_column, 1, 4).label("subclass")
@@ -318,6 +340,7 @@ TABLES = {
     "backward_citations": backward_citation_query,
     "cited_cpc": cited_cpc_query,
     "citing_cpc": citing_cpc_query,
+    "citing_applicants": citing_applicant_query,
 }
 
 
@@ -360,14 +383,24 @@ def extract_sector(patstat, db, cfg):
     print(by_route.to_string())
 
 
-def extract_tables(patstat, db, cfg):
+def extract_tables(patstat, db, cfg, only=None):
+    """All the tables, or only those named in `only` (e.g. ["citing_applicants"]), so a table added
+    later can be extracted without running the others again."""
+    unknown = set(only or ()) - set(TABLES)
+    if unknown:
+        sys.exit(f"unknown tables {sorted(unknown)}; choose among {sorted(TABLES)}")
     ids = pd.read_parquet(raw_path("sector_rows", cfg))["docdb_family_id"].unique()
+    psn_ids = None
     for name, make_query in TABLES.items():
+        if only and name not in only:
+            continue
         table = in_chunks(patstat, db, make_query, ids, cfg, f"01_{name}")
         table.to_parquet(raw_path(name, cfg))
         print(f"{name:20} {len(table):>10,} rows")
         if name == "applicants":
             psn_ids = table["psn_id"].unique()
+    if psn_ids is None:                 # first_patent follows the applicants table
+        return
     first = in_chunks(patstat, db, first_patent_query, psn_ids, cfg, "01_first_patent")
     first.to_parquet(raw_path("first_patent", cfg))
     print(f"{'first_patent':20} {len(first):>10,} rows")
@@ -391,7 +424,7 @@ def main():
         if command in ("all", "sector"):
             extract_sector(patstat, db, cfg)
         if command in ("all", "tables"):
-            extract_tables(patstat, db, cfg)
+            extract_tables(patstat, db, cfg, only=sys.argv[2:] or None)
         if command == "text":
             extract_text(patstat, db, cfg)
 
