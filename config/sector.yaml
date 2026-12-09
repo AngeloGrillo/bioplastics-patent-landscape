@@ -485,42 +485,43 @@ cpc_group_titles:
 # flat over 10-30 (0.043 to 0.053, rising slowly with k, no peak), so it does not pick a number of
 # topics: k = 30 is the largest tried and every topic reads as one technology or use. Names given
 # from the terms and typical titles; the numbers hold for this k, the cached embeddings and seed 0.
-# Renamed on 5 Dec 2026, after the degradable metals were dropped (PR #14): the corpus changed, so
-# KMeans numbered the topics differently and the metal-alloy topic is gone (D'Ettorre's run on TIP,
-# embeddings recomputed). 14 is the resorbable devices topic: J&J leads it outside China (41.2
-# families 2016-2022), with Gunze and BD; 28 is stents (Boston Scientific, Efemoral).
+# Renamed on 9 Dec 2026 for query v7 and frozen (PR #17): the corpus changed again, so KMeans numbered
+# the topics differently; the reference run (Grillo's TIP, embeddings recomputed) is in
+# config/topic_centres_prod.npz and every machine assigns families to its centres. Names from the terms,
+# typical titles and leading applicants. 8 is the resorbable devices topic (J&J, Gunze, BD lead it
+# outside China); 18 is PHA (Kaneka, CJ); 14 is containers and capsules (Nestle, P&G).
 topics:
   k: 30
   names:
     0: PLA composites, modified PLA
-    1: Degradable plastics and films, general
-    2: Biodegradable polyester resin compositions
-    3: Foams and rubber composites
-    4: Copolyesters, PBS and PBAT synthesis
-    5: Paper and plastic laminates, coatings
-    6: Polymerisation catalysts and copolymers
-    7: Wound dressings and hydrogels
-    8: Food packaging bags
-    9: Compostable containers and capsules
-    10: Cellulose and plant fibre composites
+    1: Polyester and copolyester synthesis
+    2: Biodegradable resin compositions and films
+    3: Functional composites (graphene, rubber, foams)
+    4: Packaging and barrier films
+    5: Degradable plastics, general
+    6: Cellulose, bamboo and plant fibre composites
+    7: Slow-release fertilisers and soil agents
+    8: Resorbable implants, sutures and stents
+    9: Fibres, fabrics and nonwovens
+    10: Wound dressings and hydrogels
     11: Resin compositions and moulded articles
-    12: Fibres, yarns and nonwovens
-    13: Slow release fertilisers and agents
-    14: Resorbable implants and sutures
+    12: Drug nanoparticles (PLGA)
+    13: Processing equipment and cigarette filters
+    14: Compostable containers and capsules
     15: Antibacterial films
-    16: Drug release microspheres
-    17: Electrospun nanofibre membranes
-    18: Bone scaffolds and repair
-    19: Drug nanoparticles (PLGA)
-    20: PHA by fermentation
-    21: 3D printing filaments
+    16: Paper, coatings and adhesives
+    17: Packaging bags
+    18: PHA by fermentation
+    19: Drug-release microspheres
+    20: Bone scaffolds and repair
+    21: Electrospun nanofibre membranes
     22: PLA and PBAT blends
     23: Thermoplastic starch
-    24: Light-control and UV films
-    25: Flame retardant PLA
-    26: Lactide production
-    27: FDCA (PEF monomer)
-    28: Drug-eluting and resorbable stents
+    24: 3D printing filaments
+    25: Ring-opening polymerisation catalysts
+    26: Flame retardant PLA
+    27: Lactide production
+    28: FDCA (PEF monomer)
     29: Biodegradable mulch films
 
 # Degradable metals are not bioplastics (labelling guide, 8 Nov 2026): a family with a metal or alloy
