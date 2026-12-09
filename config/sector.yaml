@@ -279,10 +279,10 @@ quadrant:
     bio_sourced_monomers: Bio-based monomers         # Order = colour (blue, green, pink, then grey) and wins ties
     bio_packaging: Packaging and natural polymers
     natural_polymers: Packaging and natural polymers
-  competitors: [BECTON DICKINSON, MEDTRONIC]         # MedTech rivals of the client: drawn as squares
-  pitch_labels:              # quadrant_pitch.png names only these (plus the client and the recommended firm)
-    [NESTLE, TEKNOR APEX, P AND G PROCTER AND GAMBLE, BASF, SKC, EASTMAN, CELANESE, DAICEL, L OREAL, FUJIFILM,
-     BECTON DICKINSON, MEDTRONIC]
+  competitors: [BECTON DICKINSON]   # MedTech rivals of the client: drawn as squares (Medtronic left with query v7)
+  pitch_labels:              # quadrant_pitch.png names only these (plus the client and the recommended firm);
+                             # 9 Dec 2026: P&G, Celanese and Medtronic left with query v7, CJ and Kaneka (top 5) added
+    [NESTLE, TEKNOR APEX, SKC, CJ CHEILJEDANG, KANEKA, BASF, EASTMAN, DAICEL, L OREAL, FUJIFILM, BECTON DICKINSON]
   names:                     # labels on the figure (otherwise the applicant name in title case)
     P AND G PROCTER AND GAMBLE: P&G
     TEKNOR APEX: Teknor Apex (Danimer)
