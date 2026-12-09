@@ -990,13 +990,15 @@ def freeze(path, centres, ids, labels):
 
 
 def assign(vectors, centres):
-    """Each document to the nearest frozen centre (cosine; the vectors are unit length). KMeans at k = 30 is
-    not stable on these embeddings: tiny differences between machines (torch build, CPU or GPU) change its
-    split and so the numbers the names in config belong to. Fixed centres keep the topics, and their names,
-    the same on every machine; only documents on a boundary can move."""
-    c = np.asarray(centres, dtype=float)
-    c = c / np.linalg.norm(c, axis=1, keepdims=True)
-    return np.asarray(vectors @ c.T).argmax(axis=1)
+    """Each document to the nearest frozen centre, in Euclidean distance as KMeans assigns them (so the
+    reference run's own documents land exactly where KMeans put them). KMeans at k = 30 is not stable on
+    these embeddings: tiny differences between machines (torch build, CPU or GPU) change its split and so
+    the numbers the names in config belong to. Fixed centres keep the topics, and their names, the same
+    on every machine; only documents on a boundary can move. The centres are not unit length, so the
+    nearest centre is not the one of highest cosine: 9 Dec 2026, cosine put 3.2% of the reference run's
+    own documents in another topic."""
+    v, c = np.asarray(vectors, dtype=float), np.asarray(centres, dtype=float)
+    return (v @ c.T - 0.5 * (c ** 2).sum(axis=1)).argmax(axis=1)      # argmin of |v - c|^2
 
 
 def topic_stability(vectors, labels, k, seeds=(1, 2, 3, 4)):
