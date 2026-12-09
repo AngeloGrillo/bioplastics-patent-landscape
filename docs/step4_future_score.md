@@ -77,7 +77,7 @@ are above the three baselines in all three backtests.
 
 ## The score for the quadrant
 
-At T = 2022 (the last complete year), for the 30 firms of Step 3 and J&J as benchmark:
+At T = 2022 (the last complete year), for the 21 firms of Step 3 (query v7) and J&J as benchmark:
 `outputs/tables/future_score.csv`, with each signal, its percentile, the score, the rank and
 `signals_scored` (a firm with few recent families can miss a signal, and its score rests on the others).
 
@@ -344,5 +344,47 @@ Our reading (not measured): closeness to papers tells *what* a patent is about (
 devices, PLA synthesis), not *how much* it is worth; this is lecture 6, limitation 4 ("topic, not
 value"). The part of the lecture's recipe tied to value, the papers "becoming fundamental", needed
 citations per year that the corpus does not have. With weight 1 the future score had a gap to past
-impact on `value` of -0.05 [-0.12, +0.03]; the final numbers without the signal are the ones in the
-backtest section above.
+impact on `value` of -0.05 [-0.12, +0.03]; without it the gap is -0.02 [-0.10, +0.05]
+(final run below).
+
+## Final run, query v7 (9 Dec 2026)
+
+The run the deck uses: query v7, the LLM filter of Step 3 (the live score reads the kept families; the
+backtest keeps all of them, as decided on 2 Dec), science at weight 0. PROD; 128, 132 and 150 firms at
+T = 2013, 2015, 2017. Spearman, mean of the three T's:
+
+| Predictor | Outcome | Growth | Impact | Value | Grants | Family growth | Hit rate top 20% |
+|---|---|---|---|---|---|---|---|
+| Future score (equal weights) | 0.17 | **0.11** | 0.23 | 0.44 | 0.20 | 0.24 | 0.30 |
+| Past impact plus our signals | **0.19** | 0.07 | 0.34 | **0.52** | **0.24** | **0.31** | **0.35** |
+| Learned weights (2015, 2017 only) | 0.07 | 0.03 | 0.20 | 0.35 | 0.16 | 0.24 | 0.26 |
+| Baseline: past impact | 0.16 | 0.00 | **0.37** | 0.46 | 0.22 | 0.29 | 0.30 |
+| Baseline: trend (momentum) | 0.10 | 0.09 | 0.05 | 0.19 | 0.13 | 0.17 | 0.15 |
+| Baseline: size | -0.05 | -0.13 | -0.04 | -0.12 | -0.04 | 0.11 | 0.24 |
+
+Gaps, 90% intervals from 1,000 firm resamples pooled over T (bold: the interval clears zero):
+
+| Gap | Growth | Impact | Value | Grants | Family growth |
+|---|---|---|---|---|---|
+| Future score − size | **+0.24 [+0.06, +0.42]** | **+0.27 [+0.10, +0.45]** | **+0.56 [+0.42, +0.69]** | **+0.24 [+0.06, +0.39]** | +0.13 [+0.00, +0.26] |
+| Future score − trend | +0.03 [-0.07, +0.12] | **+0.18 [+0.07, +0.28]** | **+0.25 [+0.15, +0.34]** | +0.07 [-0.03, +0.16] | +0.07 [-0.03, +0.17] |
+| Future score − past impact | **+0.11 [+0.01, +0.20]** | **-0.14 [-0.24, -0.04]** | -0.02 [-0.10, +0.05] | -0.02 [-0.11, +0.08] | -0.05 [-0.14, +0.03] |
+| Past impact plus our signals − past impact | **+0.07 [+0.01, +0.11]** | -0.03 [-0.08, +0.03] | **+0.06 [+0.02, +0.10]** | +0.02 [-0.03, +0.08] | +0.01 [-0.04, +0.05] |
+
+What changed against 5 Dec (query v6, no filter, no science):
+1. **Our signals now add to the best baseline, beyond noise, on value**: past impact plus our signals
+   against past impact alone, +0.06 [+0.02, +0.10] (it was +0.04 [-0.00, +0.08]); on growth too,
+   +0.07 [+0.01, +0.11].
+2. **On growth the future score now beats past impact** (+0.11 [+0.01, +0.20]) and is level with trend
+   (+0.03 [-0.07, +0.12]); on later impact past impact stays better (-0.14).
+3. On value the future score is level with past impact (-0.02 [-0.10, +0.05], it was -0.07) and well
+   above size and trend, as before. Its hit rate in the top 20% is 0.30 against 0.20 by chance, 1.5
+   times (the multiple of a random guess of Xu et al., 2024).
+4. The learned weights, fitted on 2013 and tested on 2015 and 2017, are worse than equal weights on
+   every outcome (value 0.35 against 0.44): equal weights stay. The fit sees all seven signals,
+   science included (weight 0.11 on 2013), and still loses out of time.
+
+Live ranking at 2022 (Step 3 firms, `outputs/tables/future_score.csv`): Eastman 0.78, Teknor Apex
+0.74, Daicel 0.73, SKC 0.67, Nestlé 0.66, Fujifilm, Toray, BASF, CJ CheilJedang, Novamont; Becton
+Dickinson 14th; Gunze last. Bio-on rests on 3 signals of 7 (few recent families: the firm failed in
+2019). J&J, the benchmark: 0.22, which would place it 20th of 22.

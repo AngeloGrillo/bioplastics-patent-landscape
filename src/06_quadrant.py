@@ -335,7 +335,7 @@ def plot(table, x0, y0, cfg, path, labelled=None, bars=True):
     ax.scatter(table.loc[is_client, "future_score"], table.loc[is_client, "present_score"], marker="D", s=70,
                c=CLIENT, zorder=4)
 
-    n_signals = len(future.SIGNALS)
+    n_signals = len(future.scored_signals(cfg["future_score"]["weights"]))   # fewer: the label gets a *
     shown = table if labelled is None else table[table.index.isin(labelled) | is_client | table["recommended"]]
     shown = shown.assign(label=[l + ("*" if s < n_signals else "") for l, s in
                                 zip(shown["label"], shown.get("signals_scored", pd.Series(n_signals, index=shown.index)))])

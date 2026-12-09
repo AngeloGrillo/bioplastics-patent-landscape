@@ -228,3 +228,9 @@ def test_family_values_keep_hot_fields_when_groups_take_off(cfg):
         got = fs.signals_of({c: g[c].to_numpy(dtype=float) for c in cols}, 2010, cfg)
         for name, value in zip(fs.SIGNALS, got):
             assert value == pytest.approx(sig.loc[firm, name], nan_ok=True), (firm, name)
+
+
+def test_a_signal_at_weight_zero_is_not_counted_as_scored():
+    weights = {s: 1 for s in fs.SIGNALS} | {"science": 0}
+    assert fs.scored_signals(weights) == [s for s in fs.SIGNALS if s != "science"]
+    assert fs.scored_signals({}) == list(fs.SIGNALS)

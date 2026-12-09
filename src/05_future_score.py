@@ -278,6 +278,12 @@ def signals_of(s, T, cfg):
             _mean(s["global"][within(T - 3, T - 1)]), _mean(s["science"][recent]))
 
 
+def scored_signals(weights):
+    """The signals that enter the score: those with a weight above zero (a signal at weight 0 is still
+    computed and reported, e.g. science after the rule of 9 Dec 2026)."""
+    return [s for s in SIGNALS if weights.get(s, 1) > 0]
+
+
 def score(signals, weights, targets):
     """Percentile of each signal among the targets, then the weighted mean (an undefined signal gives its
     weight to the others)."""
@@ -458,7 +464,7 @@ def live_score(data, cfg, flags, firms):
     pct, sc = score(sig, cfg["future_score"]["weights"], targets)
     table = sig[list(SIGNALS)].join(pct.add_suffix("_pct"))
     table["future_score"] = sc.round(3)
-    table["signals_scored"] = pct.notna().sum(axis=1)       # a firm with few recent families has gaps
+    table["signals_scored"] = pct[scored_signals(cfg["future_score"]["weights"])].notna().sum(axis=1)  # gaps: few recent families
     table["rank"] = table.loc[targets, "future_score"].rank(ascending=False, method="min")
     table.insert(0, "is_client", firms["is_client"].astype(bool))
     table.index.name = "applicant"
@@ -500,7 +506,8 @@ def main():
     table = lambda col: scored.pivot(index="predictor", columns="T", values=col).reindex(
         [o for o in order if o in set(scored["predictor"])])
     with pd.option_context("display.width", 200, "display.max_columns", None, "display.precision", 2):
-        print("firms per T:", scored[scored["predictor"] == "future_score"].set_index("T")["firms"].to_dict())
+        firms_per_T = scored[scored["predictor"] == "future_score"].set_index("T")["firms"].drop("mean", errors="ignore")
+        print("firms per T:", firms_per_T.astype(int).to_dict())
         for col, title in (("spearman_outcome", "Spearman with the outcome (growth and impact after T)"),
                            ("spearman_growth", "Spearman with growth only"),
                            ("spearman_impact", "Spearman with impact only"),
