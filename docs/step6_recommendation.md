@@ -70,10 +70,11 @@ Why partner and not acquire outright (Teece, 1986):
    6 of 7 segments), cited by 588 other applicants and filing for 16 years. Patel & Pavitt (1997):
    specialisation that persists is the signature of a core competence.
 3. **It fills exactly J&J's gap, where J&J's own segment shrinks and its competitor already moved.**
-   - Medical resorbables, J&J's one specialisation, decline: -5.2% a year since 2016, -9.3% outside
-     China (Step 1); outside China every medical CPC group shrinks, sutures and implants materials
-     (A61L31) by 14.9% a year (Step 2). PHA grows: +7.0% a year, +19.1% outside China. *(Steps 1-2
-     numbers of 5 Dec, query v6: to update after the v7 rerun of Steps 1-2.)*
+   - Medical resorbables, J&J's one specialisation, decline: -6.3% a year since 2016, -6.1% outside
+     China (Step 1); outside China every medical CPC group but 3D-printed products shrinks, implant
+     materials (A61L31) by 13.8% a year and sutures (A61L17) by 12.6% (Step 2), and the resorbable
+     implants topic that J&J leads by 6.3%. PHA grows: +7.0% a year, +19.1% outside China; the PHA
+     topic +18.5% outside China (Step 2).
    - All of Teknor Apex's families sit in segments where J&J has no advantage (complementarity 100%),
      and J&J has none in PHA.
    - BD has PHA through Tepha. Without its own access to PHA, J&J's leadership in resorbables rests on
@@ -92,7 +93,7 @@ Why partner and not acquire outright (Teece, 1986):
    - The partnership depends on one supplier whose owner is a private compounder, and scaling
      medical-grade production may take years.
    - PHA is the most concentrated segment of the sector (the four largest hold 27.7% of its families
-     outside China, Step 2, query v6): few sources, so dependency cuts both ways.
+     outside China, Step 2): few sources, so dependency cuts both ways.
    - Mitigation: milestones in the contract, the option priced now at the 2025 asset value, and a
      second source. CJ CheilJedang is a Leader with an even higher PHA specialisation (RTA 11.9);
      Kaneka has 7.7.
@@ -116,19 +117,19 @@ query v7.
 
 ## The client's three questions
 
-1. **How is the sector doing?** It grows 3.9% a year since 2016 (log-linear trend). China, two thirds
-   of the families, is flat (+1.5%); the rest of the world grows 10.0% a year. Five firms lead today:
-   Nestlé, Teknor Apex, SKC, BD and Kaneka (Step 3, query v7). *(Growth rates: Step 1, query v6.)*
-2. **Which segments grow, which fade?** *(Step 1, query v6: to update after the v7 rerun.)*
-   - Growing: bio-packaging (+23.2% a year), bio-sourced monomers (+12.3%), natural polymers
-     (+7.4%, +27.5% outside China) and PHA (+7.0%, +19.1% outside China).
-   - Mature: PLA (+2.8%).
-   - Fading: medical resorbables (-5.2%, -9.3% outside China), where J&J is strong and BD has added
+1. **How is the sector doing?** It grows 4.3% a year since 2016 (log-linear trend). China, two thirds
+   of the families, is nearly flat (+1.7%); the rest of the world grows 11.3% a year. Five firms lead
+   today: Nestlé, Teknor Apex, SKC, BD and Kaneka (Step 3).
+2. **Which segments grow, which fade?**
+   - Growing: bio-packaging (+36.0% a year, +61.2% in China), bio-sourced monomers (+12.3%, +25.6%
+     outside China), natural polymers (+7.4%, +27.5% outside China) and PHA (+7.0%, +19.1% outside
+     China).
+   - Mature: PLA (+2.9%).
+   - Fading: medical resorbables (-6.3%, -6.1% outside China), where J&J is strong and BD has added
      PHA (Steps 1-2).
 3. **Who are the emerging players to buy or partner with?** Teknor Apex (Danimer), as a partner with
    an option to acquire; CJ CheilJedang and Kaneka as second sources (Steps 4-6).
 
 Sources on the Danimer sale: SpecialChem and Plastics News (June 2025); SC&H Capital (adviser to
-Teknor Apex). Step 1 numbers from the run of 5 Dec 2026, after the degradable metals were dropped:
-without the 695 metal-implant families the medical decline is steeper (-5.2% a year, -9.3% outside
-China; -4.5% and -8.5% with them). Step 2 numbers from the rerun of the same day (topics: run of 28 Nov).
+Teknor Apex). Steps 1-2 numbers from the final run of 9 Dec 2026 on query v7 (topics frozen the same
+day; `docs/step1_landscape.md`, `docs/step2_competition.md`).

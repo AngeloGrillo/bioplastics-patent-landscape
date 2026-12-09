@@ -163,6 +163,36 @@ Two caveats:
   individuals alike (Xi'an Jiaotong University, Zhongshan University, a Brazilian inventor). A fall of
   "firms" after 2019 is partly a fall in labelled firms. Step 2 adds a name-based type for them.
 
+## Final run, query v7 (PROD, 9 Dec 2026)
+
+`03_landscape.py step1` on query v7 (C08L67/04, C08G63/06 and B65D65/466 moved from core to broad,
+A61L31/148 removed; degradable metals dropped). 59,440 families, 47,163 in complete years.
+
+- **Sector**: CAGR 2016-2022 4.0% (China 1.9%, rest 9.6%); log-linear trend **4.3%** (China 1.7%, rest
+  **11.3%**). CAGR 2000-2022 8.0%; China is 66.3% of the 2022 families.
+
+| Segment | All | China | Rest | Chinese share of its families |
+|---|---|---|---|---|
+| Bio-packaging | **+36.0** | +61.2 | +18.5 | 44.7% |
+| Bio-sourced monomers | +12.3 | +6.9 | +25.6 | 65.9% |
+| Natural polymers | +7.4 | -9.5 | **+27.5** | 44.7% |
+| PHA | +7.0 | 0.0 | +19.1 | 59.0% |
+| PLA and polyhydroxy acids | +2.9 | +1.5 | +8.1 | 77.5% |
+| Biodegradable general | +2.8 | -6.7 | +21.0 | 59.6% |
+| **Medical resorbable** | **-6.3** | -6.4 | **-6.1** | 53.1% |
+
+- **The picture of v6 holds**: outside China every segment grows fast except medical, which shrinks;
+  PLA is mature; PHA, monomers and natural polymers grow by 19-28% a year outside China.
+- **Medical resorbable shrinks a little faster overall (-6.3%, v6 -4.5%) and less steeply outside China
+  (-6.1%, v6 -8.5% and -9.3% without the metals).** v7 removed A61L31/148 and needs a context word for
+  C08G63/06, so medical families without a bioplastic left: the decline is now as steep in China as
+  outside. The check of 23 Nov above used A61L31/148; its direction holds, its per-code figures are v6.
+- **Bio-packaging grows faster (+36.0%), driven by China (+61.2%).** With v7 the segment has no core
+  code left (Y02W90/10 and B65D65/466 need a context word), so it counts families that name a
+  bioplastic: 110 in 2016, 555 in 2022, about 2,000 in the window, so not a small-number effect. In
+  China this fits the 2020 plastics plan (PEST, Step 2).
+- Appropriability (`s1_appropriability.csv`) was not re-read for v7; the figures above are v6.
+
 ## Appropriability: what the numbers can and cannot say
 
 `s1_appropriability`, per group (all, main applicant China / not China, each segment), complete years:
@@ -196,7 +226,7 @@ protection, grants, who files), not how much is kept secret.
 - Individuals are 15% of applicant share (20% in medical): PCT filings named inventors as US applicants
   until 2012. A technical note for the appendix, not a finding.
 
-## Draft paragraph for the deck (query v6 numbers)
+## Draft paragraph for the deck (query v6 numbers; growth figures for the deck: v7 section above)
 
 > **Patents or secrecy?** Survey evidence shows that in most industries firms rely more on secrecy and
 > lead time than on patents (Levin et al., 1987; Cohen, Nelson & Walsh, 2000; Arundel, 2001; Hall et al.,

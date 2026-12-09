@@ -68,6 +68,11 @@ python src/03_landscape.py topics     # needs data/raw/text_*.parquet and senten
   everywhere), and each topic gets a stability score: the Jaccard index with the closest topic of 4
   other KMeans runs, averaged (`stability` in `s2_topics.csv`). Arguments rest on stable topics only.
   `python src/03_landscape.py topics freeze` clusters again and replaces the reference.
+  **Reference run frozen on 9 Dec 2026** on query v7 (Grillo's TIP, embeddings recomputed): 36,513
+  families 2016-2025 with an English abstract, stability median 0.77, 21 of 30 topics at 0.7 or more
+  (v6: 12). Families go to the nearest frozen centre in Euclidean distance, as KMeans assigns them: the
+  first version used the cosine, which put 3.2% of the reference run's own families in another topic
+  because the centres are not unit length; with the fix the reference run is reproduced at 100%.
 
 ## Findings (PROD, query v6, 28 Nov 2026)
 
@@ -144,6 +149,59 @@ China:
 - The topics confirm the segment figures with a method that does not depend on CPC codes: PHA grows
   about 19% a year outside China while every medical topic shrinks.
 
+## Final run, query v7 (PROD, 9 Dec 2026)
+
+`03_landscape.py step2` and `topics` on query v7, topics frozen (above) and renamed: the T numbers of
+the sections above no longer match. Trends 2016-2022, % a year; "outside China" by the main applicant's
+country. The deck uses this section.
+
+**Concentration.** Still very fragmented: HHI at most 134 in any window (all applicants), 13 in
+2020-2022. Outside China the last window turns, more than with v6: CR4 from 4.7% (2017-2019) to 8.8%
+(2020-2022), HHI from 18 to 33, LG Chem first with 3.5%. PHA is the most concentrated segment: HHI 92
+(288 outside China), CR4 14.0% (27.7% outside China).
+
+**Entry.** 55-69% of the active applicants each year are entrants, and 75-87% of each year's entrants
+file nothing more in the sector within 3 years. Outside China entry rises from 2019: 627, 662 and 738
+entrants in 2019-2021, against 359-460 a year in 2015-2018. Applicants that entered from 2015 hold
+67.1% of the 2022 families (52.3% outside China).
+
+**Top applicants and emerging players.** Outside China: LG Chem, Kaneka, Mitsubishi Chemical, CJ
+CheilJedang, Toray, KRICT, BASF, SKC, then **J&J 9th** (36.2 families 2016-2022). 12 of the top 15 are
+scored in Step 3; KRICT and Lotte Chemical file only at home, 3M is out by the LLM check. Emerging:
+Wanhua Chemical leads by far (78 families in 2020-2022, PLA, lactide and FDCA); outside China LX Hausys,
+ExxonMobil, SK TBMGeostone, Ultra V, TBM; in medical resorbables Ultra V, 206 Ortho and Axogen, all
+small (4 to 7 families in 2020-2022).
+
+**CPC subfields outside China.** Cellulose (C08L1) +31.2, starch (C08L3) +27.8, natural polymers
+(C08L97) +20.9, unspecified polymers (C08L101) +21.2, extrusion (B29C48) +19.8, packaging materials
+(B65D65) +15.2. Within the medical segment every main group declines outside China except 3D-printed
+products (B33Y80, +1.2): A61L31 -13.8, A61K9 -14.4, A61L17 (sutures) -12.6, A61F2 -10.9, A61B17 -9.0,
+A61L27 -7.5.
+
+**Topics** (stability in brackets; below 0.6 a topic is not argued on):
+
+- **Fastest outside China**: biodegradable resin compositions and films (T02, +31.4; LG Chem, SKC,
+  Mitsubishi Chemical; 0.74), cellulose, bamboo and plant fibre composites (T06, +20.9; Eastman, Daicel;
+  0.76), packaging bags (T17, +20.9; Dai Nippon Printing, Huhtamaki; 0.64), **PHA by fermentation (T18,
+  +18.5; Kaneka, CJ CheilJedang; 0.95)**, degradable plastics, general (T05, +17.7), fibres, fabrics
+  and nonwovens (T09, +16.9; 0.93), packaging and barrier films (T04, +14.8; 0.86), resin compositions
+  and moulded articles (T11, +13.6; Kaneka, Mitsubishi Chemical, Fujifilm), compostable containers and
+  capsules (T14, +12.1; Nestlé, P&G; stability 0.53). Thermoplastic starch (+21.0) and FDCA (+12.3) grow
+  too, on fewer than 100 families outside China.
+- **Medical outside China, declining**: bone scaffolds and repair (T20, -12.3; 0.93), **resorbable
+  implants, sutures and stents (T08, -6.3; J&J first with 31.7 families, then Gunze 20.8 and BD 15.5;
+  0.77)**, drug nanoparticles (T12, -6.2; 0.89), drug-release microspheres (T19, -2.6). The exception:
+  wound dressings and hydrogels (T10, +7.6 outside China, on 193 families). Stents no longer form a topic
+  of their own: they are in T08.
+- **In China the growth is upstream and in films**: lactide (T27, +27.3; Sinopec, CAS, Wanhua), PHA
+  (T18, +20.4), FDCA (T28, +19.9), PLA and PBAT blends (T22, +16.3; stability 0.43), packaging and
+  barrier films (T04, +11.6); packaging bags are flat (T17, -0.4) and mulch films too (T29, -0.2).
+- 3D printing filaments fall (T24, -16.9 overall, -20.0 in China, -8.5 outside).
+
+What changes for the deck against v6: the medical decline outside China is a little less steep (T08
+-6.3 against -7.9), wound dressings are the one medical topic that grows outside China, and in China
+packaging films grow while bags are flat (v6 had bags at -4.7%).
+
 ## Data fixes made in Step 2
 
 Found while reading the applicant lists; all are rules in `config/sector.yaml` or `02_clean.py`, so
@@ -163,11 +221,10 @@ every step gets them.
 
 - **J&J files many parallel families** on the same invention line: the title "Compressible non-fibrous
   adjunct(s)" recurs in at least 13 families of 2019 (Ethicon staple line adjuncts). Its
-  lead in T10 partly reflects a filing strategy; its families there are adjuncts, sutures and staples,
-  not stents.
-- **Scope question for the team**: T29, resorbable magnesium and zinc alloys (380 families, 1.4%), are
-  metals, not bioplastics. They enter through the medical resorbable part of the query (it also explains
-  University of Science and Technology Beijing in the medical lists). Keep or exclude?
+  lead in the resorbable implants topic (T08 on v7) partly reflects a filing strategy; its families
+  there are adjuncts, sutures and staples, not stents.
+- ~~Scope question: resorbable magnesium and zinc alloys~~: decided, degradable metals are dropped
+  (PR #14, `exclude_metals`).
 - To check by hand: whether SK TBMGeostone and SK Microworks belong to SKC (not grouped); individuals of
   unknown type in the emerging lists; the Chinese Academy of Sciences, labelled university by PATSTAT;
   leftover name artefacts ("DAWIN AND", "P AND G PROCTER AND GAMBLE"); the short titles in
