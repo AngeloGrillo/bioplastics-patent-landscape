@@ -122,6 +122,7 @@ def fit_with_client(pairs, applicants, families, segments, cpc, citations, cfg, 
                                       & cites["citing_family_id"].isin(firm_fams.get(a, set()))].shape[0])
                             for a in out.index]
     out["co_filed"] = [len(firm_fams.get(a, set()) & jj_set) if a != client else np.nan for a in out.index]
+    out.loc[out.index == client, ["jj_cites_firm", "firm_cites_jj"]] = np.nan   # the client's own citations
     return out
 
 
