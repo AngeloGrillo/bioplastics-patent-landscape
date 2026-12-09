@@ -1,6 +1,9 @@
 docdb_family_id,llm_label,reason,prompt_id,model_version
 55221351,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 56263497,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+55967088,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+55752155,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+56368852,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 55982591,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 55925750,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 55925749,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
@@ -92,6 +95,14 @@ docdb_family_id,llm_label,reason,prompt_id,model_version
 65138568,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 61244751,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 60262996,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+63490454,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+63684504,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+62063561,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+60582364,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+64746046,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+64664573,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+57909452,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+66483815,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 63249297,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 59501178,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 65806542,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
@@ -311,6 +322,16 @@ docdb_family_id,llm_label,reason,prompt_id,model_version
 72560373,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 72560376,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 73358171,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+76305708,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+67139737,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+76159293,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+75588092,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+70977800,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+68109165,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+71614907,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+73198319,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+71614906,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+73059489,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 67844311,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 69527046,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 67846551,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
@@ -643,6 +664,8 @@ docdb_family_id,llm_label,reason,prompt_id,model_version
 88507027,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 86497520,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 80857394,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+80119499,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
+80999649,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 85060625,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 85720623,1.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini
 82159313,0.0,"majority of three prompts (original, A, B)",majority,gpt-4.1-mini

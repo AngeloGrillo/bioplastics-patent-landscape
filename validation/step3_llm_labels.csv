@@ -1113,3 +1113,26 @@ docdb_family_id,llm_label,reason,prompt_id,model_version
 91196328,1,the invention is about a biodegradable polyester resin composition and film (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
 92820516,1,PHA is a biodegradable polymer and the invention is about a coating made from PHA particles (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
 91324226,1,biodegradable resin composition and molded article explicitly claimed as biodegradable (rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+55967088,0,"The invention is about adhesives containing block copolymers, not about bioplastics themselves (rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+55752155,0,The invention is about a dispersant with no mention of bio-based or biodegradable polymers (rule 0),d68832c374,gpt-4.1-mini-2025-04-14
+56368852,0,"the invention is about a mutant enzyme and production of omega-hydroxy carboxylic acid, not a bioplastic polymer or material",d68832c374,gpt-4.1-mini-2025-04-14
+63490454,0,No mention of bio-based or biodegradable polymers; biocompatible does not imply bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+63684504,1,"The invention concerns purification of resorbable polymers, which are bioplastics according to rule 3 and 4",d68832c374,gpt-4.1-mini-2025-04-14
+62063561,1,medical devices made of resorbable polymers (Rule 3 and 4),d68832c374,gpt-4.1-mini-2025-04-14
+60582364,0,The invention is about reactive adhesives with no clear focus on bioplastics or biodegradable polymers,d68832c374,gpt-4.1-mini-2025-04-14
+64746046,0,"The invention is about triblock copolymers as viscosity index improvers in lubricating oils, not about bioplastics (Rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+64664573,1,"process for preparing a bio-resorbable polyester, a biodegradable polymer (rule 1 and 3)",d68832c374,gpt-4.1-mini-2025-04-14
+57909452,0,"The invention is about a mixture of dipentyl terephthalates, not a bio-based or biodegradable polymer or bioplastic material.",d68832c374,gpt-4.1-mini-2025-04-14
+66483815,1,"the invention is about synthesis of biodegradable polyesters by ring-opening polymerization, matching rule 1 for biodegradable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+76305708,0,"The polymers described are methacrylates, styrene, and acrylic acid derivatives, not bio-based or biodegradable polymers (Rule 0)",d68832c374,gpt-4.1-mini-2025-04-14
+67139737,1,medical devices made of resorbable polymers are bioplastics,d68832c374,gpt-4.1-mini-2025-04-14
+76159293,0,"polybutadiene is a fossil, non-degradable plastic",d68832c374,gpt-4.1-mini-2025-04-14
+75588092,1,polymer from 3-hydroxy carboxylic acid monomers is a PHA-type bioplastic,d68832c374,gpt-4.1-mini-2025-04-14
+70977800,0,polyurethane foam is not a bio-based or biodegradable plastic as per the rules,d68832c374,gpt-4.1-mini-2025-04-14
+68109165,1,"the invention concerns nanoparticles comprising a bio-resorbable polyester, which is a bioplastic (rule on medical devices and resorbable polymers)",d68832c374,gpt-4.1-mini-2025-04-14
+71614907,1,medical devices made of resorbable polymers (Rule 1),d68832c374,gpt-4.1-mini-2025-04-14
+73198319,1,"The invention involves resorbable polymer matrices for medical devices, which are bioplastic materials as per rule on medical devices made of resorbable polymers.",d68832c374,gpt-4.1-mini-2025-04-14
+71614906,1,"The invention is about bioresorbable polymers used as medical devices and drug delivery platforms, matching rule for resorbable polymers in medical devices.",d68832c374,gpt-4.1-mini-2025-04-14
+73059489,1,"the invention involves thermoplastic bioresorbable polymers used for implants and 3D printing, matching rule for medical devices made of resorbable polymers",d68832c374,gpt-4.1-mini-2025-04-14
+80119499,1,polymer exhibits surface eroding biodegradation properties and is used for medical implants (rule on biodegradable polymers and medical devices),d68832c374,gpt-4.1-mini-2025-04-14
+80999649,1,poly(lactic-co-glycolide) is a resorbable polymer used in medical devices (Rule 3 and 4),d68832c374,gpt-4.1-mini-2025-04-14
