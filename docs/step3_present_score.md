@@ -325,7 +325,11 @@ query v8; the main Step 3 ranking leaves out the families the LLM labels 0
 (`present_score.llm_check.use_in_score`), and the blind sheet (`validation/step3_llm_sheet.csv`, 154
 families, two labellers) must show that the LLM agrees with humans before the deck relies on it. Firms are
 selected on the v7 families and scored on the kept ones: selecting on the kept families dropped BD,
-Toray, Ricoh and CNRS (all above 70% bioplastics) only because they fell under the size thresholds.
+Toray, Ricoh and CNRS (all above 70% bioplastics) only because they fell under the size thresholds. Firms
+"out of the quadrant" (3M) are left out of the scoring, so they are not a reference for the others'
+percentiles either; `present_score.csv` carries every firm's `llm_bioplastic_share` and `llm_verdict`,
+and Steps 4 and 5 score the same kept families (Step 4's backtest keeps all families: no labels for past
+years).
 
 **Self-citations** (v7): 15.8% of all forward citations. Influence without them: Spearman 0.92, 4 of the
 top 5 kept: the rule keeps the current influence. To say in the deck: Kaneka (66%), LG Chem (72%),

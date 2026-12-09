@@ -154,9 +154,11 @@ def combine(percentiles, weights):
     return (percentiles.fillna(0) * w).sum(axis=1) / (available * w).sum(axis=1).where(lambda s: s > 0)
 
 
-def present_score(applicants, families, cpc, cfg, segments=None, selection_families=None):
+def present_score(applicants, families, cpc, cfg, segments=None, selection_families=None, exclude=()):
     """The Step 3 table: one row per selected firm, raw areas, percentiles, score and rank.
 
+    `exclude`: firms left out after the selection (not the client): those whose score rests on noise by
+    the LLM check ("out of the quadrant"), so they are neither scored nor a reference for the others.
     `selection_families`: the families the firms are selected on, when they differ from those they are
     scored on. With the LLM filter, firms are selected on the query's families and scored on the kept
     ones, so the filter cleans the scores without moving firms across the size thresholds (2 Dec 2026:
@@ -166,6 +168,7 @@ def present_score(applicants, families, cpc, cfg, segments=None, selection_famil
     fam = window_families(families, cfg)
     pool = fam if selection_families is None else window_families(selection_families, cfg)
     firms = select_firms(applicants, pool, cfg, segments)
+    firms = firms.drop([f for f in exclude if f in firms.index and not firms.loc[f, "is_client"]])
     raw = area_values(firms, applicants, fam, cpc, cfg)
     targets = ~firms["is_client"]
     pct = pd.DataFrame({a: percentile_against(raw[a], raw.loc[targets, a]) for a in AREAS})
@@ -366,6 +369,26 @@ def ep_only_check(table, applicants, families, offices, cfg, segments=None):
     return per.reindex(table.index).rename_axis("applicant"), summary
 
 
+def llm_verdicts(table, applicants, families, cfg, labels):
+    """Per firm of `table`: its families in the window, how many the LLM labelled, how many it calls
+    bioplastics, their share, and the verdict of the rules in `present_score.llm_check` (ok, flagged below
+    flag_below, out of the quadrant below drop_below, not labelled). `families`: before the LLM filter."""
+    c = cfg["present_score"]["llm_check"]
+    fam = window_families(families, cfg)
+    label = labels.dropna(subset=["llm_label"]).drop_duplicates("docdb_family_id").set_index("docdb_family_id")["llm_label"]
+    pairs = firm_family_ids(table, applicants, fam)
+    pairs = pairs.assign(llm_label=pairs["docdb_family_id"].map(label))
+    per = pairs.groupby("applicant").agg(families=("docdb_family_id", "size"), labelled=("llm_label", "count"),
+                                         bioplastic=("llm_label", "sum"))
+    per["bioplastic_share"] = (per["bioplastic"] / per["labelled"].replace(0, np.nan)).round(3)
+    per["verdict"] = np.select([per["bioplastic_share"].isna(), per["bioplastic_share"] < c["drop_below"],
+                                per["bioplastic_share"] < c["flag_below"]],
+                               ["not labelled", "out of the quadrant", "flagged"], default="ok")
+    per = per.reindex(table.index)
+    per.index.name = "applicant"
+    return per
+
+
 def llm_check(table, applicants, families, cpc, cfg, labels):
     """How much of each firm's score rests on families that are not bioplastics, by an LLM's labels.
 
@@ -383,13 +406,7 @@ def llm_check(table, applicants, families, cpc, cfg, labels):
     label = labels.dropna(subset=["llm_label"]).drop_duplicates("docdb_family_id").set_index("docdb_family_id")["llm_label"]
     pairs = firm_family_ids(table, applicants, fam)
     pairs = pairs.assign(llm_label=pairs["docdb_family_id"].map(label))
-    per = pairs.groupby("applicant").agg(families=("docdb_family_id", "size"), labelled=("llm_label", "count"),
-                                         bioplastic=("llm_label", "sum"))
-    per["bioplastic_share"] = (per["bioplastic"] / per["labelled"].replace(0, np.nan)).round(3)
-    per["verdict"] = np.select([per["bioplastic_share"].isna(), per["bioplastic_share"] < c["drop_below"],
-                                per["bioplastic_share"] < c["flag_below"]],
-                               ["not labelled", "out of the quadrant", "flagged"], default="ok")
-    per = per.reindex(table.index)
+    per = llm_verdicts(table, applicants, families, cfg, labels)
 
     dropped = set(label.index[label.eq(0)])
     kept = window_families(families[~families["docdb_family_id"].isin(dropped)], cfg)
@@ -462,6 +479,15 @@ def llm_filtered(families, cfg):
     return families[keep], int((~keep).sum())
 
 
+def llm_table(table, data, cfg):
+    """llm_verdicts for the firms of `table` when the LLM labels exist, else None. `data`: unfiltered."""
+    c = cfg["present_score"].get("llm_check") or {}
+    path = ROOT / c["labels"] if c.get("labels") else None
+    if path is None or not path.is_file():
+        return None
+    return llm_verdicts(table, data["applicants"], data["families"], cfg, pd.read_csv(path))
+
+
 def main():
     cfg = load_config()
     raw = load_processed(cfg)
@@ -471,6 +497,15 @@ def main():
         print(f"LLM filter on: {n_out:,} families of the scored firms labelled not bioplastics are left out")
     table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"],
                           selection_families=raw["families"])
+    verdicts = llm_table(table, raw, cfg)
+    if verdicts is not None:
+        out = list(verdicts.index[verdicts["verdict"].eq("out of the quadrant")])
+        if out:
+            print(f"LLM check: {', '.join(out)} out of the quadrant (score resting on noise): not scored")
+            table = present_score(data["applicants"], data["families"], data["cpc"], cfg, data["segments"],
+                                  selection_families=raw["families"], exclude=out)
+        table = table.join(verdicts[["bioplastic_share", "verdict"]].rename(
+            columns={"bioplastic_share": "llm_bioplastic_share", "verdict": "llm_verdict"}))
     if sys.argv[1:] == ["checks"]:
         run_checks(cfg, data, table, unfiltered=raw)
         return

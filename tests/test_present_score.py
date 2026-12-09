@@ -249,3 +249,11 @@ def test_firms_can_be_selected_on_other_families_than_they_are_scored_on(cfg):
     table = score.present_score(applicants, kept, cpc, cfg, selection_families=families)
     assert "SMALL CO" in table.index                                     # selected on all its families
     assert table.loc["SMALL CO", "volume"] == pytest.approx(1 / len(score.window_families(kept, cfg)))
+
+
+def test_firms_resting_on_noise_can_be_excluded_but_never_the_client(cfg):
+    families, applicants, cpc = make_data()
+    table = score.present_score(applicants, families, cpc, cfg, exclude=["SMALL CO", "JOHNSON & JOHNSON"])
+    assert "SMALL CO" not in table.index
+    assert "JOHNSON & JOHNSON" in table.index                         # the client stays as benchmark
+    assert table.loc["NOVAMONT", "rank"] == 1                          # the others are ranked without it

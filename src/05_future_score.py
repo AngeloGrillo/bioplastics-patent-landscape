@@ -465,7 +465,11 @@ def main():
     path = TABLES_DIR / "present_score.csv"
     step3 = pd.read_csv(path, index_col=0) if path.exists() else present.present_score(
         data["applicants"], fam, data["cpc"], cfg, present.load_processed(cfg, ("segments",))["segments"])
-    live = live_score(data, cfg, flags, step3)
+    # the live score uses the families Step 3 scores (the LLM filter, if on: present.llm_filtered), so
+    # both axes of the quadrant rest on the same families; the sector-wide flags and the backtest (past
+    # years, firms without LLM labels) keep all families
+    kept, _ = present.llm_filtered(fam, cfg)
+    live = live_score(dict(data, families=kept), cfg, flags, step3)
     f = cfg["future_score"]
     # every candidate against past impact; the two main ones also against size and trend (the kickoff:
     # "compare with baselines from the literature"), same resamples for all

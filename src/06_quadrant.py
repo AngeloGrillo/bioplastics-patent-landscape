@@ -389,6 +389,10 @@ def main():
     table, x0, y0 = place(load_scores(), cfg)
     table["vision_beyond_present"] = vision_beyond_present(table)
     data = future.load(cfg)
+    # sector-wide flags on all families, as in Step 4; the firms' families as Steps 3 and 4 scored them
+    flags = {"novel": future.novel_families(data["cpc"], data["families"]),
+             "global": future.global_families(data["offices"], data["families"])}
+    data["families"], _ = present.llm_filtered(data["families"], cfg)
     data["segments"] = present.load_processed(cfg, ("segments",))["segments"]
     seg = firm_segments(table, data["applicants"], data["families"], data["segments"], cfg)
     table = table.join(seg)
@@ -399,6 +403,10 @@ def main():
         part = table[table["quadrant"].eq(quad) & ~table["is_client"].astype(bool)].sort_values(
             "present_score", ascending=False)
         print(f"{quad:<14} {len(part):>2}: " + ", ".join(part["label"]))
+    left_out = pd.read_csv(TABLES_DIR / "present_score.csv", index_col=0)
+    if "llm_verdict" in left_out:
+        print("flagged by the LLM check (fewer than 70% bioplastics): "
+              + (", ".join(table.index[table.index.isin(left_out.index[left_out["llm_verdict"].eq("flagged")])]) or "none"))
     for name, r in table[table["is_client"].astype(bool)].iterrows():
         print(f"client         {r['label']}: present {r['present_score']:.2f}, future {r['future_score']:.2f} "
               f"-> {r['quadrant']}")
@@ -416,8 +424,6 @@ def main():
     for group, part in table.groupby("segment"):
         print(f"{group:<32} " + ", ".join(part.sort_values("present_score", ascending=False)["label"]))
     if q.get("bootstrap", 0):
-        flags = {"novel": future.novel_families(data["cpc"], data["families"]),
-                 "global": future.global_families(data["offices"], data["families"])}
         boot, replay = quadrant_bootstrap(table, data, cfg, flags, n=q["bootstrap"], seed=q.get("seed", 31))
         gap = (replay - table[["present_score", "future_score"]]).abs().max()
         print(f"\nbootstrap replay without resampling, largest gap to the saved scores: present "
