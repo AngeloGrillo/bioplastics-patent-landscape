@@ -336,7 +336,10 @@ top 5 kept: the rule keeps the current influence. To say in the deck: Kaneka (66
 Nestle (62%) and SKC (63%) cite themselves most; Kaneka would fall from 7th to 12th.
 
 **EP-only families** (v7): 147 of 25,039 in the window (0.6%), but Evonik would enter the selection if
-they counted as international: by the rule, `select_firms` must count them as international (to do).
+they counted as international: by the rule, `select_firms` counts them as international from 9 Dec 2026
+(`present_score.ep_only_international`; globalisation still counts the EP as one office). Evonik's
+families get LLM labels with the same prompts before the rerun (`step3_llm_check.ipynb`, then
+`step3_llm_robustness.ipynb`: only the new families are asked).
 
 ## Is the LLM filter reliable? Two tests, rules set before the run (9 Dec 2026)
 
@@ -353,10 +356,13 @@ Steps 3-5 are rerun; firms whose verdict changes are shown as uncertain in the d
 nothing: 150 families asked 5 times at temperature 1, the share whose answers disagree (semantic entropy,
 Kuhn, Gal & Farquhar, ICLR 2023).
 
-**2. Blind labels** (`validation/step3_llm_sheet.csv`, 154 families, two team members, without the firm's
-name or the LLM's answer). Rule: the LLM is credible on these firms if its kappa with each human is at least
-0.6 and not more than 0.1 below the kappa of the two humans with each other. Otherwise the main ranking goes
-back to the unfiltered v7 families (option B of 2 Dec), and the filtered one is shown as a check.
+**2. Blind labels** (`validation/step3_llm_sheet.csv`, 154 families, without the firm's name or the
+LLM's answer). Labelled by one team member (Grillo), the other team members being busy with Steps 5-6;
+the labeller does not look at the LLM labels while filling the sheet. Rule (changed on 9 Dec 2026 from two
+labellers to one, before any label): the LLM is credible on these firms if its kappa with the human is at
+least 0.6, the lower end of the agreement between team members on the Step 0 sample (0.60 to 0.79).
+Otherwise the main ranking goes back to the unfiltered v7 families (option B of 2 Dec), and the filtered
+one is shown as a check.
 
 **Results of the rewording test** (PROD, 9 Dec 2026, 1,112 families, gpt-4.1-mini, no unparsed answer):
 

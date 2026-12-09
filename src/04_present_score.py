@@ -37,8 +37,22 @@ AREAS = ("influence", "volume", "success", "globalisation")
 
 
 def load_processed(cfg, names=("families", "applicants", "cpc", "segments")):
+    """The processed tables. `families` gets `ep_only` (filed only at the EPO, WO aside) when
+    data/raw/offices_<env>.parquet exists: select_firms counts those families as international."""
     env = cfg["env"].lower()
-    return {name: pd.read_parquet(DATA_DIR / "processed" / f"{name}_{env}.parquet") for name in names}
+    data = {name: pd.read_parquet(DATA_DIR / "processed" / f"{name}_{env}.parquet") for name in names}
+    offices_path = DATA_DIR / "raw" / f"offices_{env}.parquet"
+    if "families" in data and offices_path.exists():
+        offices = pd.read_parquet(offices_path).rename(columns={"appln_auth": "office"})
+        data["families"] = data["families"].assign(
+            ep_only=data["families"]["docdb_family_id"].isin(ep_only_ids(offices)))
+    return data
+
+
+def ep_only_ids(offices):
+    """Families whose only office other than WO is the EPO. `offices`: docdb_family_id, office."""
+    sets = offices[offices["office"].ne("WO")].groupby("docdb_family_id")["office"].agg(frozenset)
+    return set(sets.index[sets.map(lambda o: o == frozenset({"EP"}))])
 
 
 def window_families(families, cfg):
@@ -93,7 +107,10 @@ def select_firms(applicants, families, cfg, segments=None):
     p = cfg["present_score"]
     rows = applicants[applicants["docdb_family_id"].isin(families["docdb_family_id"])]
     rows = rows[rows["type"].isin(p["types"]) | rows["is_client"]]
-    abroad = families.loc[families["n_offices"] >= p.get("min_offices", 2), "docdb_family_id"]
+    intl = families["n_offices"] >= p.get("min_offices", 2)
+    if p.get("ep_only_international") and "ep_only" in families:
+        intl = intl | families["ep_only"].astype(bool)       # rule of 2 Dec, applied 9 Dec 2026 (EP-only check)
+    abroad = families.loc[intl, "docdb_family_id"]
     intl = count_families(rows[rows["docdb_family_id"].isin(abroad)]).add_suffix("_international")
     firms = count_families(rows).join(intl).fillna({"families_international": 0, "families_fractional_international": 0})
     firms = firms.join(rows.groupby("applicant")["is_client"].any())
@@ -350,22 +367,22 @@ def ep_only_check(table, applicants, families, offices, cfg, segments=None):
     family is not international for the selection and counts 1 in globalisation, although the EP
     covers about 39 countries (Harhoff et al., 2003, count jurisdictions). Per selected firm: its
     EP-only families; summary: their share of the window, and the firms that would enter or leave the
-    selection if EP-only families counted as international. `offices`: one row per (family, office)."""
+    selection if EP-only families counted as international (against not counting them, whatever the
+    config says). `offices`: one row per (family, office)."""
     fam = window_families(families, cfg)
-    sets = offices[offices["office"].ne("WO")].groupby("docdb_family_id")["office"].agg(frozenset)
-    is_ep_only = fam["docdb_family_id"].map(sets).map(lambda s: s == frozenset({"EP"}) if isinstance(s, frozenset) else False)
-    ep_ids = set(fam.loc[is_ep_only.to_numpy(), "docdb_family_id"])
+    ep_ids = ep_only_ids(offices) & set(fam["docdb_family_id"])
     pairs = firm_family_ids(table, applicants, fam)
     per = pairs.assign(ep_only=pairs["docdb_family_id"].isin(ep_ids)).groupby("applicant")["ep_only"].agg(
         families="size", ep_only="sum")
     per["ep_only_pct"] = (100 * per["ep_only"] / per["families"]).round(1)
-    min_offices = cfg["present_score"].get("min_offices", 2)
-    as_intl = fam.assign(n_offices=np.where(is_ep_only.to_numpy(), np.maximum(fam["n_offices"], min_offices), fam["n_offices"]))
-    alt = select_firms(applicants, as_intl, cfg, segments)
+    on = dict(cfg, present_score=dict(cfg["present_score"], ep_only_international=True))
+    flagged = fam.assign(ep_only=fam["docdb_family_id"].isin(ep_ids))
+    with_ep = set(select_firms(applicants, flagged, on, segments).index)
+    without = set(select_firms(applicants, flagged.assign(ep_only=False), on, segments).index)
     summary = {"families_window": len(fam), "ep_only": len(ep_ids),
                "ep_only_pct": round(100 * len(ep_ids) / len(fam), 1) if len(fam) else float("nan"),
-               "enter_if_international": sorted(set(alt.index) - set(table.index)),
-               "leave_if_international": sorted(set(table.index) - set(alt.index))}
+               "enter_if_international": sorted(with_ep - without),
+               "leave_if_international": sorted(without - with_ep)}
     return per.reindex(table.index).rename_axis("applicant"), summary
 
 

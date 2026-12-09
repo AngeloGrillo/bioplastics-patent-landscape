@@ -272,3 +272,19 @@ def test_majority_labels_replace_the_original_ones_where_they_exist(cfg, tmp_pat
     assert n_out == 2 and set(kept["docdb_family_id"]) == set(range(1, 11)) - {3, 4}
     cfg["present_score"]["llm_check"]["labels_majority"] = "missing.csv"
     assert score.llm_filtered(families, cfg)[1] == 2                   # no majority file: the original labels
+
+
+def test_ep_only_families_count_as_international_when_the_rule_is_on(cfg):
+    families, applicants, _ = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], select_by="international", min_offices=2, min_families=2,
+                                segment_top=0)
+    fam = score.window_families(families, cfg).assign(ep_only=lambda d: d["docdb_family_id"].isin([4, 5]))
+    off = score.select_firms(applicants, fam, dict(cfg, present_score=dict(cfg["present_score"], ep_only_international=False)))
+    on = score.select_firms(applicants, fam, dict(cfg, present_score=dict(cfg["present_score"], ep_only_international=True)))
+    assert on.loc["SMALL CO", "families_international"] == 2          # families 4 and 5: EP only
+    assert "SMALL CO" in on.index and "SMALL CO" not in off.index
+
+
+def test_ep_only_ids_ignore_wo_and_need_the_ep_alone():
+    offices = pd.DataFrame({"docdb_family_id": [1, 1, 2, 2, 3, 4], "office": ["EP", "WO", "EP", "US", "EP", "CN"]})
+    assert score.ep_only_ids(offices) == {1, 3}

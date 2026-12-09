@@ -225,6 +225,9 @@ present_score:
   weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
   bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
   seed: 31                   # fixed, so every run gives the same intervals
+  ep_only_international: true   # 9 Dec 2026, by the rule of the 2 Dec check: families filed only at the EPO
+                             # (WO aside) count as international in the selection (the EP covers about 39
+                             # countries); on v7 Evonik enters. Globalisation still counts the EP as one office
   llm_check:                 # review 2 Dec 2026: an LLM labels the scored firms' families (notebooks/step3_llm_check.ipynb)
     labels: validation/step3_llm_labels.csv   # docdb_family_id, llm_label (1/0), reason: no abstracts
     flag_below: 0.7          # share of a firm's labelled families that are bioplastics: below it, flagged in the deck
