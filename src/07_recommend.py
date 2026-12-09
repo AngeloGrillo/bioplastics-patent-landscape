@@ -100,6 +100,7 @@ def fit_with_client(pairs, applicants, families, segments, cpc, citations, cfg, 
     inwin = pairs[pairs["docdb_family_id"].isin(win)].merge(groups, on="docdb_family_id")
     vectors = inwin.groupby(["applicant", "main_group"]).size()
     mine = applicants.loc[applicants["applicant"].eq(client), "docdb_family_id"].unique()
+    mine = np.intersect1d(mine, families["docdb_family_id"])
     jj = groups[groups["docdb_family_id"].isin(np.intersect1d(mine, win))].groupby("main_group").size()
 
     out = pd.DataFrame(index=pd.Index(pairs["applicant"].unique(), name="applicant"))
@@ -138,6 +139,7 @@ def top_groups(pairs, families, cpc, cfg, n=5):
 
 def profile(data, cfg, firms):
     pairs = owned(data["applicants"], list(firms.index))
+    pairs = pairs[pairs["docdb_family_id"].isin(data["families"]["docdb_family_id"])]   # the families scored
     comp = competences(pairs, data["families"], data["segments"], data["cpc"], cfg)
     comp["centrality"] = centrality(pairs, data["applicants"], data["forward_citations"]).reindex(comp.index)
     fit = fit_with_client(pairs, data["applicants"], data["families"], data["segments"], data["cpc"],
@@ -149,6 +151,10 @@ def profile(data, cfg, firms):
 def main():
     cfg = load_config()
     data = present.load_processed(cfg, ("families", "applicants", "cpc", "segments"))
+    # the families Steps 3-5 score: without those the LLM labels not bioplastics (present.llm_filtered)
+    data["families"], n_out = present.llm_filtered(data["families"], cfg)
+    if n_out:
+        print(f"LLM filter on: {n_out:,} families labelled not bioplastics are left out, as in Steps 3-5")
     data["forward_citations"] = pd.read_parquet(DATA_DIR / "raw" / f"forward_citations_{cfg['env'].lower()}.parquet")
     firms = pd.read_csv(TABLES_DIR / "quadrant.csv", index_col=0)
     table, groups = profile(data, cfg, firms)

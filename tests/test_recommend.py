@@ -47,3 +47,11 @@ def test_profile_of_the_firms(cfg):
     assert table.loc["MEDCO", "centrality"] == 1                 # cited by PACKCO only
     assert table.loc["MEDCO", "years_active"] == 3 and table.loc["MEDCO", "first_year"] == 2010
     assert set(groups.loc[groups["applicant"].eq("PACKCO"), "main_group"]) == {"B65D65", "B65D81"}
+
+
+def test_families_left_out_by_the_filter_do_not_count(cfg):
+    d = make_data()
+    d["families"] = d["families"][d["families"]["docdb_family_id"] != 7]     # labelled not bioplastics
+    firms = pd.DataFrame({"quadrant": ["Visionaries", "Challengers"]}, index=["PACKCO", "JOHNSON & JOHNSON"])
+    table, groups = rec.profile(d, cfg, firms)
+    assert "B65D81" not in set(groups["main_group"])                        # family 7 was PACKCO's only B65D81
