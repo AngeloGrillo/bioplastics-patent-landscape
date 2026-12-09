@@ -247,7 +247,16 @@ future_score:
   top_share: 0.2             # hit rate: share of the real top 20% found in the predicted top 20%
   bootstrap: 1000            # firm resamples for the intervals on the gap to the past-impact baseline
   seed: 31
-  weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1}
+  weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1, science: 1}
+  # science (9 Dec 2026, lecture 6 "closeness to science"). Rule set before the run: weight 1 stays if the
+  # mean Spearman of the signal with `value` over the backtests is above 0, otherwise 0; either way the gap
+  # of the future score to past impact is reported with and without it
+  science:
+    papers: data/papers/openalex_v2_pos.parquet   # bioplastics papers of angelo_paper_similarity.ipynb (OpenAlex)
+    model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2   # the best on the team labels there
+    years: 5                 # papers published in the 5 years up to the family's priority year (none after it)
+    k: 5                     # closeness = mean cosine with the k nearest papers (lecture 6: "among the 5 closest")
+    min_papers: 20           # fewer papers in the window: no value
 
 # ---------------------------------------------------------------- Step 5 · Magic Quadrant (06_quadrant)
 quadrant:

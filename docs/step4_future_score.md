@@ -24,6 +24,7 @@ the year of scoring T.
 | Originality | 1 − Σ s² over the subclasses of the families cited; known at filing | T-2..T | Trajtenberg, Henderson & Jaffe (1997) |
 | Early impact | citations within 2 years of priority, relative to the cohort (main subclass × year × CN or not) | T-4..T-2 | the youngest families whose window is closed at T |
 | Global intent | share of families filed at WO or at a second office within a year of priority | T-3..T-1 | filing abroad is paid before any grant: a signal of expected value (Putnam, 1996; Harhoff et al., 2003) |
+| Science (9 Dec) | closeness of the firm's recent families to the bioplastics papers of the 5 years up to their filing (text, Sentence-BERT) | T-2..T | lecture 6, "Rule 3: closeness to science" |
 
 Each signal becomes a percentile among the firms scored; the future score is their mean (equal
 weights). Left out on purpose:
@@ -287,3 +288,38 @@ How to read it for the quadrant: the future score sees the value of new filings 
 on every measure of value the kickoff lists. It clearly beats size and trend, and it ties past
 impact, the best baseline, without beating it. The quadrant can use it as the forward axis: it is
 right about the future as often as past impact, while being built from the new filings themselves.
+
+## Closeness to science (9 Dec 2026): a seventh signal, rule set before the run
+
+Lecture 6 lists closeness to science among the rule-based ingredients ("Rule 3"), and its example
+sector, coffee capsules, names "closeness to biopolymer science". None of the six signals looks at
+science. `src/05b_science.py` builds it from the paper corpus of `angelo_paper_similarity.ipynb`
+(Step 0 exploration):
+
+- **papers**: the 2,631 bioplastics papers of that corpus (OpenAlex, English journal articles from 2000
+  with an abstract; keyword and OpenAlex topic T10661 both required);
+- **text link**: title and abstract of each family and of each paper encoded with the multilingual
+  MiniLM, the best encoder on the team labels in that notebook;
+- **closeness of a family**: mean cosine with its 5 nearest papers published in the 5 years up to its
+  priority year (lecture 6, slide 22: "a paper among the 5 closest"; "only papers published before the
+  patent count"); no value with fewer than 20 papers in the window or without an English abstract;
+- **signal of a firm at T**: mean closeness of its families of T-2..T, like novelty and originality.
+
+Two departures from the lecture, stated here: the lecture asks for the papers "becoming fundamental"
+(fastest growing citations); the corpus has no citations per year, so all recent papers of the field
+count. And the encoder was trained after the backtest years, so it may already know some later
+vocabulary (lecture 6, limitation 2: "use models trained before T"); no older multilingual encoder was
+at hand.
+
+**Rule, fixed before the run** (the same as for hot fields): the signal keeps weight 1 if its mean
+Spearman with `value` over the three backtests is above zero; otherwise its weight goes to 0. Either
+way, the gap of the future score to past impact is reported with and without it, and nothing else in
+the score changes because of this run.
+
+```
+python src/01_extract.py text      # if data/raw/text_<env>.parquet is missing
+python src/05b_science.py          # about 30 minutes on TIP's CPU the first time, then cached
+python src/05_future_score.py
+```
+
+Results: to be added after the run.

@@ -187,14 +187,15 @@ def test_backtest_and_live_score_run_end_to_end(cfg):
     assert np.isnan(live.loc["THIRD", "rank"])
 
 def test_family_values_give_the_signals_of_signals_at(cfg):
-    """The Step 5 bootstrap starts from the same numbers as the live score: no resampling, same six signals."""
+    """The Step 5 bootstrap starts from the same numbers as the live score: no resampling, same seven signals."""
     d = make_data()
+    d["families"]["science"] = [0.3 + 0.01 * (i % 7) for i in range(len(d["families"]))]   # closeness to papers
     rows = fs.firm_rows(d["applicants"], cfg)
     flags = {"novel": fs.novel_families(d["cpc"], d["families"]), "global": fs.global_families(d["offices"], d["families"])}
     for T in (2010, 2012):
         sig = fs.signals_at(T, rows, d["families"], d["cpc"], flags, d["forward_citations"], cfg)
         fv = fs.family_values_at(T, rows, d["families"], d["cpc"], flags, d["forward_citations"], cfg)
-        cols = ["year", "share", "novel", "originality", "early", "global", "hot"]
+        cols = ["year", "share", "novel", "originality", "early", "global", "hot", "science"]
         for firm, g in fv.groupby("applicant"):
             got = fs.signals_of({c: g[c].to_numpy(dtype=float) for c in cols}, T, cfg)
             for name, value in zip(fs.SIGNALS, got):
@@ -222,7 +223,7 @@ def test_family_values_keep_hot_fields_when_groups_take_off(cfg):
     sig = fs.signals_at(2010, rows, families, cpc, flags, citations, cfg)
     assert sig.loc["EARLY", "hot_fields"] > sig.loc["LATE", "hot_fields"] > 0
     fv = fs.family_values_at(2010, rows, families, cpc, flags, citations, cfg)
-    cols = ["year", "share", "novel", "originality", "early", "global", "hot"]
+    cols = ["year", "share", "novel", "originality", "early", "global", "hot", "science"]
     for firm, g in fv.groupby("applicant"):
         got = fs.signals_of({c: g[c].to_numpy(dtype=float) for c in cols}, 2010, cfg)
         for name, value in zip(fs.SIGNALS, got):

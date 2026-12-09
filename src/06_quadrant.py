@@ -148,7 +148,7 @@ def joint_rows(firms, data, cfg, flags):
 
 
 PRESENT_COLS = ["influence", "share", "is_granted", "n_offices", "eligible"]
-FUTURE_COLS = ["year", "share_future", "novel", "originality", "early", "global", "hot"]
+FUTURE_COLS = ["year", "share_future", "novel", "originality", "early", "global", "hot", "science"]
 
 
 def scores_of(values_p, values_f, is_target, cfg):
