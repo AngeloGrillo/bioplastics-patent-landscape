@@ -322,4 +322,27 @@ python src/05b_science.py          # about 30 minutes on TIP's CPU the first tim
 python src/05_future_score.py
 ```
 
-Results: to be added after the run.
+Results (9 Dec 2026, PROD, query v7). Spearman of the science signal with each outcome, by backtest year:
+
+| Outcome | T=2013 | T=2015 | T=2017 | Mean |
+|---|---|---|---|---|
+| **value** (the one the rule reads) | -0.12 | 0.09 | -0.00 | **-0.01** |
+| outcome (growth + impact) | 0.02 | 0.01 | 0.10 | 0.04 |
+| grants | 0.01 | 0.01 | 0.04 | 0.02 |
+| family growth | -0.17 | 0.04 | 0.04 | -0.03 |
+| hit rate in the top 20% (chance = 0.20) | 0.17 | 0.15 | 0.18 | 0.17 |
+
+Between 397 and 656 papers fall in each 5-year window, so the minimum of 20 never binds; the closeness
+of the families sits in a narrow band (yearly means 0.61-0.64).
+
+**Decision, by the rule: weight 0.** The mean Spearman with `value` is -0.01, not above zero, and the
+signal is at or below chance on every other outcome, so there is no near miss to argue about.
+`config/sector.yaml` sets `science: 0`; the signal is still computed and shown in the backtest tables,
+it just does not enter the future score.
+
+Our reading (not measured): closeness to papers tells *what* a patent is about (packaging, medical
+devices, PLA synthesis), not *how much* it is worth; this is lecture 6, limitation 4 ("topic, not
+value"). The part of the lecture's recipe tied to value, the papers "becoming fundamental", needed
+citations per year that the corpus does not have. With weight 1 the future score had a gap to past
+impact on `value` of -0.05 [-0.12, +0.03]; the final numbers without the signal are the ones in the
+backtest section above.
