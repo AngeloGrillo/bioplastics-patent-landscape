@@ -388,10 +388,12 @@ one is shown as a check.
 Steps 3-5 are rerun. Under the majority 3M stays out (49%), BASF becomes ok (74%), Nestlé flagged (69%).
 In the deck, 3M, BASF and Nestlé are marked as firms whose verdict depends on the wording of the prompt.
 
-**Final Step 3 ranking** (PROD, query v7, majority labels, 9 Dec 2026): 141 families of the scored firms
-left out, 3M out of the quadrant, 21 firms. Nestlé 0.79, Teknor Apex 0.77, SKC 0.69, BD 0.64, Kaneka and
-CJ CheilJedang 0.63 (5th, tied), BASF 0.56 (7th); J&J 0.61. Against the original labels the top 5 is the
-same firms in a slightly different order. Ranking robust to the weights: Spearman 0.81 at worst.
+**Final Step 3 ranking** (PROD, query v7, majority labels, EP-only families international, 9 Dec 2026):
+150 families of the scored firms left out, 3M out of the quadrant, 22 firms (Evonik enters by the EP-only
+rule: 23 families, 61% bioplastics under the majority labels, flagged; stable under the three prompts).
+Nestlé 0.80, Teknor Apex 0.78, SKC 0.69, BD 0.65, Kaneka 0.64, CJ CheilJedang 0.62, BASF 0.56; Evonik
+15th (0.41); J&J 0.61. The robustness test rerun with Evonik: kappa 0.90 and 0.88, 43 families change,
+same verdict changes (3M, BASF, Nestlé). Ranking robust to the weights: Spearman 0.79 at worst.
 
 **Blind labels**: results to be added when the sheet is filled.
 

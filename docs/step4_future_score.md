@@ -384,7 +384,8 @@ What changed against 5 Dec (query v6, no filter, no science):
    every outcome (value 0.35 against 0.44): equal weights stay. The fit sees all seven signals,
    science included (weight 0.11 on 2013), and still loses out of time.
 
-Live ranking at 2022 (Step 3 firms, `outputs/tables/future_score.csv`): Eastman 0.78, Teknor Apex
-0.74, Daicel 0.73, SKC 0.67, Nestlé 0.66, Fujifilm, Toray, BASF, CJ CheilJedang, Novamont; Becton
-Dickinson 14th; Gunze last. Bio-on rests on 3 signals of 7 (few recent families: the firm failed in
-2019). J&J, the benchmark: 0.22, which would place it 20th of 22.
+Live ranking at 2022 (Step 3 firms, `outputs/tables/future_score.csv`; Evonik in by the EP-only rule):
+Eastman 0.79, Teknor Apex 0.75, Daicel 0.74, SKC 0.70, Nestlé 0.68, Fujifilm, CJ CheilJedang, BASF, Toray,
+Novamont; Becton Dickinson 14th; Evonik 19th; Gunze last. Bio-on rests on 3 of the 6 scored signals (few
+recent families: the firm failed in 2019). J&J, the benchmark: 0.23, which would place it 21st of 23.
+The backtest does not depend on the Step 3 firms, so its numbers above are unchanged.
