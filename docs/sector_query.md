@@ -407,6 +407,40 @@ On the 15 decided first, both said 1 for all. `evaluate` now reads these labels 
 (CPC mix, originality, CPC recombination) are empty for them: use their IPC codes there, or leave them
 out and say so.
 
+**Query v7 (2 Dec 2026; measured on PROD on 9 Dec 2026).** The LLM check of Step 3 (GPT-4.1-mini with
+the labelling guide, `docs/step3_present_score.md`) read every family of the scored firms and showed four
+codes that let noise in as core:
+
+| Code | Share of bioplastics among the scored firms' families (LLM) | Why | v7 |
+|---|---|---|---|
+| C08L67/04, C08G63/06 | 72%, 64% | "hydroxycarboxylic acids" includes aromatic ones: liquid crystal polyesters (Sumitomo, Celanese) entered as PLA; 9 and 10 of 10 titles read confirm | core → broad (context word needed) |
+| B65D65/466 | 57% | lids, pods and packaging systems with no material | core → broad |
+| A61L31/148 | 38% | "resorbable" includes iron, zinc and magnesium implants, which also say "absorbable": a context word would not keep them out | removed |
+
+Real PLA, PCL and polymer-implant texts name the polymer, so the keyword route keeps them.
+`01b_validate_query.py evaluate` and `recall` on v7:
+
+| | v6 | v7 |
+|---|---|---|
+| Families in the sector | 80,168 | 72,415 (-7,753, -9.7%) |
+| Families analysed (2000-2025, invention patents) | 66,154 | 59,666 |
+| Labelled families of the precision samples that left | | 18: 12 not bioplastics, 6 bioplastics |
+| Precision, sector | 77.6% (67.8-87.3%) | **80.0% (71.2-88.9%)** |
+| Precision, families analysed | 76.9% (65.9-87.9%) | **80.4% (70.1-90.7%)** |
+| Precision by route, families analysed | | core 80% (8/10), broad 75% (18/24), keyword 82% (23/28), ipc 83% (25/30) |
+| Recall, 589 families of known players | 67.2% | 64.3% |
+
+- **v7 takes out mostly noise**: of the labelled families that left, two in three were not bioplastics,
+  and precision rises by about 3 points; the intervals overlap, as the labelled samples are small (core
+  now rests on 10 families).
+- **The price is 2.9 points of recall**: the benchmark families of the moved and removed codes that name
+  no polymer word. Novamont (49%) and Poly-Med (44%) are the players least caught.
+- **On the firms that matter for Steps 3-6 the check is finer**: the LLM labels every family of the
+  scored firms, and the filter of Step 3 leaves out those it calls not bioplastics (150 of 1,135, 87%
+  precision on those firms), robust to rewording the prompt (kappa 0.88-0.90) and in agreement with a
+  blind human labeller (kappa 0.71).
+- Step 1 counts 59,440 families after cleaning (degradable metals dropped, `exclude_metals`).
+
 ## 5. Decisions for the team
 
 - **Pharma excipients.** Cellulose derivatives in tablet coatings sit in C08L1/ and in A61K. They are
