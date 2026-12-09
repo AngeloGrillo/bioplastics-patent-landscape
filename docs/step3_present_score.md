@@ -338,6 +338,28 @@ Nestle (62%) and SKC (63%) cite themselves most; Kaneka would fall from 7th to 1
 **EP-only families** (v7): 147 of 25,039 in the window (0.6%), but Evonik would enter the selection if
 they counted as international: by the rule, `select_firms` must count them as international (to do).
 
+## Is the LLM filter reliable? Two tests, rules set before the run (9 Dec 2026)
+
+Steps 3-5 rest on the filter, so it gets two checks. Both rules were written here before any result.
+
+**1. Rewording** (`notebooks/step3_llm_robustness.ipynb`). An LLM can change its answer when a prompt is
+reworded with the same meaning, and the template moves the output more than the question (Liu & Chu, ACL
+2026). Every labelled family is asked again with two prompts that keep the rules word for word and change
+only the wrapper: (A) reworded instructions and input, (B) another output format and input layout.
+Temperature 0, as the original. Rule: the filter is robust if (a) both rewordings have a Cohen's kappa of at
+least 0.8 with the original labels, and (b) no scored firm enters or leaves "out of the quadrant" (moves
+between ok and flagged are reported). Otherwise the filter uses the majority label of the three prompts and
+Steps 3-5 are rerun; firms whose verdict changes are shown as uncertain in the deck. Also reported, deciding
+nothing: 150 families asked 5 times at temperature 1, the share whose answers disagree (semantic entropy,
+Kuhn, Gal & Farquhar, ICLR 2023).
+
+**2. Blind labels** (`validation/step3_llm_sheet.csv`, 154 families, two team members, without the firm's
+name or the LLM's answer). Rule: the LLM is credible on these firms if its kappa with each human is at least
+0.6 and not more than 0.1 below the kappa of the two humans with each other. Otherwise the main ranking goes
+back to the unfiltered v7 families (option B of 2 Dec), and the filtered one is shown as a check.
+
+Results: to be added after the runs.
+
 ## Open points
 
 - **Success has a ceiling**: BD, SKC, Medtronic and Biotyx are at 1.00, so the area does not separate
