@@ -358,7 +358,31 @@ name or the LLM's answer). Rule: the LLM is credible on these firms if its kappa
 0.6 and not more than 0.1 below the kappa of the two humans with each other. Otherwise the main ranking goes
 back to the unfiltered v7 families (option B of 2 Dec), and the filtered one is shown as a check.
 
-Results: to be added after the runs.
+**Results of the rewording test** (PROD, 9 Dec 2026, 1,112 families, gpt-4.1-mini, no unparsed answer):
+
+| Prompts | Agreement | Kappa | 1 → 0 | 0 → 1 |
+|---|---|---|---|---|
+| Original vs A | 97.7% | 0.90 | 9 | 17 |
+| Original vs B | 97.4% | 0.88 | 9 | 20 |
+| A vs B | 97.4% | 0.88 | 13 | 16 |
+
+- **Rule (a) met**: both rewordings agree with the original well above 0.8. 42 families (3.8%) change
+  under at least one rewording, spread over all routes; they are borderline cases of the guide (a
+  biodegradable polyester as one ingredient, polyalkylene carbonate, bio-PET, bio-based plasticisers,
+  tissue scaffolds), not format errors.
+- **Rule (b) not met, by one firm on the threshold**: 3M is at 49% with the original prompt and A, 51%
+  with B, so it would leave "out of the quadrant" under B. Moves between ok and flagged: BASF 67% → 74%
+  (ok under A and B), Nestlé 72% → 69% (flagged under B).
+- **Sampling** (150 families, 5 answers at temperature 1): 6 families (4%) get different answers, mean
+  entropy 0.03 bits; 4 of those 6 also change with the wording. The model is sure of almost every label,
+  and its doubts sit on the same few borderline families.
+
+**Decision, by the rule**: the filter uses the majority of the three prompts
+(`present_score.llm_check.labels_majority`; families it does not cover keep their original label), and
+Steps 3-5 are rerun. Under the majority 3M stays out (49%), BASF becomes ok (74%), Nestlé flagged (69%).
+In the deck, 3M, BASF and Nestlé are marked as firms whose verdict depends on the wording of the prompt.
+
+**Blind labels**: results to be added when the sheet is filled.
 
 ## Open points
 

@@ -447,10 +447,10 @@ def run_checks(cfg, data, table, unfiltered=None):
     else:
         print("EP-only: data/raw/offices_*.parquet missing")
     c = cfg["present_score"].get("llm_check")
-    labels_path = ROOT / c["labels"] if c else None
-    if labels_path is not None and labels_path.exists():
+    labels = llm_labels(cfg)
+    if labels is not None:
         base = unfiltered if unfiltered is not None else data
-        per, s = llm_check(table, base["applicants"], base["families"], base["cpc"], cfg, pd.read_csv(labels_path))
+        per, s = llm_check(table, base["applicants"], base["families"], base["cpc"], cfg, labels)
         per.to_csv(TABLES_DIR / "present_score_llm.csv")
         print(f"\nLLM check: {s['families_labelled']:,} families labelled, {s['families_dropped']:,} not bioplastics; "
               f"score on the kept families: Spearman {s['spearman']:.2f}, {s['top5_changes']} of the top 5 changed")
@@ -459,6 +459,27 @@ def run_checks(cfg, data, table, unfiltered=None):
         print(f"rule (Spearman >= {c['min_spearman']}, at most {c['max_top5_changes']} top-5 change): {verdict}")
     else:
         print("LLM check: no labels yet; run notebooks/step3_llm_check.ipynb on TIP")
+
+
+def llm_labels(cfg):
+    """The LLM labels of `present_score.llm_check.labels`, or None if there are none. Where the file of
+    `labels_majority` exists, its labels replace the original ones (robustness test of 9 Dec 2026: the
+    majority of three prompts, notebooks/step3_llm_robustness.ipynb); families it does not cover keep
+    their original label."""
+    c = cfg["present_score"].get("llm_check") or {}
+    path = ROOT / c["labels"] if c.get("labels") else None
+    if path is None or not path.is_file():
+        return None
+    labels = pd.read_csv(path)
+    majority = ROOT / c["labels_majority"] if c.get("labels_majority") else None
+    if majority is not None and majority.is_file():
+        m = pd.read_csv(majority).dropna(subset=["llm_label"]).set_index("docdb_family_id")["llm_label"]
+        ids = labels["docdb_family_id"]
+        labels["llm_label"] = ids.map(m).fillna(labels["llm_label"]).astype(int)
+        extra = m[~m.index.isin(ids)]
+        if len(extra):
+            labels = pd.concat([labels, extra.rename("llm_label").reset_index()], ignore_index=True)
+    return labels
 
 
 def llm_filtered(families, cfg):
@@ -470,10 +491,9 @@ def llm_filtered(families, cfg):
     Returns the families and how many were left out.
     """
     c = cfg["present_score"].get("llm_check") or {}
-    path = ROOT / c["labels"] if c.get("labels") else None
-    if not c.get("use_in_score") or path is None or not path.is_file():
+    labels = llm_labels(cfg) if c.get("use_in_score") else None
+    if labels is None:
         return families, 0
-    labels = pd.read_csv(path)
     zero = set(labels.loc[labels["llm_label"].eq(0), "docdb_family_id"])
     keep = ~families["docdb_family_id"].isin(zero)
     return families[keep], int((~keep).sum())
@@ -481,11 +501,8 @@ def llm_filtered(families, cfg):
 
 def llm_table(table, data, cfg):
     """llm_verdicts for the firms of `table` when the LLM labels exist, else None. `data`: unfiltered."""
-    c = cfg["present_score"].get("llm_check") or {}
-    path = ROOT / c["labels"] if c.get("labels") else None
-    if path is None or not path.is_file():
-        return None
-    return llm_verdicts(table, data["applicants"], data["families"], cfg, pd.read_csv(path))
+    labels = llm_labels(cfg)
+    return None if labels is None else llm_verdicts(table, data["applicants"], data["families"], cfg, labels)
 
 
 def main():

@@ -257,3 +257,18 @@ def test_firms_resting_on_noise_can_be_excluded_but_never_the_client(cfg):
     assert "SMALL CO" not in table.index
     assert "JOHNSON & JOHNSON" in table.index                         # the client stays as benchmark
     assert table.loc["NOVAMONT", "rank"] == 1                          # the others are ranked without it
+
+
+def test_majority_labels_replace_the_original_ones_where_they_exist(cfg, tmp_path, monkeypatch):
+    families, _, _ = make_data()
+    pd.DataFrame({"docdb_family_id": [1, 2, 3], "llm_label": [1, 0, 0]}).to_csv(tmp_path / "labels.csv", index=False)
+    pd.DataFrame({"docdb_family_id": [2, 4], "llm_label": [1, 0]}).to_csv(tmp_path / "majority.csv", index=False)
+    monkeypatch.setattr(score, "ROOT", tmp_path)
+    cfg["present_score"]["llm_check"] = dict(cfg["present_score"]["llm_check"], labels="labels.csv",
+                                             labels_majority="majority.csv", use_in_score=True)
+    labels = score.llm_labels(cfg).set_index("docdb_family_id")["llm_label"]
+    assert labels.to_dict() == {1: 1, 2: 1, 3: 0, 4: 0}                 # 2 overridden, 3 kept, 4 added
+    kept, n_out = score.llm_filtered(families, cfg)
+    assert n_out == 2 and set(kept["docdb_family_id"]) == set(range(1, 11)) - {3, 4}
+    cfg["present_score"]["llm_check"]["labels_majority"] = "missing.csv"
+    assert score.llm_filtered(families, cfg)[1] == 2                   # no majority file: the original labels
