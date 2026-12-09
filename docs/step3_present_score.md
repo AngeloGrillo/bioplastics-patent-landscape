@@ -395,7 +395,33 @@ Nestlé 0.80, Teknor Apex 0.78, SKC 0.69, BD 0.65, Kaneka 0.64, CJ CheilJedang 0
 15th (0.41); J&J 0.61. The robustness test rerun with Evonik: kappa 0.90 and 0.88, 43 families change,
 same verdict changes (3M, BASF, Nestlé). Ranking robust to the weights: Spearman 0.79 at worst.
 
-**Blind labels**: results to be added when the sheet is filled.
+**Blind labels: results** (9 Dec 2026). Grillo labelled the 154 families of the sheet by hand, with the
+guide and the five extra rules, without the firm's name or the LLM's answer, and marked the borderline
+cases with a note (`validation/step3_llm_sheet_labels_grillo.csv`: ids, labels and notes). The sheet was
+drawn on 2 Dec from the firms scored on v6; 48 of its families belong to firms that left with v7 and had
+no LLM label, so they were asked afterwards with the same three prompts
+(`validation/step3_llm_sheet_extra_labels.csv`, `validation/llm/step3_llm_sheet_missing.py`); the human
+labels were already filled. Kappa from `validation/llm/step3_kappa.py`:
+
+| LLM labels | Families | Agreement | Kappa | Human 1, LLM 0 | Human 0, LLM 1 |
+|---|---|---|---|---|---|
+| Majority of three prompts (the filter) | 154 | 86.4% | **0.71** | 5 | 16 |
+| Original prompt | 154 | 87.0% | 0.73 | 5 | 15 |
+| Majority, families of the firms scored on v7 only | 106 | 85.8% | 0.63 | 3 | 12 |
+
+- **Rule met**: kappa 0.71 with the human on the labels the filter uses, inside the agreement between team
+  members on the Step 0 sample (0.60 to 0.79). The filter stays; Steps 3-6 do not change.
+- **Where they disagree**: 13 of the 21 disagreements are cases the labeller had marked as borderline
+  before seeing any LLM answer (biodegradable objects with no polymer named, blends with a fossil
+  polymer in majority, bioplastics in non-plastic uses such as cosmetics or bioremediation, coated
+  degradable metals).
+- **In which direction**: the LLM is more inclusive than the human (16 families it keeps and the human
+  drops, 5 the other way). The filter is therefore conservative: it removes clear noise and keeps some
+  borderline families the human would drop, so the firms' bioplastic shares are, if anything, too high.
+- On the 106 families of the firms scored today the kappa is lower (0.63, still above 0.6): those firms
+  hold more of the borderline cases.
+- One labeller: the human side has no second opinion; the comparison is with the range of the team's
+  own agreement, as set in the rule.
 
 ## Open points
 
