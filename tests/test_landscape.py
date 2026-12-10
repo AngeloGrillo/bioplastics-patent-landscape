@@ -498,3 +498,17 @@ def test_topic_stability(corpus):
     assert list(stable.index) == ["T00", "T01", "T02"] and (stable == 1).all()   # three clear themes
     shuffled = np.random.default_rng(0).permutation(labels)                        # topics that mean nothing
     assert (landscape.topic_stability(v, shuffled, 3) < 0.6).all()
+
+
+def test_assign_is_euclidean_like_kmeans():
+    """Centres are means, not unit vectors: the nearest centre is not the one of highest cosine. Here the
+    cosine picks the short centre along the document, KMeans (Euclidean) the long one."""
+    v = np.array([[1.0, 0.0]])
+    centres = np.array([[0.3, 0.0], [0.8, 0.6]])
+    assert landscape.assign(v, centres)[0] == 1                       # |v - c|: 0.70 against 0.63
+    assert (v @ (centres / np.linalg.norm(centres, axis=1, keepdims=True)).T).argmax() == 0   # cosine
+    from sklearn.cluster import KMeans                                # on real clusters: KMeans' own labels
+    x = np.random.default_rng(0).normal(size=(300, 8))
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    km = KMeans(6, n_init=4, random_state=0).fit(x)
+    assert (landscape.assign(x, km.cluster_centers_) == km.labels_).all()
