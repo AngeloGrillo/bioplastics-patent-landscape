@@ -60,8 +60,9 @@ Why partner and not acquire outright (Teece, 1986):
 
 1. **It is strong on both axes, and the most stable Leader.** Present score 0.78, 2nd of 22 (top 5 in
    96% of the bootstrap replicates); future score 0.75, 2nd after Eastman. It is a Leader in all 1,000
-   replicates of the joint bootstrap (both scores resampled together, Step 5), and its future score is
-   0.08 above what its present score predicts.
+   replicates of the joint bootstrap (both scores resampled together, Step 5), the only firm that is;
+   Nestlé (99.8%) and SKC (99.4%) are close behind. Its future score is 0.08 above what its present
+   score predicts.
    In the backtest the future score ranks the firms whose new filings will be cited: it beats size and
    trend there and ties past impact, and added to past impact it improves on it
    (`docs/step4_future_score.md`). Read x as the value of new filings, not as a growth forecast
@@ -72,9 +73,9 @@ Why partner and not acquire outright (Teece, 1986):
 3. **It fills exactly J&J's gap, where J&J's own segment shrinks and its competitor already moved.**
    - Medical resorbables, J&J's one specialisation, decline: -6.3% a year since 2016, -6.1% outside
      China (Step 1); outside China every medical CPC group but 3D-printed products shrinks, implant
-     materials (A61L31) by 13.8% a year and sutures (A61L17) by 12.6% (Step 2), and the resorbable
-     implants topic that J&J leads by 6.3%. PHA grows: +7.0% a year, +19.1% outside China; the PHA
-     topic +18.5% outside China (Step 2).
+     materials (A61L31) by 13.8% a year and sutures (A61L17) by 12.6% (Step 2); the resorbable
+     implants topic, which J&J leads, shrinks 6.3% a year outside China. PHA grows: +7.0% a year,
+     +19.1% outside China; the PHA topic +18.5% outside China (Step 2).
    - All of Teknor Apex's families sit in segments where J&J has no advantage (complementarity 100%),
      and J&J has none in PHA.
    - BD has PHA through Tepha. Without its own access to PHA, J&J's leadership in resorbables rests on
@@ -102,8 +103,9 @@ Why partner and not acquire outright (Teece, 1986):
 
 | Firm | Quadrant (present, future) | Why not the pick |
 |---|---|---|
-| Eastman | Leader (0.53, 0.79) | the highest future score and the most forward signal beyond its present (+0.28), but its strength is natural polymers (cellulose esters, RTA 9.4), with no advantage in PHA or medicine and the lowest proximity to J&J of the Leaders but Nestlé (0.08): it does not fill J&J's gap |
+| Eastman | Leader (0.53, 0.79) | the highest future score and the most forward signal beyond its present (+0.28), but its strength is natural polymers (cellulose esters, RTA 9.4), with a weak advantage in PHA (RTA 1.3), none in medicine, and a proximity to J&J of 0.08, the lowest of the Leaders after Nestlé (0.03): it does not fill J&J's gap |
 | Daicel | Leader (0.49, 0.74) | the same profile (natural polymers, cellulose acetate, RTA 11.1), and on the line between Leaders and Visionaries (51% of replicates) |
+| Nestlé, SKC, BASF, Novamont | Leaders (Nestlé 0.80, 0.68; SKC 0.69, 0.70; BASF 0.56, 0.55; Novamont 0.49, 0.52) | packaging and monomer specialists: packaging (Nestlé RTA 8.5, Novamont 5.0) and bio-sourced monomers (SKC 7.3, Novamont 6.0, BASF 5.4). In PHA they are weaker than Teknor Apex (Nestlé 5.6, Novamont 4.7, BASF 1.2, SKC 1.0, against 9.4) and none has an advantage in medical resorbables (BASF 0.4). Nestlé is a brand owner that buys packaging, and its verdict depends on the wording of the LLM prompt (69% bioplastics); BASF and Novamont sit on the line (Leaders in 58% and 56% of the replicates) |
 | CJ CheilJedang | Leader (0.62, 0.56) | strongest PHA specialist among the Leaders (RTA 11.9), but a large Korean conglomerate: a second-source supplier, not a target |
 | Kaneka | Leader (0.64, 0.51) | PHBH (RTA 7.7), largest international portfolio; a Japanese chemical group, partner at most; a Leader in 77% of replicates |
 | Evonik | Niche player (0.41, 0.31) | the materials supplier closest to J&J's field (medical resorbables RTA 8.2, proximity 0.25), but a weak forward signal and only 61% of its families are bioplastics: it would add more of what J&J has |
