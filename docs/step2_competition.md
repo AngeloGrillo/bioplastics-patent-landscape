@@ -210,44 +210,46 @@ run a topic is not argued on):
   of their own: they are in T08.
 - **In China the growth is upstream and in films**: lactide (T27, +27.3; Sinopec, CAS, Wanhua), PHA
   (T18, +20.4), FDCA (T28, +19.9), packaging and barrier films (T04, +11.6); mulch films are flat (T29,
-  -0.2). PLA and PBAT blends (T22, +16.3; 0.43, 0.81) are not argued on.
+  -0.2). PLA and PBAT blends (T22, +16.3; 0.43, 0.81) and ring-opening catalysts (T25; 0.58, 0.76)
+  are not argued on.
 - 3D printing filaments fall (T24, -16.9 overall, -20.0 in China, -8.5 outside).
 
 **Stability of each topic on the two runs** (Jaccard with the closest topic of 4 other KMeans runs;
-reference run: values reported above, the rest in Grillo's `s2_topics.csv`):
+reference run from Grillo's `s2_topics.csv` of 9 Dec, second machine from Alper's of 10 Dec). Six topics
+fall below 0.6 on at least one run; none of them carries an argument of the deck:
 
 | Topic | Name | Reference run | Second machine | |
 |---|---|---|---|---|
-| T00 | PLA composites, modified PLA | — | 0.83 |  |
-| T01 | Polyester and copolyester synthesis | — | 0.61 |  |
+| T00 | PLA composites, modified PLA | 0.78 | 0.83 |  |
+| T01 | Polyester and copolyester synthesis | 0.69 | 0.61 |  |
 | T02 | Biodegradable resin compositions and films | 0.74 | 0.72 |  |
-| T03 | Functional composites (graphene, rubber, foams) | — | 0.60 |  |
+| T03 | Functional composites (graphene, rubber, foams) | 0.68 | 0.60 |  |
 | T04 | Packaging and barrier films | 0.86 | 0.75 |  |
-| T05 | Degradable plastics, general | — | 0.72 |  |
+| T05 | Degradable plastics, general | 0.72 | 0.72 |  |
 | T06 | Cellulose, bamboo and plant fibre composites | 0.76 | 0.69 |  |
-| T07 | Slow-release fertilisers and soil agents | — | 0.67 |  |
+| T07 | Slow-release fertilisers and soil agents | 0.74 | 0.67 |  |
 | T08 | Resorbable implants, sutures and stents | 0.77 | 0.74 |  |
 | T09 | Fibres, fabrics and nonwovens | 0.93 | 0.83 |  |
-| T10 | Wound dressings and hydrogels | — | 0.61 |  |
-| T11 | Resin compositions and moulded articles | — | 0.69 |  |
+| T10 | Wound dressings and hydrogels | 0.72 | 0.61 |  |
+| T11 | Resin compositions and moulded articles | 0.79 | 0.69 |  |
 | T12 | Drug nanoparticles (PLGA) | 0.89 | 0.88 |  |
-| T13 | Processing equipment and cigarette filters | — | 0.39 | **not argued on** |
+| T13 | Processing equipment and cigarette filters | 0.50 | 0.39 | **not argued on** |
 | T14 | Compostable containers and capsules | 0.53 | 0.43 | **not argued on** |
-| T15 | Antibacterial films | — | 0.64 |  |
-| T16 | Paper, coatings and adhesives | — | 0.30 | **not argued on** |
+| T15 | Antibacterial films | 0.89 | 0.64 |  |
+| T16 | Paper, coatings and adhesives | 0.68 | 0.30 | **not argued on** |
 | T17 | Packaging bags | 0.64 | 0.57 | **not argued on** |
 | T18 | PHA by fermentation | 0.95 | 0.95 |  |
-| T19 | Drug-release microspheres | — | 0.76 |  |
+| T19 | Drug-release microspheres | 0.77 | 0.76 |  |
 | T20 | Bone scaffolds and repair | 0.93 | 0.91 |  |
-| T21 | Electrospun nanofibre membranes | — | 0.72 |  |
+| T21 | Electrospun nanofibre membranes | 0.65 | 0.72 |  |
 | T22 | PLA and PBAT blends | 0.43 | 0.81 | **not argued on** |
-| T23 | Thermoplastic starch | — | 0.73 |  |
-| T24 | 3D printing filaments | — | 0.88 |  |
-| T25 | Ring-opening polymerisation catalysts | — | 0.76 |  |
-| T26 | Flame retardant PLA | — | 0.97 |  |
-| T27 | Lactide production | — | 0.94 |  |
-| T28 | FDCA (PEF monomer) | — | 0.97 |  |
-| T29 | Biodegradable mulch films | — | 0.98 |  |
+| T23 | Thermoplastic starch | 0.73 | 0.73 |  |
+| T24 | 3D printing filaments | 0.91 | 0.88 |  |
+| T25 | Ring-opening polymerisation catalysts | 0.58 | 0.76 | **not argued on** |
+| T26 | Flame retardant PLA | 0.97 | 0.97 |  |
+| T27 | Lactide production | 0.89 | 0.94 |  |
+| T28 | FDCA (PEF monomer) | 0.95 | 0.97 |  |
+| T29 | Biodegradable mulch films | 0.98 | 0.98 |  |
 
 What changes for the deck against v6: the medical decline outside China is a little less steep (T08
 -6.3 against -7.9), wound dressings are the one medical topic that grows outside China, and in China
