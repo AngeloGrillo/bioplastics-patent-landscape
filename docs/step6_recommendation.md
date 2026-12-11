@@ -70,7 +70,7 @@ Why partner and not acquire outright (Teece, 1986):
 2. **Its competence is hard to imitate.** It is specialised in PHA (RTA 9.4), broad (29 subclasses,
    6 of 7 segments), cited by 588 other applicants and filing for 16 years. Patel & Pavitt (1997):
    specialisation that persists is the signature of a core competence.
-3. **It fills exactly J&J's gap, where J&J's own segment shrinks and its competitor already moved.**
+3. **It brings what J&J lacks, PHA, where J&J's own segment shrinks and its competitor already moved.**
    - Medical resorbables, J&J's one specialisation, decline: -6.3% a year since 2016, -6.1% outside
      China (Step 1); outside China every medical CPC group but 3D-printed products shrinks, implant
      materials (A61L31) by 13.8% a year and sutures (A61L17) by 12.6% (Step 2); the resorbable
@@ -78,8 +78,12 @@ Why partner and not acquire outright (Teece, 1986):
      +19.1% outside China; the PHA topic +18.5% outside China (Step 2).
    - All of Teknor Apex's families sit in segments where J&J has no advantage (complementarity 100%),
      and J&J has none in PHA.
+   - It brings PHA, not medical PHA: it has no families in medical resorbables, and the other
+     PHA specialists have no advantage there either (CJ CheilJedang and L'Oréal no families, Kaneka
+     RTA 0.1); BD is strong in both. Turning its PHA into a grade cleared for implants is J&J's part
+     (clinical, regulatory), hence co-development and not a supply contract alone (risk 1).
    - BD has PHA through Tepha. Without its own access to PHA, J&J's leadership in resorbables rests on
-     older materials (PLA, PGA, PDO) in a shrinking segment, and its future score, 0.23, says so.
+     older materials (PLA, PGA, PDO) in a shrinking segment.
 
 ## Two risks
 
@@ -103,7 +107,7 @@ Why partner and not acquire outright (Teece, 1986):
 
 | Firm | Quadrant (present, future) | Why not the pick |
 |---|---|---|
-| Eastman | Leader (0.53, 0.79) | the highest future score and the most forward signal beyond its present (+0.28), but its strength is natural polymers (cellulose esters, RTA 9.4), with a weak advantage in PHA (RTA 1.3), none in medicine, and a proximity to J&J of 0.08, the lowest of the Leaders after Nestlé (0.03): it does not fill J&J's gap |
+| Eastman | Leader (0.53, 0.79) | the highest future score and the most forward signal beyond its present (+0.28), but its strength is natural polymers (cellulose esters, RTA 9.4), with a weak advantage in PHA (RTA 1.3), none in medicine, and a proximity to J&J of 0.08, the lowest of the Leaders after Nestlé (0.03): it does not bring PHA |
 | Daicel | Leader (0.49, 0.74) | the same profile (natural polymers, cellulose acetate, RTA 11.1), and on the line between Leaders and Visionaries (51% of replicates) |
 | Nestlé, SKC, BASF, Novamont | Leaders (Nestlé 0.80, 0.68; SKC 0.69, 0.70; BASF 0.56, 0.55; Novamont 0.49, 0.52) | packaging and monomer specialists: packaging (Nestlé RTA 8.5, Novamont 5.0) and bio-sourced monomers (SKC 7.3, Novamont 6.0, BASF 5.4). In PHA they are weaker than Teknor Apex (Nestlé 5.6, Novamont 4.7, BASF 1.2, SKC 1.0, against 9.4) and none has an advantage in medical resorbables (BASF 0.4). Nestlé is a brand owner that buys packaging, and its verdict depends on the wording of the LLM prompt (69% bioplastics); BASF and Novamont sit on the line (Leaders in 58% and 56% of the replicates) |
 | CJ CheilJedang | Leader (0.62, 0.56) | strongest PHA specialist among the Leaders (RTA 11.9), but a large Korean conglomerate: a second-source supplier, not a target |
@@ -112,7 +116,9 @@ Why partner and not acquire outright (Teece, 1986):
 | Gunze | Niche player (0.36, 0.11) | the closest medical specialist (RTA 11.2; 9 and 19 citations with J&J), but the weakest forward signal (0.11): it would add more of what J&J has |
 | Bio-on | Challenger (0.50, 0.27) | PHA specialist (RTA 15.7), but the company failed in 2019 |
 | Becton Dickinson | Challenger (0.65, 0.43) | owns Tepha; J&J's competitor, not a target |
-| Ultra V, 206 Ortho, Axogen | not on the quadrant | emerging medical players (Step 2), 3 to 7 families in 2020-2022: too small to score; worth a watch list |
+| Fujifilm, Toray | Visionaries (Fujifilm 0.36, 0.63; Toray 0.28, 0.54) | the quadrant's box for a partnership or an early stake, but neither brings PHA as Teknor Apex does. Fujifilm's strength is natural polymers (RTA 7.6; PHA 3.9) and only 63% of its families are bioplastics. Toray is spread thin (no RTA above 2.2), with a weak medical advantage (1.8) and citations with J&J both ways (3 and 5), and it is a Niche player in 22% of the replicates (Fujifilm a Visionary in 87%). Both are large Japanese groups, not young firms |
+| L'Oréal | Niche player (0.39, 0.50) | more specialised in PHA than Teknor Apex (RTA 13.6 against 9.4), but on 24 families, with no advantage in any other segment; a cosmetics brand owner, a buyer of materials rather than a supplier; proximity to J&J 0.01; a Visionary in 27% of the replicates |
+| Ultra V, 206 Ortho, Axogen | not on the quadrant | emerging medical players (Step 2), 4 to 7 families in 2020-2022: too small to score; worth a watch list |
 
 Medtronic, Biotyx and Lifetech, alternatives in the draft of 5 Dec, are no longer among the firms with
 query v7.
@@ -123,14 +129,18 @@ query v7.
    of the families, is nearly flat (+1.7%); the rest of the world grows 11.3% a year. Five firms lead
    today: Nestlé, Teknor Apex, SKC, BD and Kaneka (Step 3).
 2. **Which segments grow, which fade?**
-   - Growing: bio-packaging (+36.0% a year, +61.2% in China), bio-sourced monomers (+12.3%, +25.6%
-     outside China), natural polymers (+7.4%, +27.5% outside China) and PHA (+7.0%, +19.1% outside
-     China).
+   - Growing: bio-packaging (+36.0% a year, +61.2% in China, +18.5% outside China; v7 counts the
+     packaging families that name a bioplastic, and the jump from v6, +23.2%, comes from China:
+     outside China v6 had +19.1%, Step 1), bio-sourced monomers (+12.3%, +25.6% outside China),
+     natural polymers (+7.4%, +27.5% outside China) and PHA (+7.0%, +19.1% outside China).
    - Mature: PLA (+2.9%).
    - Fading: medical resorbables (-6.3%, -6.1% outside China), where J&J is strong and BD has added
      PHA (Steps 1-2).
 3. **Who are the emerging players to buy or partner with?** Teknor Apex (Danimer), as a partner with
-   an option to acquire; CJ CheilJedang and Kaneka as second sources (Steps 4-6).
+   an option to acquire; CJ CheilJedang and Kaneka as second sources (Steps 4-6). These are established
+   firms: none of the emerging players of Step 2 is among the 22 firms scored. For a watch list: Ultra V,
+   206 Ortho and Axogen in medical resorbables (4 to 7 families in 2020-2022); outside China LX Hausys
+   and SK TBMGeostone; Wanhua Chemical, the largest by far (PLA, lactide and FDCA) (Step 2).
 
 Sources on the Danimer sale: SpecialChem and Plastics News (June 2025); SC&H Capital (adviser to
 Teknor Apex). Steps 1-2 numbers from the final run of 9 Dec 2026 on query v7 (topics frozen the same
