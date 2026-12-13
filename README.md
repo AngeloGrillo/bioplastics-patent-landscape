@@ -27,7 +27,8 @@ We answer with patent data from PATSTAT, queried on the EPO Technology Intellige
 The pipeline runs **on TIP** (`epo.tipdata.patstat` is only available there). Each team member runs it
 on their own TIP account, which keeps its own `data/` and `outputs/`.
 
-**Data.** PATSTAT Global on TIP, `env: PROD`. Edition: _to be read on TIP_ (see the snippet below). The
+**Data.** PATSTAT Global on TIP, `env: PROD`. Edition: latest publication date in the database
+9 Sep 2026 (read on TIP on 13 Dec 2026 with the snippet below). The
 final numbers come from the run of 9 Dec 2026 (query v7), repeated on a second account on 10 Dec 2026
 with identical results. The edition changed once during the project (between 27 Oct and 8 Nov 2026,
 [`docs/sector_query.md`](docs/sector_query.md)).
@@ -76,8 +77,8 @@ python src/07_recommend.py      # Step 6: core competences and fit with the clie
 pytest                          # unit tests for the indicators (also run locally)
 ```
 
-**PATSTAT edition.** To record it, print the latest publication date in the database on TIP (the
-edition's cut-off) and write it in the Data line above:
+**PATSTAT edition.** To check it, print the latest publication date in the database on TIP (the
+edition's cut-off), as recorded in the Data line above:
 
 ```bash
 python -c "
@@ -86,7 +87,8 @@ from sqlalchemy import func
 from epo.tipdata.patstat.database.models import TLS201_APPLN as A
 from config import load_config, patstat_session
 with patstat_session(load_config()) as (patstat, db):   # 9999-12-31 marks 'not published'
-    print(patstat.df(db.query(func.max(A.earliest_publn_date)).filter(A.earliest_publn_date < '9999-01-01')))
+    print(patstat.df(db.query(func.max(A.earliest_publn_date).label('latest_publication'))
+                     .filter(A.earliest_publn_date < '9999-01-01')))
 "
 ```
 

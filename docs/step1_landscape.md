@@ -97,7 +97,13 @@ A61L31/148 removed; degradable metals dropped). 59,440 families, 47,163 in compl
   code left (Y02W90/10 and B65D65/466 need a context word), so it counts families that name a
   bioplastic: 110 in 2016, 555 in 2022, about 2,000 in the window, so not a small-number effect. In
   China this fits the 2020 plastics plan (PEST, Step 2).
-- Appropriability (`s1_appropriability.csv`) was not re-read for v7; the figures of the next section are v6.
+- **Appropriability on v7** (`appropriability` on the v7 data, read on TIP on 13 Dec 2026; complete years,
+  47,163 families): granted 52.2%, filed at 2+ offices 18.9%. Main applicant in China: 41.1% and 2.3%;
+  elsewhere: 61.9% and 35.5% (v6: 63% and 38%). Outside China, by segment (granted, 2+ offices): medical
+  resorbable 71.4%, 51.1%; PHA 71.3%, 52.9%; bio-sourced monomers 66.0%, 41.8%; natural polymers 63.4%,
+  33.5%; PLA 63.0%, 35.2%; biodegradable general 55.4%, 25.0%; bio-packaging 53.3%, 30.2%. The v6 ranking
+  holds: medical and PHA protect most, packaging and generic materials least. The deck paragraph below
+  uses these numbers.
 
 ## Appropriability: what the numbers can and cannot say
 
@@ -120,7 +126,7 @@ protection, grants, who files), not how much is kept secret.
 
 - Done: rerun on PROD with query v7 (9 Dec 2026), section "Final run, query v7" above.
 - If the query changes the top 10, check the titles of any new subclass.
-- **Done on v6: appropriability by segment without China.** Chinese families are almost all domestic,
+- **Done on v6, repeated on v7 (13 Dec 2026): appropriability by segment without China.** Chinese families are almost all domestic,
   so a segment with many of them looks less international. The ranking holds on non-Chinese families
   (results in the History, below), so the last sentence of the paragraph stays. Rerun the cell below if the query changes.
 
@@ -132,7 +138,7 @@ protection, grants, who files), not how much is kept secret.
 - Individuals are 15% of applicant share (20% in medical): PCT filings named inventors as US applicants
   until 2012. A technical note for the appendix, not a finding.
 
-## Draft paragraph for the deck (query v6 numbers; growth figures for the deck: v7 section above)
+## Draft paragraph for the deck (query v7 numbers; growth figures: v7 section above)
 
 > **Patents or secrecy?** Survey evidence shows that in most industries firms rely more on secrecy and
 > lead time than on patents (Levin et al., 1987; Cohen, Nelson & Walsh, 2000; Arundel, 2001; Hall et al.,
@@ -140,9 +146,9 @@ protection, grants, who files), not how much is kept secret.
 > that boundary: polymer compositions (C08L, C08G) are discrete chemical inventions that patents protect
 > well, while fermentation and compounding know-how is the kind of process knowledge firms tend to keep
 > secret. Patent data cannot observe secrecy, but they show how the sector uses patents. Outside China,
-> 38% of families are filed in two or more countries and 63% are granted; Chinese families are almost all
-> domestic (3% filed abroad) and granted less often (41%). Among non-Chinese families, medical resorbables
-> (72% granted, 55% abroad) and PHA (71%, 53%) protect most, bio-packaging (55%, 35%) and generic
+> 36% of families are filed at two or more patent offices and 62% are granted; Chinese families are almost
+> all domestic (2% filed abroad) and granted less often (41%). Among non-Chinese families, medical resorbables
+> (71% granted, 51% abroad) and PHA (71%, 53%) protect most, bio-packaging (53%, 30%) and generic
 > biodegradable materials (55%, 25%) least. For the client, patents are a strong appropriation tool in the
 > medical segment, where competitors protect internationally; in packaging, know-how and speed to market
 > are likely to matter more than the patent portfolio.

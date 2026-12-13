@@ -210,7 +210,7 @@ by hand, agreed with the LLM in 37 of 40: liquid crystal polyesters (aromatic hy
 zinc implants, packaging with no material. The three disagreements were aliphatic-aromatic polyesters
 (PBAT) and polyester capsules labelled 0.
 
-**Query v7** (config comments; its section in `docs/sector_query.md` is still to write): C08G63/06, C08L67/04 and B65D65/466 moved to
+**Query v7** (config comments; its section: `docs/sector_query.md`): C08G63/06, C08L67/04 and B65D65/466 moved to
 `broad`, A61L31/148 removed. 80,168 → 72,415 families; recall on the known players 67.2% → 64.3%
 (most of the families lost are Novamont's biorefinery chemicals, not bioplastics, and resorbable
 devices of Tepha and Poly-Med whose abstracts do not name the polymer). Of the families the LLM had
