@@ -15,14 +15,14 @@ tradition of patent portfolio matrices (Brockhoff, 1992; Ernst, 1998):
 - **y, ability to execute**: the present score of Step 3. It covers influence, volume, success and
   globalisation over 2016-2022.
 - **x, completeness of vision**: the future score of Step 4, built from the newest filings. In the
-  backtest it ranks the firms whose new filings will be cited (value, 0.40), beats size and trend
-  there and ties past impact (`docs/step4_future_score.md`, Step 4 review). It does not beat trend on
+  backtest it ranks the firms whose new filings will be cited (value, 0.44 on v7), beats size and trend
+  there and ties past impact (`docs/step4_future_score.md`, final run and Step 4 review). It does not beat trend on
   firm growth, so x reads as the value of the new filings, not as a growth forecast.
-- **Lines**: the medians of the 30 target firms. A quadrant says where a firm stands against its
+- **Lines**: the medians of the 22 target firms (query v7). A quadrant says where a firm stands against its
   peers, not against an absolute bar.
 - **J&J**, the client, is a black diamond with dotted lines at its two scores. It is a benchmark and
-  does not move the lines. **Squares**: the client's MedTech competitors (BD, Medtronic).
-- **Bubble size**: families in 2016-2022. **Colour**: segment group (below). **Hollow**: on the line,
+  does not move the lines. **Squares**: the client's MedTech competitors (`quadrant.competitors`: BD; Medtronic left with query v7).
+- **Bubble size**: families in 2016-2022. **Colour**: segment group (`quadrant.segment_groups`; Step 5 review, in the History). **Hollow**: on the line,
   in its quadrant in fewer than 75% of the bootstrap replicates. **Bars**: 90% bootstrap intervals of
   both scores (full figure only). **\***: scored on fewer than six Step 4 signals (Bio-on).
 - `quadrant_pitch.png`: the same figure without bars, naming only the firms of the pitch
@@ -36,7 +36,77 @@ tradition of patent portfolio matrices (Brockhoff, 1992; Ernst, 1998):
 | Visionaries | low | high | small or young, with forward signals: partnership or an early stake |
 | Niche players | low | low | narrow or fading portfolios |
 
-## First run on PROD, 26 Nov 2026 (before the Step 4 review)
+## Final run, query v7 (9 Dec 2026)
+
+The run the deck uses: query v7, the LLM filter with the majority labels of the robustness test (Step 3),
+EP-only families counted as international in the selection (Step 3: Evonik enters), science at weight 0
+in the future score (Step 4). 22 firms; lines at future score 0.51 and present score 0.49 (medians).
+
+- **Leaders (9)**: Nestlé, Teknor Apex (Danimer), SKC (Ecovance), Kaneka, CJ CheilJedang, BASF, Eastman,
+  Novamont, Daicel.
+- **Challengers (3)**: BD (Tepha, Bard), Bio-on, Kingfa.
+- **Visionaries (2)**: Fujifilm, Toray.
+- **Niche players (8)**: Furanix (Avantium), LG Chem, Evonik, CNRS, L'Oréal, Mitsubishi Chemical, Gunze,
+  Ricoh.
+- **J&J** (benchmark, not scored among the targets): present 0.61, future 0.23, with the Challengers
+  (92% of the replicates).
+- Flagged by the LLM check (under 70% bioplastics): Nestlé (69%), Evonik (61%), Fujifilm (63%). 3M (49%)
+  is out. Nestlé, BASF and 3M change verdict with the wording of the prompt: marked as uncertain in the
+  deck.
+
+Against 5 Dec: P&G, Celanese, Kuraray, Sumitomo Chemical, Huhtamaki, Medtronic, Biotyx and Lifetech are
+no longer among the firms (query v7: their families were mostly outside bioplastics); Evonik is new;
+Daicel moves from Visionaries to Leaders, L'Oréal from Visionaries to Niche players. `competitors` and
+`pitch_labels` in the config follow.
+
+**The two axes.** Spearman of present and future score over the 22 targets: **0.51** (5 Dec: 0.59);
+with 22 firms, values below about 0.42 cannot be told from zero, so the axes still agree, a little less.
+17 firms sit on the diagonal (Leaders and Niche players) against 11 if the axes were independent. The
+overlaps of 5 Dec remain: early impact with influence (0.67), global intent with globalisation (0.86).
+
+**Beyond the diagonal** (`vision_beyond_present`):
+
+| Highest | Present | Future | Beyond | | Lowest | Present | Future | Beyond |
+|---|---|---|---|---|---|---|---|---|
+| Eastman | 0.53 | 0.79 | +0.28 | | J&J (client) | 0.61 | 0.23 | -0.34 |
+| Daicel | 0.49 | 0.74 | +0.25 | | Gunze | 0.36 | 0.11 | -0.30 |
+| Fujifilm | 0.36 | 0.63 | +0.22 | | Bio-on | 0.50 | 0.27 | -0.22 |
+| Toray | 0.28 | 0.54 | +0.18 | | Furanix (Avantium) | 0.46 | 0.27 | -0.20 |
+| Teknor Apex | 0.78 | 0.75 | +0.08 | | BD (Tepha, Bard) | 0.65 | 0.43 | -0.15 |
+| SKC | 0.69 | 0.70 | +0.08 | | Evonik | 0.41 | 0.31 | -0.13 |
+
+The finding of 5 Dec holds: **the client's field is at the bottom**. J&J has the lowest value of all
+firms, and the three medical resorbable players are all below zero (J&J, Gunze, BD): strong portfolios
+today, weak new filings. Eastman and Daicel have the most forward signal beyond their present score.
+
+**Stability** (1,000 replicates of each firm's families, both scores together). Always or almost always
+in their quadrant: Nestlé, Teknor Apex, SKC (Leaders), Gunze, Mitsubishi Chemical, Ricoh (Niche players);
+J&J in 92%. On a line (under 75%): LG Chem (36%, spread over all four), Daicel (51%, Leaders or
+Visionaries), Bio-on (53%), Novamont (56%), L'Oréal, Kingfa and BASF (58%), Furanix (67%), Evonik (71%),
+BD (74%). Kaneka is a Leader in 77%.
+
+## Cautions for the deck
+
+- Firms near a line can change quadrant with a small change in either score: in the final run LG Chem
+  (36%), Daicel (51%), Bio-on (53%), Novamont (56%), L'Oréal, Kingfa and BASF (58%) are in their quadrant
+  in fewer than 60% of the replicates. Name the quadrant together with how often the bootstrap puts
+  the firm there (`quadrant_bootstrap.csv`; Stability, in the final run above).
+- x is the value of the new filings, not growth: after the Step 4 review the score does not beat
+  trend on growth. Do not call the Visionaries "the firms that will grow".
+- The axes agree (Spearman 0.51 on v7, 0.59 on 5 Dec): a firm on the diagonal is mostly one ranking read twice. The
+  off-diagonal firms and `vision_beyond_present` carry what the second axis adds.
+- The reading table above calls the Visionaries "small or young". Here they are large groups
+  (Fujifilm and Toray on v7; Daicel and L'Oréal too on 5 Dec) with a small bioplastics portfolio: for the client a partnership
+  or a licence on that portfolio, not the purchase of the firm.
+- Medical resorbables, the client's field, are few and small (on v7 Gunze and Evonik, and BD as
+  Tepha; on 5 Dec also Medtronic, Biotyx and Lifetech). A quadrant of that segment alone was weighed and
+  left out (Step 5 review): so few firms cannot be split at a median. The main figure colours them instead.
+
+## History: earlier runs
+
+Earlier runs, kept as the record of how the method and the numbers got here. Their numbers are superseded by the final run on query v7 above; firm and topic names may differ.
+
+### First run on PROD, 26 Nov 2026 (before the Step 4 review)
 
 Lines at future score 0.50 and present score 0.48 (medians of the 30 firms).
 
@@ -48,28 +118,11 @@ Lines at future score 0.50 and present score 0.48 (medians of the 30 firms).
   Chemical, L'Oreal, Toray, Gunze, Lifetech, Ricoh.
 
 Bio-on is just under the present-score line: with the rounded scores of the preview it was a
-Challenger, with the exact ones it is a Niche player. That is the caution below, in practice.
+Challenger, with the exact ones it is a Niche player. That is the first caution for the deck, above, in practice.
 - **J&J** sits with the Challengers: the second-strongest portfolio today (0.71), little growth signal
   (0.29). That is the client's own reason to buy or partner.
 
-## Cautions for the deck
-
-- Firms near a line can change quadrant with a small change in either score: in the run of 5 Dec,
-  Daicel, Bio-on and Kingfa are within 0.01 of the present-score median, LG Chem, Sumitomo, 3M and Toray
-  within 0.02 of the future-score one. Name the quadrant together with how often the bootstrap puts
-  the firm there (`quadrant_bootstrap.csv`, below).
-- x is the value of the new filings, not growth: after the Step 4 review the score does not beat
-  trend on growth. Do not call the Visionaries "the firms that will grow".
-- The axes agree (Spearman 0.59): a firm on the diagonal is mostly one ranking read twice. The
-  off-diagonal firms and `vision_beyond_present` carry what the second axis adds.
-- The reading table above calls the Visionaries "small or young". Here they are large groups
-  (Daicel, Fujifilm, L'Oreal, Toray) with a small bioplastics portfolio: for the client a partnership
-  or a licence on that portfolio, not the purchase of the firm.
-- Medical resorbables, the client's field, are few and small (Medtronic, Biotyx, Gunze, Lifetech;
-  BD as Tepha). A quadrant of that segment alone was weighed and left out (Step 5 review): five firms
-  cannot be split at a median. The main figure colours them instead.
-
-## Step 5 review, 5 Dec 2026 (Alper)
+### Step 5 review, 5 Dec 2026 (Alper)
 
 Each change was run on TIP (PROD) on its own. The branch also carries the Step 4 review, so the
 future score is the one with hot fields as the kickoff defines it.
@@ -196,52 +249,3 @@ Close calls, decided by the data: Eastman (PLA 52%, natural polymers 48%), Novam
 PLA 60%), BASF (PLA 51%, monomers 47%). Most of the sector works on hydroxy-acid polyesters, so green
 dominates. For Step 6: 83% of L'Oreal's families and 40% of BD's are in the PHA segment (Tepha makes
 P4HB, a PHA): a PHA portfolio outside medicine is one route to the materials of J&J's resorbables.
-
-## Final run, query v7 (9 Dec 2026)
-
-The run the deck uses: query v7, the LLM filter with the majority labels of the robustness test (Step 3),
-EP-only families counted as international in the selection (Step 3: Evonik enters), science at weight 0
-in the future score (Step 4). 22 firms; lines at future score 0.51 and present score 0.49 (medians).
-
-- **Leaders (9)**: Nestlé, Teknor Apex (Danimer), SKC (Ecovance), Kaneka, CJ CheilJedang, BASF, Eastman,
-  Novamont, Daicel.
-- **Challengers (3)**: BD (Tepha, Bard), Bio-on, Kingfa.
-- **Visionaries (2)**: Fujifilm, Toray.
-- **Niche players (8)**: Furanix (Avantium), LG Chem, Evonik, CNRS, L'Oréal, Mitsubishi Chemical, Gunze,
-  Ricoh.
-- **J&J** (benchmark, not scored among the targets): present 0.61, future 0.23, with the Challengers
-  (92% of the replicates).
-- Flagged by the LLM check (under 70% bioplastics): Nestlé (69%), Evonik (61%), Fujifilm (63%). 3M (49%)
-  is out. Nestlé, BASF and 3M change verdict with the wording of the prompt: marked as uncertain in the
-  deck.
-
-Against 5 Dec: P&G, Celanese, Kuraray, Sumitomo Chemical, Huhtamaki, Medtronic, Biotyx and Lifetech are
-no longer among the firms (query v7: their families were mostly outside bioplastics); Evonik is new;
-Daicel moves from Visionaries to Leaders, L'Oréal from Visionaries to Niche players. `competitors` and
-`pitch_labels` in the config follow.
-
-**The two axes.** Spearman of present and future score over the 22 targets: **0.51** (5 Dec: 0.59);
-with 22 firms, values below about 0.42 cannot be told from zero, so the axes still agree, a little less.
-17 firms sit on the diagonal (Leaders and Niche players) against 11 if the axes were independent. The
-overlaps of 5 Dec remain: early impact with influence (0.67), global intent with globalisation (0.86).
-
-**Beyond the diagonal** (`vision_beyond_present`):
-
-| Highest | Present | Future | Beyond | | Lowest | Present | Future | Beyond |
-|---|---|---|---|---|---|---|---|---|
-| Eastman | 0.53 | 0.79 | +0.28 | | J&J (client) | 0.61 | 0.23 | -0.34 |
-| Daicel | 0.49 | 0.74 | +0.25 | | Gunze | 0.36 | 0.11 | -0.30 |
-| Fujifilm | 0.36 | 0.63 | +0.22 | | Bio-on | 0.50 | 0.27 | -0.22 |
-| Toray | 0.28 | 0.54 | +0.18 | | Furanix (Avantium) | 0.46 | 0.27 | -0.20 |
-| Teknor Apex | 0.78 | 0.75 | +0.08 | | BD (Tepha, Bard) | 0.65 | 0.43 | -0.15 |
-| SKC | 0.69 | 0.70 | +0.08 | | Evonik | 0.41 | 0.31 | -0.13 |
-
-The finding of 5 Dec holds: **the client's field is at the bottom**. J&J has the lowest value of all
-firms, and the three medical resorbable players are all below zero (J&J, Gunze, BD): strong portfolios
-today, weak new filings. Eastman and Daicel have the most forward signal beyond their present score.
-
-**Stability** (1,000 replicates of each firm's families, both scores together). Always or almost always
-in their quadrant: Nestlé, Teknor Apex, SKC (Leaders), Gunze, Mitsubishi Chemical, Ricoh (Niche players);
-J&J in 92%. On a line (under 75%): LG Chem (36%, spread over all four), Daicel (51%, Leaders or
-Visionaries), Bio-on (53%), Novamont (56%), L'Oréal, Kingfa and BASF (58%), Furanix (67%), Evonik (71%),
-BD (74%). Kaneka is a Leader in 77%.

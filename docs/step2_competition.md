@@ -81,91 +81,10 @@ python src/03_landscape.py topics     # needs data/raw/text_*.parquet and senten
   0.81). Rule: **a topic is argued on only if its stability is 0.6 or more on both runs**. Table below,
   in the final-run section.
 
-## Findings (PROD, query v6, 28 Nov 2026)
-
-> **Superseded.** Query v6, before the degradable metals went; topic numbers of 28 Nov. Kept as the
-> record of the first run: the deck uses the final run (query v7) below.
-
-### Concentration: very fragmented, slightly reconsolidating outside China
-
-- HHI is at most 140 in any window, far below the 1,500 threshold: there is no market leader in
-  patenting. Over two decades the field deconcentrates (CR4 of all applicants from 17.0% in
-  2002-2004 to 4.5% in 2020-2022; HHI from 124 to 12). The early windows are high partly because the field was small.
-- Outside China the last window turns: CR4 from 4.3% (2017-2019) to 8.0% (2020-2022), HHI from 16
-  to 29; among firms only, CR4 from 5.8% to 10.0%. Still very low, but the largest players pull ahead.
-- By segment, PHA is the most concentrated, close to a duopoly of CJ CheilJedang (11.4%) and Kaneka (9.5%).
-
-### Entry: a wave of short-lived entrants
-
-- 55-68% of the active applicants each year are entrants, and 75-87% of each year's entrants file nothing
-  more in the sector within 3 years, in and outside China: most entrants are one-shot players.
-- All applicants: a jump in 2016, the year of the CPC break and of the Chinese wave, partly a measurement
-  effect. Outside China entry is flat until 2018, then rises from 2019 to 757-852 entrants a year in
-  2019-2021.
-- Applicants that entered from 2015 hold 66.8% of the 2022 families (52.9% outside China).
-
-### Top applicants and emerging players
-
-- Outside China, J&J is 7th among the applicants of 2016-2022. 13 of the top 15 are scored in Step 3; KRICT and Lotte Chemical are not, as they file only at home
-  (no international family).
-- Emerging players: Wanhua Chemical leads (81 families in 2020-2022); then LX Hausys, SK TBMGeostone,
-  Nan Ya Plastics, Chang Chun and TBM. In `medical_resorbable`: Ultra V, 206 Ortho, Axogen, Bone
-  Solutions, eFemoral, Dermeco.
-
-### Subfields: packaging and natural polymers up, medical down
-
-- CPC groups outside China: cellulose compositions (C08L1) +27.3%/yr, starch (C08L3) +25.7%, unspecified
-  polymers (C08L101) +22.1%, extrusion (B29C48) +19.7%, packaging materials (B65D65) +17.0%;
-  every medical group declines (A61L31 −11.6%, A61F2 −12.5%). In China, polyolefin compositions (C08L23)
-  −19.9%.
-- Topics confirm it with a method that does not depend on how offices assign CPC codes. Fastest outside
-  China: biodegradable polyester resin compositions (T02, +29.7%; LG Chem, SKC, Mitsubishi Chemical),
-  food packaging bags (T07, +21.9%), cellulose and plant fibre composites (T11, +19.8%), PHA by
-  fermentation (T19, +17.8%; Kaneka, CJ), copolyesters and PBAT (T01, +15.9%; LG Chem first).
-  Declining: bone scaffolds (T18, −11.9%), resorbable implants (T10, −7.9%), drug nanoparticles (T17,
-  −6.9%), 3D printing filaments (T20, −16.3% overall).
-- In China the growth is upstream: lactide (T27, +24.9%), FDCA (T28, +19.6%), PHA (+20.2%).
-- **J&J leads the resorbable implants topic (T10)** outside China with 41.7 families, three times
-  Becton Dickinson, in a topic that shrinks by 7.9% a year.
-
-## Rerun without degradable metals (PROD, 5 Dec 2026)
-
-> **Superseded.** Query v6 without the metals; topic numbers of 5 Dec, before the freeze. Kept as the
-> record of what the metals changed: the deck uses the final run (query v7) below.
-
-`03_landscape.py step2` on the data of PR #14, which dropped 731 metal-implant families (695 of
-them medical resorbable). The concentration, entry and top-applicant tables barely move: the metals
-were 1.1% of the sector. What changes is the medical segment:
-
-- **Every medical CPC group declines outside China, faster than before**: within the segment, A61L31
-  -14.9% a year, A61F2 -13.7%, A61B17 -12.1%, A61L27 -7.8%; only 3D-printed products (B33Y80) grow.
-- **Emerging medical players**: Ultra V (KR), 206 Ortho (US), Axogen (US) and Bone Solutions (US),
-  all small (3 to 7 families in 2020-2022). University of Science and Technology Beijing is still
-  listed, with 4 families left after its magnesium alloys went.
-- **PHA remains the most concentrated segment**: HHI 92 (288 outside China), the four largest hold
-  14.0% of its families (27.7% outside China).
-
-**Topics, rerun the same day** (D'Ettorre; `01_extract.py text`, then `03_landscape.py topics`,
-embeddings recomputed): 40,576 families 2016-2025 with an English abstract, k = 30. Without the metal
-families KMeans numbers the topics differently, so they were renamed from their terms and typical
-titles (`topics.names` in `sector.yaml`); the T numbers above, from 28 Nov, no longer match. The
-metal-alloy topic is gone; stents now form a topic of their own. Trends 2016-2022, % a year, outside
-China:
-
-- **Fastest**: biodegradable polyester resin compositions (T02, +29.6; LG Chem, SKC, CJ), thermoplastic
-  starch (T23, +22.4), degradable plastics and films (T01, +22.0), cellulose and plant fibre composites
-  (T10, +21.1; Eastman, Daicel), food packaging bags (T08, +19.6), **PHA by fermentation (T20, +19.4;
-  Kaneka, CJ CheilJedang)**, mulch films (T29, +16.2).
-- **Medical, all declining**: drug-eluting and resorbable stents (T28, -21.1; Boston Scientific),
-  bone scaffolds (T18, -11.6), drug nanoparticles (T19, -7.4), **resorbable implants and sutures (T14,
-  -5.3; J&J first outside China with 41.2 families, then Gunze and BD)**, drug microspheres (T16, -4.8).
-- The topics confirm the segment figures with a method that does not depend on CPC codes: PHA grows
-  about 19% a year outside China while every medical topic shrinks.
-
 ## Final run, query v7 (PROD, 9 Dec 2026)
 
-`03_landscape.py step2` and `topics` on query v7, topics frozen (above) and renamed: the T numbers of
-the sections above no longer match. Trends 2016-2022, % a year; "outside China" by the main applicant's
+`03_landscape.py step2` and `topics` on query v7, topics frozen (Rules, above) and renamed: the T numbers of
+the earlier runs (History, below) no longer match. Trends 2016-2022, % a year; "outside China" by the main applicant's
 country. The deck uses this section.
 
 **Concentration.** Still very fragmented: HHI at most 134 in any window (all applicants), 13 in
@@ -290,3 +209,88 @@ Step 2 says who is competing and where the action is; Step 3 scores the players 
 top applicants outside China are almost all in the Step 3 set (12 of 15 on v7); KRICT and Lotte
 Chemical file only in their home country, and 3M is out by the LLM check. The emerging players and the leaders of the growing topics (LG Chem, SKC, Kaneka,
 CJ CheilJedang, Wanhua Chemical) are the ones to watch when reading the Step 3 scores.
+
+## History: earlier runs
+
+Earlier runs, kept as the record of how the method and the numbers got here. Their numbers are superseded by the final run on query v7 above; firm and topic names may differ.
+
+### Findings (PROD, query v6, 28 Nov 2026)
+
+> **Superseded.** Query v6, before the degradable metals went; topic numbers of 28 Nov. Kept as the
+> record of the first run: the deck uses the final run (query v7) above.
+
+#### Concentration: very fragmented, slightly reconsolidating outside China
+
+- HHI is at most 140 in any window, far below the 1,500 threshold: there is no market leader in
+  patenting. Over two decades the field deconcentrates (CR4 of all applicants from 17.0% in
+  2002-2004 to 4.5% in 2020-2022; HHI from 124 to 12). The early windows are high partly because the field was small.
+- Outside China the last window turns: CR4 from 4.3% (2017-2019) to 8.0% (2020-2022), HHI from 16
+  to 29; among firms only, CR4 from 5.8% to 10.0%. Still very low, but the largest players pull ahead.
+- By segment, PHA is the most concentrated, close to a duopoly of CJ CheilJedang (11.4%) and Kaneka (9.5%).
+
+#### Entry: a wave of short-lived entrants
+
+- 55-68% of the active applicants each year are entrants, and 75-87% of each year's entrants file nothing
+  more in the sector within 3 years, in and outside China: most entrants are one-shot players.
+- All applicants: a jump in 2016, the year of the CPC break and of the Chinese wave, partly a measurement
+  effect. Outside China entry is flat until 2018, then rises from 2019 to 757-852 entrants a year in
+  2019-2021.
+- Applicants that entered from 2015 hold 66.8% of the 2022 families (52.9% outside China).
+
+#### Top applicants and emerging players
+
+- Outside China, J&J is 7th among the applicants of 2016-2022. 13 of the top 15 are scored in Step 3; KRICT and Lotte Chemical are not, as they file only at home
+  (no international family).
+- Emerging players: Wanhua Chemical leads (81 families in 2020-2022); then LX Hausys, SK TBMGeostone,
+  Nan Ya Plastics, Chang Chun and TBM. In `medical_resorbable`: Ultra V, 206 Ortho, Axogen, Bone
+  Solutions, eFemoral, Dermeco.
+
+#### Subfields: packaging and natural polymers up, medical down
+
+- CPC groups outside China: cellulose compositions (C08L1) +27.3%/yr, starch (C08L3) +25.7%, unspecified
+  polymers (C08L101) +22.1%, extrusion (B29C48) +19.7%, packaging materials (B65D65) +17.0%;
+  every medical group declines (A61L31 −11.6%, A61F2 −12.5%). In China, polyolefin compositions (C08L23)
+  −19.9%.
+- Topics confirm it with a method that does not depend on how offices assign CPC codes. Fastest outside
+  China: biodegradable polyester resin compositions (T02, +29.7%; LG Chem, SKC, Mitsubishi Chemical),
+  food packaging bags (T07, +21.9%), cellulose and plant fibre composites (T11, +19.8%), PHA by
+  fermentation (T19, +17.8%; Kaneka, CJ), copolyesters and PBAT (T01, +15.9%; LG Chem first).
+  Declining: bone scaffolds (T18, −11.9%), resorbable implants (T10, −7.9%), drug nanoparticles (T17,
+  −6.9%), 3D printing filaments (T20, −16.3% overall).
+- In China the growth is upstream: lactide (T27, +24.9%), FDCA (T28, +19.6%), PHA (+20.2%).
+- **J&J leads the resorbable implants topic (T10)** outside China with 41.7 families, three times
+  Becton Dickinson, in a topic that shrinks by 7.9% a year.
+
+### Rerun without degradable metals (PROD, 5 Dec 2026)
+
+> **Superseded.** Query v6 without the metals; topic numbers of 5 Dec, before the freeze. Kept as the
+> record of what the metals changed: the deck uses the final run (query v7) above.
+
+`03_landscape.py step2` on the data of PR #14, which dropped 731 metal-implant families (695 of
+them medical resorbable). The concentration, entry and top-applicant tables barely move: the metals
+were 1.1% of the sector. What changes is the medical segment:
+
+- **Every medical CPC group declines outside China, faster than before**: within the segment, A61L31
+  -14.9% a year, A61F2 -13.7%, A61B17 -12.1%, A61L27 -7.8%; only 3D-printed products (B33Y80) grow.
+- **Emerging medical players**: Ultra V (KR), 206 Ortho (US), Axogen (US) and Bone Solutions (US),
+  all small (3 to 7 families in 2020-2022). University of Science and Technology Beijing is still
+  listed, with 4 families left after its magnesium alloys went.
+- **PHA remains the most concentrated segment**: HHI 92 (288 outside China), the four largest hold
+  14.0% of its families (27.7% outside China).
+
+**Topics, rerun the same day** (D'Ettorre; `01_extract.py text`, then `03_landscape.py topics`,
+embeddings recomputed): 40,576 families 2016-2025 with an English abstract, k = 30. Without the metal
+families KMeans numbers the topics differently, so they were renamed from their terms and typical
+titles (`topics.names` in `sector.yaml`); the T numbers above, from 28 Nov, no longer match. The
+metal-alloy topic is gone; stents now form a topic of their own. Trends 2016-2022, % a year, outside
+China:
+
+- **Fastest**: biodegradable polyester resin compositions (T02, +29.6; LG Chem, SKC, CJ), thermoplastic
+  starch (T23, +22.4), degradable plastics and films (T01, +22.0), cellulose and plant fibre composites
+  (T10, +21.1; Eastman, Daicel), food packaging bags (T08, +19.6), **PHA by fermentation (T20, +19.4;
+  Kaneka, CJ CheilJedang)**, mulch films (T29, +16.2).
+- **Medical, all declining**: drug-eluting and resorbable stents (T28, -21.1; Boston Scientific),
+  bone scaffolds (T18, -11.6), drug nanoparticles (T19, -7.4), **resorbable implants and sutures (T14,
+  -5.3; J&J first outside China with 41.2 families, then Gunze and BD)**, drug microspheres (T16, -4.8).
+- The topics confirm the segment figures with a method that does not depend on CPC codes: PHA grows
+  about 19% a year outside China while every medical topic shrinks.

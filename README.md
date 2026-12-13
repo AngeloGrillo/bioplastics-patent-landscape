@@ -24,12 +24,35 @@ We answer with patent data from PATSTAT, queried on the EPO Technology Intellige
 
 ## How to run
 
-The pipeline runs **on TIP** (`epo.tipdata.patstat` is only available there).
+The pipeline runs **on TIP** (`epo.tipdata.patstat` is only available there). Each team member runs it
+on their own TIP account, which keeps its own `data/` and `outputs/`.
+
+**Data.** PATSTAT Global on TIP, `env: PROD`. Edition: _to be read on TIP_ (see the snippet below). The
+final numbers come from the run of 9 Dec 2026 (query v7), repeated on a second account on 10 Dec 2026
+with identical results. The edition changed once during the project (between 27 Oct and 8 Nov 2026,
+[`docs/sector_query.md`](docs/sector_query.md)).
+
+**Getting the code onto TIP.** From a local clone, pack the branch to run (the SQL in `queries/` is left
+out because `01_extract.py` writes it again from the config), upload the zip to the TIP home folder, and
+unpack it there:
 
 ```bash
-git clone <this repository URL>
-cd team-31-bioplastics
-pip install -r requirements.txt
+git archive --format=zip --prefix=team-31-bioplastics/ -o ../team-31-bioplastics.zip main -- . ':(exclude)queries'
+```
+
+```bash
+cd ~ && unzip -o team-31-bioplastics.zip && cd team-31-bioplastics
+```
+
+**Packages.** TIP resets the packages installed with `pip` at every new session: run
+`pip install -r requirements.txt` again each time you open TIP (pandas, numpy and the PATSTAT client are
+preinstalled; `sentence-transformers` and `openai` are not).
+
+**The steps,** in order. Steps 3-6 do not need Steps 1-2: after `01_extract.py` and `02_clean.py`
+they run on their own, each after the one before.
+
+```bash
+pip install -r requirements.txt  # at every new TIP session
 python src/01_extract.py        # Step 0: sector families, then their tables (both on TIP)
 python src/01_extract.py text   # Step 0: English titles and abstracts, for NLP (optional)
 python src/01b_validate_query.py sample    # Step 0: families to label by hand (precision)
@@ -39,12 +62,32 @@ python src/01b_validate_query.py codes     # Step 0: text support of each core c
 python src/01b_validate_query.py terms     # Step 0: families each candidate keyword adds
 python src/02_clean.py          # families, applicants, classes, dates
 python src/02_clean.py names    # name harmonisation scored on the course gold standard, variants to check
-python src/03_landscape.py      # Steps 1-2: landscape and competition
-python src/04_present_score.py  # Step 3: present score (y-axis)
+python src/03_landscape.py      # Steps 1-2: landscape, competition and topics (= step1, step2, topics)
+python src/03_landscape.py step1   # Step 1 only: landscape and segment growth
+python src/03_landscape.py step2   # Step 2 only: concentration, top and emerging applicants
+python src/03_landscape.py topics  # Step 2 topics, assigned to the frozen centres in config/topic_centres_prod.npz
+python src/03_landscape.py topics freeze   # recompute and overwrite the frozen centres (only on purpose)
+python src/04_present_score.py  # Step 3: present score (y-axis), LLM filter included
+python src/04_present_score.py checks   # Step 3: robustness checks (docs/step3_present_score.md)
+python src/05b_science.py       # Step 4: closeness to science (optional: weight 0 in the score)
 python src/05_future_score.py   # Step 4: future score (x-axis), our algorithm
 python src/06_quadrant.py       # Step 5: Magic Quadrant
 python src/07_recommend.py      # Step 6: core competences and fit with the client, for the recommendation
 pytest                          # unit tests for the indicators (also run locally)
+```
+
+**PATSTAT edition.** To record it, print the latest publication date in the database on TIP (the
+edition's cut-off) and write it in the Data line above:
+
+```bash
+python -c "
+import sys; sys.path.insert(0, 'src')
+from sqlalchemy import func
+from epo.tipdata.patstat.database.models import TLS201_APPLN as A
+from config import load_config, patstat_session
+with patstat_session(load_config()) as (patstat, db):   # 9999-12-31 marks 'not published'
+    print(patstat.df(db.query(func.max(A.earliest_publn_date)).filter(A.earliest_publn_date < '9999-01-01')))
+"
 ```
 
 The sector (CPC codes, keywords, time window, TEST/PROD) is defined in
@@ -60,10 +103,16 @@ Develop on `env: TEST`; switch to `env: PROD` only for the final numbers (PROD s
 team-31-bioplastics/
 ├── README.md
 ├── requirements.txt        pinned versions (from TIP)
-├── config/sector.yaml      sector definition and counting rules
-├── docs/sector_query.md    rationale and sources of the sector query
-├── queries/                SQL actually run on TIP (committed instead of the data)
-├── validation/             hand-labelled sample and recall checks (committed)
+├── config/
+│   ├── sector.yaml         sector definition, counting rules, weights of the scores
+│   └── topic_centres_prod.npz  frozen Step 2 topic centres (final run, 9 Dec 2026)
+├── docs/                   one file per step: method, final results first, earlier runs in a History section
+│   ├── sector_query.md     Step 0: rationale, sources and validation of the sector query
+│   ├── labelling_guide.md  Step 0: how the precision sample was labelled
+│   ├── data_tables.md      Step 0: what each extracted and cleaned table holds
+│   ├── step1_landscape.md ... step6_recommendation.md, step2_pest.md
+├── queries/                SQL actually run on TIP (query v7, committed instead of the data)
+├── validation/             hand-labelled samples, recall checks, LLM labels and prompt (committed)
 ├── src/
 │   ├── config.py           loads sector.yaml, opens the PATSTAT session
 │   ├── indicators.py       pure indicator functions, unit-tested
@@ -72,18 +121,33 @@ team-31-bioplastics/
 │   ├── 02_clean.py         families, applicants, dates
 │   ├── 03_landscape.py     Steps 1-2
 │   ├── 04_present_score.py Step 3, y-axis
-│   ├── 05_future_score.py  our algorithm, x-axis
+│   ├── 05_future_score.py  Step 4, our algorithm, x-axis
+│   ├── 05b_science.py      Step 4, closeness to science (reported, weight 0)
 │   ├── 06_quadrant.py      Step 5, the Magic Quadrant
 │   └── 07_recommend.py     Step 6, evidence for the recommendation
-├── notebooks/              exploration only
-├── tests/                  unit tests for indicators
+├── notebooks/              Step 1 exploration; Step 3 LLM check and its robustness test
+├── tests/                  unit tests (run locally and on TIP)
 ├── data/                   PATSTAT extracts (git-ignored)
 └── outputs/                figures/ and tables/ (git-ignored, regenerated by src/)
 ```
 
 ## Results
 
-_To be completed: one line per client question, with a pointer to the deck slide._
+Final run on query v7 (PROD, 9 Dec 2026): 72,415 families extracted, 59,440 after cleaning; scores on
+2016-2022 for 22 firms and J&J. Full answers in [`docs/step6_recommendation.md`](docs/step6_recommendation.md).
+
+1. **How is the sector doing?** It grows 4.3% a year since 2016. China, two thirds of the families, is
+   nearly flat (+1.7%); the rest of the world grows 11.3% a year
+   ([Step 1](docs/step1_landscape.md)).
+2. **Which segments grow, which fade?** Bio-packaging (+36.0% a year, driven by China), bio-sourced
+   monomers, natural polymers and PHA grow; PLA is mature (+2.9%); medical resorbables, J&J's one
+   specialisation, shrink (-6.3%) ([Steps 1-2](docs/step2_competition.md)).
+3. **Who to buy or partner with?** Teknor Apex, owner of Danimer Scientific's PHA business since 2025:
+   a Leader in all 1,000 bootstrap replicates, specialised in PHA (RTA 9.4), where J&J has no advantage
+   and its competitor BD already moved. Recommendation: a partnership for medical-grade PHA with an option
+   to acquire; CJ CheilJedang and Kaneka as second sources ([Steps 3-6](docs/step6_recommendation.md)).
+
+_Deck slides: to add once the deck is final._
 
 ## Submission
 
@@ -92,4 +156,29 @@ Deck `Team31_Bioplastics_deck.pdf`, pitch `Team31_Bioplastics_pitch.mp4`, and th
 
 ## Contribution and use of generative AI
 
-_To be completed: who did what, and how generative AI was used (required on the deck as well)._
+**Who did what.** _Each member writes their own line._
+
+| Member | Contribution |
+|---|---|
+| Most Marufatul Jannat Mim | _to be written_ |
+| Angelo Grillo (spokesperson) | _to be written_ |
+| Davide D'Ettorre | _to be written_ |
+| Saba Zare Maivan | _to be written_ |
+| Alper Karayaz | _to be written_ |
+
+**Generative AI in the work.**
+- **Claude (Anthropic), through Claude Code**, wrote much of the code and the first drafts of the docs.
+  From 20 Nov 2026 the team decided that Claude builds Steps 3-6 and that the members validate each step:
+  each step went through pull requests reviewed by other members, and the final run was repeated on a
+  second member's TIP account. Commits by Claude are marked (author Claude, or a `Co-Authored-By: Claude`
+  line).
+- **Step 0 labels.** The precision sample was labelled by Claude and checked by members; on some
+  families members heard Claude's view before deciding, so that agreement is not independent
+  ([`docs/sector_query.md`](docs/sector_query.md), [`docs/labelling_guide.md`](docs/labelling_guide.md)).
+- **Step 3 LLM filter.** GPT-4.1-mini (OpenAI API) labelled whether each family of the scored firms is a
+  bioplastic, with the professor's permission to send the abstracts (2 Dec 2026). Temperature 0, seed 31,
+  every answer cached; tested by rewording the prompt and against 154 blind human labels
+  ([`docs/step3_present_score.md`](docs/step3_present_score.md)).
+- **Not generative:** Sentence-BERT encoders for the Step 2 topics and the closeness to science.
+
+The same statement goes on the deck.

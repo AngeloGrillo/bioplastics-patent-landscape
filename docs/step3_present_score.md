@@ -68,90 +68,18 @@ cohort. The price is that younger cohorts rest on fewer citations and are noisie
 3. The sensitivity line: the worst Spearman and the worst top-10 overlap.
 4. The rank intervals: which firms are clearly ahead, and where the order stops meaning anything.
 
-## First run, PROD, 20 Nov 2026, and what changed after it
+## Final run, query v7 (PROD, 9 Dec 2026)
 
-50 firms plus J&J. Kaneka first (0.88), then Zhejiang University, BASF, CJ CheilJedang, Sichuan
-University; J&J at 0.84 would rank second. The ranking held when an area was dropped or doubled
-(Spearman 0.93 at worst, 7 of the top 10 kept). Three problems, fixed:
+The ranking Steps 4-6 and the deck use: query v7, the LLM filter with the majority labels of the
+robustness test, EP-only families counted as international in the selection. How it was reached: the
+reviews, the checks of 2 Dec and the LLM tests of 9 Dec below; the earlier runs are in the History at
+the end.
 
-- **38 of the 50 were Chinese, 37 universities**, and no medical-resorbable player was in. The 50
-  largest are still in, but now the 5 largest of each segment join them (`segment_top`), so medical,
-  PHA and packaging have their own players; `selected_by` says why each firm is there.
-- **Chinese influence was inflated.** Chinese universities had influence 1.4-2.0 with globalisation
-  close to 1: Chinese examiners cite mostly Chinese patents. Families first filed in China now form
-  their own citation cohort (`cohort_offices: [CN]`), so they are compared with each other.
-- **3M was not grouped** ("3M INNOVATIVE PROPERTIES COMPANY ..." stood alone): `applicant_groups`
-  now has 3M. Rerun `02_clean.py` for it.
-
-Low grant rates flag mass filers: Shandong University of Technology (215 families, 3% granted),
-Heilongjiang Xinda (8%), Chengdu New Keli (14%). The score already puts them at the bottom.
-
-## Second run, PROD, 20 Nov 2026
-
-57 firms: the 50 largest plus 7 segment leaders (Eastman, Huhtamaki, Ecovance, Daicel, DNP, Gunze,
-Kyungpook). Kaneka first (0.85), then CJ CheilJedang, BASF, Zhejiang University, Nestle; J&J 0.81.
-Spearman 0.90 at worst, 6 of the top 10 kept. Still 40 of 57 Chinese and 37 universities, and the
-medical-resorbable leaders were Chinese universities too: the citation cohort changed little, because
-Chinese universities are more cited than the rest of the Chinese cohort (many small firms and
-individuals nobody cites).
-
-**Change: firms are selected by international families.** A family filed at one office only
-protects the invention in one country: it cannot protect the client in its markets, and an acquirer
-does not buy a portfolio it cannot use. International families are the usual quality-adjusted count
-(OECD triadic families; de Rassenfosse et al., 2013). The four areas and the score are unchanged; only
-who enters the comparison changes. To say in the deck: Chinese players that file abroad stay; those
-that file only at home leave the selection, by choice and not by the data.
-
-## Third run, PROD, 20 Nov 2026
-
-33 firms: only 22 have 20 or more international families, plus 11 segment leaders. 30 firms, CNRS
-and two of unknown type; 10 Japanese, 7 American, 4 Korean, 3 Chinese. The pure players and the
-client's field are in: Danimer (2nd), Tepha (6th), Novamont, Bio-on, Furanix (Avantium), Medtronic,
-Gunze. Nestle first (0.78); J&J at 0.70 would rank 4th. Spearman 0.86 at worst, 7 of the top 10 kept.
-No university reaches 20 international families: partners among universities come from Step 4 or
-from the segment tables, not from this list.
-
-Name fixes found in this run (rerun `02_clean.py`):
-
-- **Accents.** `clean_name` turned "SOCIÉTÉ DES PRODUITS NESTLÉ" into "SOCI T DES PRODUITS NESTL":
-  accented letters were dropped as non-letters. Accents are now removed and the letters kept; this
-  changes every accented name, not only Nestle.
-- **Nestle** was listed twice (the firm and its IP holding): grouped with Nestec.
-- **Fujifilm and Fuji Xerox** are one owner since 2019: grouped.
-- **LG and LG Chem** were two lines. The PATSTAT names under "LG" are LG Chem in Japanese
-  ("LG化学株式会社", "株式会社LG化学"): the Japanese characters are dropped and a bare "LG" is left.
-  `applicant_aliases` now maps the exact name LG to LG CHEM (LG Electronics and LG Display stay apart).
-
-## Fourth run, PROD, 20 Nov 2026 (accents fixed, Nestle and Fujifilm grouped)
-
-31 firms (21 largest plus 10 segment leaders); 42,270 applicants after harmonisation (42,567 before
-the accent fix); J&J on 260 families. Nestle first (0.81), Danimer, BASF, P&G, Tepha; J&J 0.70.
-Spearman 0.84 at worst, 7 of the top 10 kept. LG Chem was still split: fixed after this run.
-
-## Fifth run, PROD, 20 Nov 2026: the results for validation
-
-LG Chem merged: its families did not change (188, 78 international), because the Japanese name sat on
-the JP filings of families LG Chem already owned. "LG", 6th in the fourth run, was a phantom firm.
-
-30 firms: the 20 largest by international families plus 10 segment leaders; 9 Japanese, 7 American,
-3 Korean, 3 Chinese, 2 Italian, 2 French. Spearman 0.83 at worst, 6 of the top 10 kept.
-
-| Rank | Firm | Country | Families (intl) | Score | Why it is strong |
-|---|---|---|---|---|---|
-| 1 | Nestle | CH | 49 (49) | 0.81 | 8 offices per family, 89% granted |
-| 2 | Danimer Scientific | US | 36 (32) | 0.72 | PHA pure player, 7 offices per family |
-| 3 | BASF | DE | 55 (46) | 0.69 | most cited of the large firms (2.27) |
-| 4 | Procter & Gamble | US | 31 (26) | 0.68 | influence 4.00 |
-| 5 | Tepha | US | 18 (17) | 0.68 | resorbable PHA for medicine: influence 4.26, all granted |
-| 6 | CJ CheilJedang | KR | 63 (43) | 0.60 | PHA |
-| 6 | Sumitomo Chemical | JP | 40 (38) | 0.60 | |
-| 8 | Kaneka | JP | 142 (94) | 0.58 | largest international portfolio |
-| 8 | Kuraray | JP | 30 (23) | 0.58 | |
-| 10 | Ecovance, Ticona, Huhtamaki | KR, US, NL | | 0.57 | |
-| - | Johnson & Johnson (benchmark) | US | 60 (42) | 0.71 | would rank 2nd |
-
-In the medical-resorbable segment, the client's own field: Tepha 5th, Medtronic 19th, Biotyx 22nd,
-Gunze 28th, Lifetech 29th.
+150 families of the scored firms left out, 3M out of the quadrant, 22 firms (Evonik enters by the EP-only
+rule: 23 families, 61% bioplastics under the majority labels, flagged; stable under the three prompts).
+Nestlé 0.80, Teknor Apex 0.78, SKC 0.69, BD 0.65, Kaneka 0.64, CJ CheilJedang 0.62, BASF 0.56; Evonik
+15th (0.41); J&J 0.61. The robustness test rerun with Evonik: kappa 0.90 and 0.88, 43 families change,
+same verdict changes (3M, BASF, Nestlé). Ranking robust to the weights: Spearman 0.79 at worst.
 
 ## Review, 21 Nov 2026 (Alper): owners, ties, rank intervals
 
@@ -224,30 +152,6 @@ June 2025). Danimer runs on under its own name as part of Teknor Apex. By the ru
 families now count as `TEKNOR APEX` (with Meredian and any Teknor Apex families). For Step 6: the
 second-strongest portfolio of the sector changed hands out of bankruptcy at a low price, and it can
 no longer be bought on its own.
-
-## Final run, PROD, 26 Nov 2026: the numbers Steps 5 and 6 start from
-
-With the owners of Alper's and Saba's reviews. 42,256 applicants after harmonisation; J&J on 260
-families. 30 firms: 21 largest by international families plus 9 segment leaders; 9 Japanese,
-7 American, 3 Korean, 3 Chinese.
-
-| Rank | Firm | Score | 90% rank interval | Top 5 in |
-|---|---|---|---|---|
-| 1 | Nestle | 0.80 | 1-5 | 97% |
-| 2 | BASF | 0.71 | 1-10 | 73% |
-| 2 | Teknor Apex (Danimer) | 0.71 | 1-8 | 80% |
-| 4 | Procter & Gamble | 0.70 | 1-9 | 73% |
-| 5 | Becton Dickinson (Tepha, Bard) | 0.70 | 2-7 | 83% |
-| 6 | SKC (Ecovance) | 0.65 | 2-11 | 42% |
-| 7 | CJ CheilJedang | 0.60 | 2-15 | 22% |
-| 8 | Sumitomo Chemical | 0.59 | 4-15 | 10% |
-| 9 | Kaneka, Kuraray | 0.57 | 6-15, 6-20 | 3%, 4% |
-| - | Johnson & Johnson (benchmark) | 0.71 | | would share 2nd |
-
-Teknor Apex has the same families as Danimer (36): Teknor Apex had none of its own in the window.
-Medtronic, with Sofradim, is 18th (19 families). Weights: Spearman 0.84 at worst, 6 of the top 10
-kept. To say in the deck: five firms are ahead (Nestle, BASF, Teknor Apex, P&G, BD), each in the top 5
-in 73-97% of the replicates, and the order among them cannot be told apart.
 
 ## Checks, 2 Dec 2026: how to run them and the rules set before the run
 
@@ -388,12 +292,7 @@ one is shown as a check.
 Steps 3-5 are rerun. Under the majority 3M stays out (49%), BASF becomes ok (74%), Nestlé flagged (69%).
 In the deck, 3M, BASF and Nestlé are marked as firms whose verdict depends on the wording of the prompt.
 
-**Final Step 3 ranking** (PROD, query v7, majority labels, EP-only families international, 9 Dec 2026):
-150 families of the scored firms left out, 3M out of the quadrant, 22 firms (Evonik enters by the EP-only
-rule: 23 families, 61% bioplastics under the majority labels, flagged; stable under the three prompts).
-Nestlé 0.80, Teknor Apex 0.78, SKC 0.69, BD 0.65, Kaneka 0.64, CJ CheilJedang 0.62, BASF 0.56; Evonik
-15th (0.41); J&J 0.61. The robustness test rerun with Evonik: kappa 0.90 and 0.88, 43 families change,
-same verdict changes (3M, BASF, Nestlé). Ranking robust to the weights: Spearman 0.79 at worst.
+The rerun gives the final ranking: section "Final run, query v7" above.
 
 **Blind labels: results** (9 Dec 2026). Grillo labelled the 154 families of the sheet by hand, with the
 guide and the five extra rules, without the firm's name or the LLM's answer, and marked the borderline
@@ -438,3 +337,116 @@ labels were already filled. Kappa from `validation/llm/step3_kappa.py`:
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
   (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window (see "Influence
   departs from the slide on purpose" above).
+
+## History: earlier runs
+
+Earlier runs, kept as the record of how the method and the numbers got here. Their numbers are superseded by the final run on query v7 above; firm and topic names may differ.
+
+### First run, PROD, 20 Nov 2026, and what changed after it
+
+50 firms plus J&J. Kaneka first (0.88), then Zhejiang University, BASF, CJ CheilJedang, Sichuan
+University; J&J at 0.84 would rank second. The ranking held when an area was dropped or doubled
+(Spearman 0.93 at worst, 7 of the top 10 kept). Three problems, fixed:
+
+- **38 of the 50 were Chinese, 37 universities**, and no medical-resorbable player was in. The 50
+  largest are still in, but now the 5 largest of each segment join them (`segment_top`), so medical,
+  PHA and packaging have their own players; `selected_by` says why each firm is there.
+- **Chinese influence was inflated.** Chinese universities had influence 1.4-2.0 with globalisation
+  close to 1: Chinese examiners cite mostly Chinese patents. Families first filed in China now form
+  their own citation cohort (`cohort_offices: [CN]`), so they are compared with each other.
+- **3M was not grouped** ("3M INNOVATIVE PROPERTIES COMPANY ..." stood alone): `applicant_groups`
+  now has 3M. Rerun `02_clean.py` for it.
+
+Low grant rates flag mass filers: Shandong University of Technology (215 families, 3% granted),
+Heilongjiang Xinda (8%), Chengdu New Keli (14%). The score already puts them at the bottom.
+
+### Second run, PROD, 20 Nov 2026
+
+57 firms: the 50 largest plus 7 segment leaders (Eastman, Huhtamaki, Ecovance, Daicel, DNP, Gunze,
+Kyungpook). Kaneka first (0.85), then CJ CheilJedang, BASF, Zhejiang University, Nestle; J&J 0.81.
+Spearman 0.90 at worst, 6 of the top 10 kept. Still 40 of 57 Chinese and 37 universities, and the
+medical-resorbable leaders were Chinese universities too: the citation cohort changed little, because
+Chinese universities are more cited than the rest of the Chinese cohort (many small firms and
+individuals nobody cites).
+
+**Change: firms are selected by international families.** A family filed at one office only
+protects the invention in one country: it cannot protect the client in its markets, and an acquirer
+does not buy a portfolio it cannot use. International families are the usual quality-adjusted count
+(OECD triadic families; de Rassenfosse et al., 2013). The four areas and the score are unchanged; only
+who enters the comparison changes. To say in the deck: Chinese players that file abroad stay; those
+that file only at home leave the selection, by choice and not by the data.
+
+### Third run, PROD, 20 Nov 2026
+
+33 firms: only 22 have 20 or more international families, plus 11 segment leaders. 30 firms, CNRS
+and two of unknown type; 10 Japanese, 7 American, 4 Korean, 3 Chinese. The pure players and the
+client's field are in: Danimer (2nd), Tepha (6th), Novamont, Bio-on, Furanix (Avantium), Medtronic,
+Gunze. Nestle first (0.78); J&J at 0.70 would rank 4th. Spearman 0.86 at worst, 7 of the top 10 kept.
+No university reaches 20 international families: partners among universities come from Step 4 or
+from the segment tables, not from this list.
+
+Name fixes found in this run (rerun `02_clean.py`):
+
+- **Accents.** `clean_name` turned "SOCIÉTÉ DES PRODUITS NESTLÉ" into "SOCI T DES PRODUITS NESTL":
+  accented letters were dropped as non-letters. Accents are now removed and the letters kept; this
+  changes every accented name, not only Nestle.
+- **Nestle** was listed twice (the firm and its IP holding): grouped with Nestec.
+- **Fujifilm and Fuji Xerox** are one owner since 2019: grouped.
+- **LG and LG Chem** were two lines. The PATSTAT names under "LG" are LG Chem in Japanese
+  ("LG化学株式会社", "株式会社LG化学"): the Japanese characters are dropped and a bare "LG" is left.
+  `applicant_aliases` now maps the exact name LG to LG CHEM (LG Electronics and LG Display stay apart).
+
+### Fourth run, PROD, 20 Nov 2026 (accents fixed, Nestle and Fujifilm grouped)
+
+31 firms (21 largest plus 10 segment leaders); 42,270 applicants after harmonisation (42,567 before
+the accent fix); J&J on 260 families. Nestle first (0.81), Danimer, BASF, P&G, Tepha; J&J 0.70.
+Spearman 0.84 at worst, 7 of the top 10 kept. LG Chem was still split: fixed after this run.
+
+### Fifth run, PROD, 20 Nov 2026: the results for validation
+
+LG Chem merged: its families did not change (188, 78 international), because the Japanese name sat on
+the JP filings of families LG Chem already owned. "LG", 6th in the fourth run, was a phantom firm.
+
+30 firms: the 20 largest by international families plus 10 segment leaders; 9 Japanese, 7 American,
+3 Korean, 3 Chinese, 2 Italian, 2 French. Spearman 0.83 at worst, 6 of the top 10 kept.
+
+| Rank | Firm | Country | Families (intl) | Score | Why it is strong |
+|---|---|---|---|---|---|
+| 1 | Nestle | CH | 49 (49) | 0.81 | 8 offices per family, 89% granted |
+| 2 | Danimer Scientific | US | 36 (32) | 0.72 | PHA pure player, 7 offices per family |
+| 3 | BASF | DE | 55 (46) | 0.69 | most cited of the large firms (2.27) |
+| 4 | Procter & Gamble | US | 31 (26) | 0.68 | influence 4.00 |
+| 5 | Tepha | US | 18 (17) | 0.68 | resorbable PHA for medicine: influence 4.26, all granted |
+| 6 | CJ CheilJedang | KR | 63 (43) | 0.60 | PHA |
+| 6 | Sumitomo Chemical | JP | 40 (38) | 0.60 | |
+| 8 | Kaneka | JP | 142 (94) | 0.58 | largest international portfolio |
+| 8 | Kuraray | JP | 30 (23) | 0.58 | |
+| 10 | Ecovance, Ticona, Huhtamaki | KR, US, NL | | 0.57 | |
+| - | Johnson & Johnson (benchmark) | US | 60 (42) | 0.71 | would rank 2nd |
+
+In the medical-resorbable segment, the client's own field: Tepha 5th, Medtronic 19th, Biotyx 22nd,
+Gunze 28th, Lifetech 29th.
+
+### Run of 26 Nov 2026 (query v6): the first numbers of Steps 5 and 6
+
+With the owners of Alper's and Saba's reviews. 42,256 applicants after harmonisation; J&J on 260
+families. 30 firms: 21 largest by international families plus 9 segment leaders; 9 Japanese,
+7 American, 3 Korean, 3 Chinese.
+
+| Rank | Firm | Score | 90% rank interval | Top 5 in |
+|---|---|---|---|---|
+| 1 | Nestle | 0.80 | 1-5 | 97% |
+| 2 | BASF | 0.71 | 1-10 | 73% |
+| 2 | Teknor Apex (Danimer) | 0.71 | 1-8 | 80% |
+| 4 | Procter & Gamble | 0.70 | 1-9 | 73% |
+| 5 | Becton Dickinson (Tepha, Bard) | 0.70 | 2-7 | 83% |
+| 6 | SKC (Ecovance) | 0.65 | 2-11 | 42% |
+| 7 | CJ CheilJedang | 0.60 | 2-15 | 22% |
+| 8 | Sumitomo Chemical | 0.59 | 4-15 | 10% |
+| 9 | Kaneka, Kuraray | 0.57 | 6-15, 6-20 | 3%, 4% |
+| - | Johnson & Johnson (benchmark) | 0.71 | | would share 2nd |
+
+Teknor Apex has the same families as Danimer (36): Teknor Apex had none of its own in the window.
+Medtronic, with Sofradim, is 18th (19 families). Weights: Spearman 0.84 at worst, 6 of the top 10
+kept. To say in the deck: five firms are ahead (Nestle, BASF, Teknor Apex, P&G, BD), each in the top 5
+in 73-97% of the replicates, and the order among them cannot be told apart.
