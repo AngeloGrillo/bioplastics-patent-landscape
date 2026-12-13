@@ -78,9 +78,9 @@ Why partner and not acquire outright (Teece, 1986):
      +19.1% outside China; the PHA topic +18.5% outside China (Step 2).
    - All of Teknor Apex's families sit in segments where J&J has no advantage (complementarity 100%),
      and J&J has none in PHA.
-   - It brings PHA, not medical PHA: it has no families in medical resorbables, and the other
-     PHA specialists have no advantage there either (CJ CheilJedang and L'Oréal no families, Kaneka
-     RTA 0.1); BD is strong in both. Turning its PHA into a grade cleared for implants is J&J's part
+   - It brings PHA, not medical PHA: it has no families in medical resorbables, and no other PHA
+     specialist has an advantage there except BD, J&J's competitor (CJ CheilJedang, Bio-on and
+     L'Oréal no families, Kaneka RTA 0.1). Turning its PHA into a grade cleared for implants is J&J's part
      (clinical, regulatory), hence co-development and not a supply contract alone (risk 1).
    - BD has PHA through Tepha. Without its own access to PHA, J&J's leadership in resorbables rests on
      older materials (PLA, PGA, PDO) in a shrinking segment.
