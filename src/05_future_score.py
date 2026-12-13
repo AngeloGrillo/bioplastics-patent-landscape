@@ -344,10 +344,27 @@ def spearman(x, y):
 
 
 def hit_rate(pred, real, share):
-    """Share of the real top `share` found in the predicted top `share`."""
+    """Expected top-`share` overlap under uniform, independent cutoff tie-breaking.
+
+    If a cutoff score is tied across more firms than there are remaining top-k
+    slots, each tied firm receives its inclusion probability. The resulting
+    expected overlap / k is independent of row order, and agrees with the
+    standard exact top-k hit rate when neither cutoff has ties.
+    """
     ok = pred.notna() & real.notna()
-    k = max(1, int(round(share * ok.sum())))
-    return len(set(pred[ok].nlargest(k).index) & set(real[ok].nlargest(k).index)) / k
+    pred, real = pred[ok], real[ok]
+    if pred.empty:
+        return 0.0
+    k = min(len(pred), max(1, int(round(share * len(pred)))))
+
+    def inclusion_probs(values):
+        cutoff = values.nlargest(k).iloc[-1]
+        above = values.gt(cutoff)
+        tied = values.eq(cutoff)
+        fraction = (k - int(above.sum())) / int(tied.sum())
+        return above.astype(float) + tied.astype(float) * fraction
+
+    return float((inclusion_probs(pred) * inclusion_probs(real)).sum() / k)
 
 
 def learned_weights(pct, outcome):
