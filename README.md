@@ -106,6 +106,8 @@ Develop on `env: TEST`; switch to `env: PROD` only for the final numbers (PROD s
 team-31-bioplastics/
 ├── README.md
 ├── requirements.txt        pinned versions (from TIP)
+├── deck/
+│   └── Team31_Bioplastics_deck.pptx  the deck: 20 slides and a technical appendix of 29 (sections A-I)
 ├── config/
 │   ├── sector.yaml         sector definition, counting rules, weights of the scores
 │   └── topic_centres_prod.npz  frozen Step 2 topic centres (final run, 9 Dec 2026)
@@ -151,7 +153,8 @@ Final run on query v7 (PROD, 9 Dec 2026): 72,415 families extracted, 59,440 afte
    and its competitor BD already moved. Recommendation: a partnership for medical-grade PHA with an option
    to acquire; CJ CheilJedang and Kaneka as second sources ([Steps 3-6](docs/step6_recommendation.md)).
 
-_Deck slides: to add once the deck is final._
+The deck: [`deck/Team31_Bioplastics_deck.pptx`](deck/Team31_Bioplastics_deck.pptx) (20 slides, then a
+technical appendix of 29 slides, sections A-I, with the method, the checks and the references).
 
 ## Submission
 
