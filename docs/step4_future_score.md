@@ -57,7 +57,9 @@ what happened next.
   - momentum alone: trend extrapolation.
 - **Measures**:
   - Spearman correlation of each predictor with each outcome;
-  - hit rate: the share of the real top 20% found in the predicted top 20% (0.20 by chance).
+  - hit rate: the share of the real top 20% found in the predicted top 20% (0.20 by chance). When
+    several firms share the score at the cutoff, each gets its chance of entering the top 20%, so the
+    result does not depend on the order of the rows (PR #22, 13 Dec 2026).
 - **Learned variant**: non-negative weights fitted on T = 2013 only, then tested on 2015 and 2017,
   out of time. If it does not beat equal weights on the later years, equal weights stay: they cannot
   overfit.
@@ -90,11 +92,17 @@ T = 2013, 2015, 2017. Spearman, mean of the three T's:
 | Predictor | Outcome | Growth | Impact | Value | Grants | Family growth | Hit rate top 20% |
 |---|---|---|---|---|---|---|---|
 | Future score (equal weights) | 0.17 | **0.11** | 0.23 | 0.44 | 0.20 | 0.24 | 0.30 |
-| Past impact plus our signals | **0.19** | 0.07 | 0.34 | **0.52** | **0.24** | **0.31** | **0.35** |
+| Past impact plus our signals | **0.19** | 0.07 | 0.34 | **0.52** | **0.24** | **0.31** | **0.34** |
 | Learned weights (2015, 2017 only) | 0.07 | 0.03 | 0.20 | 0.35 | 0.16 | 0.24 | 0.26 |
 | Baseline: past impact | 0.16 | 0.00 | **0.37** | 0.46 | 0.22 | 0.29 | 0.30 |
 | Baseline: trend (momentum) | 0.10 | 0.09 | 0.05 | 0.19 | 0.13 | 0.17 | 0.15 |
 | Baseline: size | -0.05 | -0.13 | -0.04 | -0.12 | -0.04 | 0.11 | 0.24 |
+
+Hit rates with ties at the cutoff shared (13 Dec 2026, recomputed from
+`future_score_backtest_firms.csv`; Spearman uses mid-ranks and does not change). Only past impact plus
+our signals moves, 0.35 to 0.34, among the rows above. Global intent, a signal not shown here, moves
+from 0.31 to 0.23: 61 to 84 firms shared its cutoff each year. The sections below, earlier runs,
+keep the old rule.
 
 Gaps, 90% intervals from 1,000 firm resamples pooled over T (bold: the interval clears zero):
 
