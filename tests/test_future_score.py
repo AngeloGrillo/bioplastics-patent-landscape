@@ -165,6 +165,33 @@ def test_hit_rate_and_learned_weights():
     assert w["x"] == pytest.approx(1.0) and w["y"] == 0.0      # weights are never negative
 
 
+
+def test_hit_rate_invariant_to_order_for_predictor_cutoff_ties():
+    """Six tied predictions compete for two places: no arbitrary row-order selection."""
+    names = list("ABCDEFGHIJ")
+    pred = pd.Series([1.] * 6 + [0.] * 4, index=names)
+    real = pd.Series([1. if x in ("A", "F") else 0. for x in names], index=names)
+    # With uniform tie resolution, each of A and F has 2/6 inclusion probability.
+    expected = 1 / 3
+    assert fs.hit_rate(pred, real, 0.2) == pytest.approx(expected)
+    for order in (names[::-1], names[3:] + names[:3]):
+        assert fs.hit_rate(pred.loc[order], real.loc[order], 0.2) == pytest.approx(expected)
+
+
+def test_hit_rate_expected_overlap_when_both_top_k_cutoffs_are_tied():
+    pred = pd.Series([5., 4., 4., 0.], index=list("ABCD"))
+    real = pd.Series([5., 4., 4., 0.], index=list("ABCD"))
+    # A always makes both lists; B and C each enter each list with 0.5 probability.
+    # Expected intersection = 1 + .25 + .25 = 1.5, divided by k=2.
+    assert fs.hit_rate(pred, real, 0.5) == pytest.approx(0.75)
+
+
+def test_hit_rate_missing_values_do_not_change_top_share_denominator():
+    pred = pd.Series([2., 1., 0., np.nan, 3.], index=list("ABCDE"))
+    real = pd.Series([2., 0., 1., 5., np.nan], index=list("ABCDE"))
+    assert fs.hit_rate(pred, real, 0.34) == pytest.approx(1.0)
+
+
 def test_backtest_and_live_score_run_end_to_end(cfg):
     d = make_data()
     flags = {"novel": fs.novel_families(d["cpc"], d["families"]), "global": fs.global_families(d["offices"], d["families"])}
