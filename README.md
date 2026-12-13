@@ -97,6 +97,7 @@ The sector (CPC codes, keywords, time window, TEST/PROD) is defined in
 Why each code is there, and how the query is validated: [`docs/sector_query.md`](docs/sector_query.md).
 How to label the precision sample: [`docs/labelling_guide.md`](docs/labelling_guide.md).
 What each extracted and cleaned table holds, and the cleaning rules: [`docs/data_tables.md`](docs/data_tables.md).
+Full references of the works cited: [`docs/references.md`](docs/references.md).
 Develop on `env: TEST`; switch to `env: PROD` only for the final numbers (PROD since 27 Oct 2026).
 
 ## Structure
@@ -113,6 +114,7 @@ team-31-bioplastics/
 │   ├── labelling_guide.md  Step 0: how the precision sample was labelled
 │   ├── data_tables.md      Step 0: what each extracted and cleaned table holds
 │   ├── step1_landscape.md ... step6_recommendation.md, step2_pest.md
+│   ├── references.md       full references (APA) of every work cited in the docs and the code
 ├── queries/                SQL actually run on TIP (query v7, committed instead of the data)
 ├── validation/             hand-labelled samples, recall checks, LLM labels and prompt (committed)
 ├── src/

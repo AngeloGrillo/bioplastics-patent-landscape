@@ -452,6 +452,8 @@ Real PLA, PCL and polymer-implant texts name the polymer, so the keyword route k
 
 ## References
 
+The sector studies used for the query. All works cited in the repo: [`references.md`](references.md).
+
 - Borge, L., Wustmans, M., & Bröring, S. (2024). Assessing interdisciplinary research within an emerging
   technology network: A novel approach based on patents in the field of bioplastics. *IEEE Transactions on
   Engineering Management*, 71, 1452-1469. https://doi.org/10.1109/TEM.2022.3146199
@@ -462,7 +464,7 @@ Real PLA, PCL and polymer-implant texts name the polymer, so the keyword route k
 - Lee, C.-J., Ma, H. R., & Kim, Y.-T. (2024). Patent status of biodegradable polymers and identification of new
   application areas by IPC network analysis. *World Patent Information*, 78, 102298.
   https://doi.org/10.1016/j.wpi.2024.102298
-- Sarkar, & Bandyopadhyay (2025). Patenting trends in biodegradable implant: An analysis. *World Patent
+- Sarkar, M., & Bandyopadhyay, T. K. (2025). Patenting trends in biodegradable implant: An analysis. *World Patent
   Information*, 82, 102378. https://doi.org/10.1016/j.wpi.2025.102378 (medical segment; not read yet)
 
 **Human check of the labels, 15 Nov 2026.** Zare Maivan labelled 31 families of the precision sample
