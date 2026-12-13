@@ -2,7 +2,7 @@
 
     python src/05_future_score.py      # on TIP, after 02_clean.py and 04_present_score.py
 
-Grants and citations do not exist yet for recent filings, so the score reads six signals a firm
+Grants and citations do not exist yet for recent filings, so the score reads seven signals a firm
 shows at a year T, each from what was public at T: families with priority year up to T, citations
 from families up to T, filings at other offices up to T.
 
@@ -21,6 +21,9 @@ from families up to T, filings at other offices up to T.
     global_intent  share of families filed at WO or at a second office within a year of priority
                    (families T-3..T-1): the applicant pays abroad before any grant, a signal of the value
                    it expects (Putnam, 1996; Harhoff, Scherer & Vopel, 2003)
+    science        closeness to science (lecture 6, "Rule 3"): mean over recent families of their
+                   closeness to the bioplastics papers of the 5 years up to their priority year (cosine
+                   with the 5 nearest, `05b_science.py`); empty if that table was not built
 
 Each signal becomes a percentile among the firms scored; the score is their weighted mean (equal
 weights by default). Generality is left out: it needs forward citations, which recent families do
@@ -62,7 +65,7 @@ from indicators import relative_citations
 
 present = importlib.import_module("04_present_score")
 
-SIGNALS = ("momentum", "hot_fields", "novelty", "originality", "early_impact", "global_intent")
+SIGNALS = ("momentum", "hot_fields", "novelty", "originality", "early_impact", "global_intent", "science")
 BASELINES = ("size", "past_impact")       # momentum alone is the third baseline (trend)
 OUTCOMES = ("growth", "impact", "outcome", "value", "grants", "family_growth")
 
@@ -74,6 +77,9 @@ def load(cfg):
     data = present.load_processed(cfg, names=("families", "applicants", "cpc"))
     for name in ("forward_citations", "offices"):
         data[name] = pd.read_parquet(DATA_DIR / "raw" / f"{name}_{env}.parquet")
+    science = DATA_DIR / "processed" / f"science_{env}.parquet"       # from 05b_science.py, if built
+    if science.exists():
+        data["families"] = data["families"].merge(pd.read_parquet(science), on="docdb_family_id", how="left")
     return data
 
 
@@ -146,7 +152,7 @@ def fractional(rows, first, last):
 
 
 def signals_at(T, rows, families, cpc, flags, citations, cfg):
-    """The six signals of every applicant at T, from data up to T only. One row per applicant."""
+    """The seven signals of every applicant at T, from data up to T only. One row per applicant."""
     f = cfg["future_score"]
     r = f["recent_years"]
     recent, base = (T - r + 1, T), (T - 2 * r + 1, T - r)
@@ -165,6 +171,8 @@ def signals_at(T, rows, families, cpc, flags, citations, cfg):
                             cfg["present_score"].get("cohort_offices", ()))
     out["early_impact"] = window_mean(rows, early, T - w - 2, T - w)
     out["global_intent"] = window_mean(rows, flags["global"], T - 3, T - 1)
+    out["science"] = window_mean(rows, fam.set_index("docdb_family_id")["science"], *recent) \
+        if "science" in fam else np.nan
 
     # baselines and the sample rule, also from data up to T
     out["size"] = fractional(rows, T - 4, T).reindex(out.index).fillna(0)
@@ -225,8 +233,8 @@ def hot_family_values(rows, fam, cpc, recent, base, smooth=5):
 
 
 def family_values_at(T, rows, families, cpc, flags, citations, cfg):
-    """One row per (applicant, family up to T) with what the six signals average: year, share, novel,
-    originality, early (relative early citations), global, hot. `signals_of` on a firm's rows gives
+    """One row per (applicant, family up to T) with what the seven signals average: year, share, novel,
+    originality, early (relative early citations), global, science, hot. `signals_of` on a firm's rows gives
     the signals of `signals_at` (tested); resampling the rows gives the bootstrap of Step 5. Sector
     references (cohorts, group growth, each firm's entry year in a group) stay as computed on all data."""
     f = cfg["future_score"]
@@ -243,6 +251,8 @@ def family_values_at(T, rows, families, cpc, flags, citations, cfg):
                             cfg["present_score"].get("cohort_offices", ()))
     out["early"] = ids.map(early).to_numpy(dtype=float)
     out["global"] = ids.map(flags["global"]).to_numpy(dtype=float)
+    out["science"] = ids.map(fam.set_index("docdb_family_id")["science"]).to_numpy(dtype=float) \
+        if "science" in fam else np.nan
     hot = hot_family_values(rows, fam, cpc, recent, base)
     if len(hot):
         out = out.merge(hot.rename("hot").reset_index(), on=["applicant", "docdb_family_id"], how="left")
@@ -257,7 +267,7 @@ def _mean(v):
 
 
 def signals_of(s, T, cfg):
-    """The six signals (in SIGNALS order) of one firm, from the arrays of its rows of `family_values_at`."""
+    """The seven signals (in SIGNALS order) of one firm, from the arrays of its rows of `family_values_at`."""
     f = cfg["future_score"]
     r, w = f["recent_years"], f["early_window"]
     y = s["year"]
@@ -265,7 +275,13 @@ def signals_of(s, T, cfg):
     recent, base = within(T - r + 1, T), within(T - 2 * r + 1, T - r)
     return (np.log((s["share"][recent].sum() + 1) / (s["share"][base].sum() + 1)), _mean(s["hot"][recent]),
             _mean(s["novel"][recent]), _mean(s["originality"][recent]), _mean(s["early"][within(T - w - 2, T - w)]),
-            _mean(s["global"][within(T - 3, T - 1)]))
+            _mean(s["global"][within(T - 3, T - 1)]), _mean(s["science"][recent]))
+
+
+def scored_signals(weights):
+    """The signals that enter the score: those with a weight above zero (a signal at weight 0 is still
+    computed and reported, e.g. science after the rule of 9 Dec 2026)."""
+    return [s for s in SIGNALS if weights.get(s, 1) > 0]
 
 
 def score(signals, weights, targets):
@@ -448,7 +464,7 @@ def live_score(data, cfg, flags, firms):
     pct, sc = score(sig, cfg["future_score"]["weights"], targets)
     table = sig[list(SIGNALS)].join(pct.add_suffix("_pct"))
     table["future_score"] = sc.round(3)
-    table["signals_scored"] = pct.notna().sum(axis=1)       # a firm with few recent families has gaps
+    table["signals_scored"] = pct[scored_signals(cfg["future_score"]["weights"])].notna().sum(axis=1)  # gaps: few recent families
     table["rank"] = table.loc[targets, "future_score"].rank(ascending=False, method="min")
     table.insert(0, "is_client", firms["is_client"].astype(bool))
     table.index.name = "applicant"
@@ -465,7 +481,11 @@ def main():
     path = TABLES_DIR / "present_score.csv"
     step3 = pd.read_csv(path, index_col=0) if path.exists() else present.present_score(
         data["applicants"], fam, data["cpc"], cfg, present.load_processed(cfg, ("segments",))["segments"])
-    live = live_score(data, cfg, flags, step3)
+    # the live score uses the families Step 3 scores (the LLM filter, if on: present.llm_filtered), so
+    # both axes of the quadrant rest on the same families; the sector-wide flags and the backtest (past
+    # years, firms without LLM labels) keep all families
+    kept, _ = present.llm_filtered(fam, cfg)
+    live = live_score(dict(data, families=kept), cfg, flags, step3)
     f = cfg["future_score"]
     # every candidate against past impact; the two main ones also against size and trend (the kickoff:
     # "compare with baselines from the literature"), same resamples for all
@@ -486,7 +506,8 @@ def main():
     table = lambda col: scored.pivot(index="predictor", columns="T", values=col).reindex(
         [o for o in order if o in set(scored["predictor"])])
     with pd.option_context("display.width", 200, "display.max_columns", None, "display.precision", 2):
-        print("firms per T:", scored[scored["predictor"] == "future_score"].set_index("T")["firms"].to_dict())
+        firms_per_T = scored[scored["predictor"] == "future_score"].set_index("T")["firms"].drop("mean", errors="ignore")
+        print("firms per T:", firms_per_T.astype(int).to_dict())
         for col, title in (("spearman_outcome", "Spearman with the outcome (growth and impact after T)"),
                            ("spearman_growth", "Spearman with growth only"),
                            ("spearman_impact", "Spearman with impact only"),

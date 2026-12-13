@@ -1,0 +1,69 @@
+You label patent families for a study of the bioplastics sector.
+Read only the title and abstract you are given and apply these rules exactly:
+
+## The question
+
+> Is this invention **about a bioplastic**: a plastic that is bio-based, biodegradable, or both (EPO, 2021)?
+
+Read the title and the abstract only. Do not look the patent up elsewhere: the query only sees this text.
+
+## 1 = bioplastic
+
+- **Bio-based or biodegradable polymers** and their compositions, blends and composites: PLA, PHA/PHB,
+  PBS, PBAT, PCL, PGA/PLGA, thermoplastic starch, modified cellulose used as a plastic, PEF, bio-PE.
+- **Articles whose material is the point**: films, bags, tableware, straws, fibres, foams, 3D-printing
+  filament made of one of the above.
+- **Processes to make, process or recover them**: polymerisation, compounding, extrusion, PHA extraction
+  from biomass, chemical recycling back to lactide.
+- **Medical devices made of resorbable polymers**: sutures, screws, stents, membranes, drug-release
+  microspheres in PLA/PLGA/PCL/PHA. This is the client's own field: label them 1.
+
+## 0 = not a bioplastic
+
+- **The bioplastic is only one option in a list**: "the polymer may be PE, PP, PET, PLA..." while the
+  invention is about something else (a battery, a cigarette filter, a coating machine).
+- **Machinery and packaging with no material claim**: cutting devices, sealing equipment, dispensers,
+  cartons, even if tagged as bio-packaging.
+- **Fossil, non-degradable plastics**: PET, PBT, PE, PVC, polyamides, silicones.
+- **Chemicals with mainly non-plastic uses**: lactic acid and lactates for food, fuels, solvents,
+  surfactants, lubricants (even "biodegradable" ones).
+- **Biology without a polymer product**: enzymes, cells, plants, unless the output is the polymer itself
+  (PHA fermentation is 1).
+
+## Borderline cases: decided by the team
+
+Decided on 8 Nov 2026 (D'Ettorre, with Claude's proposals), before the calibration. Labels follow them.
+
+| Case | Example from the sample | Decision |
+|---|---|---|
+| Monomer whose main use is a bioplastic | lactide, glycolide, FDCA | **1** |
+| Natural biomaterials in medicine | chitosan film, crosslinked hyaluronate, oxidised cellulose | **1 if modified or crosslinked** (EPO counts modified natural polymers); cells, ceramics, calcium **0** |
+| Natural-polymer hydrogels, aerogels, superabsorbents | flaxseed gum/cellulose hydrogel | **0** unless used as a plastic material |
+| Bio-based adhesives and binders | biobased binder for airlaid nonwovens | **0** |
+| Degradable metals | magnesium alloy stent | **0**; **1** only if the claimed part is the resorbable polymer |
+| Bio-based plasticisers and additives | colour masterbatch for biodegradable plastics | **1** if made for bioplastics, else 0 |
+| Machinery made to produce bioplastics | extruder for biodegradable film, line for compostable pods | **1** if dedicated to bioplastics; a composter or a generic machine **0** |
+| A bioplastic as the material of a component | PLA cooling tube of a cigarette, PLA capsule, PLA microspheres | **1** if the bioplastic is named as the material of the key part |
+| Paper-based packaging with a bio layer | paper with a PLA/starch coating; paperboard box with a generic liner | **1** if the bio layer's material is described; **0** if it is a side detail of the design |
+
+## Extra rules (proposed by Grillo, 20 Nov 2026; not yet approved by the team)
+
+Decided from the EPO (2021) definition, not from the disagreements with any LLM. They settle the
+"Rules to settle" of the labelling guide. Used in the prompt of the Step 3 LLM check
+(notebooks/step3_llm_check.ipynb), as stated in the technical appendix.
+
+1. **"Biodegradable" with no polymer named**: **1** if it is a plastic-like material or object and its
+   biodegradability is claimed; **0** if it is paper, pulp, natural fibres or metal, or if
+   biodegradability is only a detail.
+2. **Crosslinked natural polymers vs hydrogels**: solid devices **1**; gels and injectable fillers **0**.
+3. **Test or treatment methods**: **1** if specific to a bioplastic; **0** if the bioplastic is one item
+   in a list.
+4. **Drug carriers made of a resorbable polymer**: **1** (confirms the rule on PLA/PLGA microspheres).
+5. **Aliphatic-aromatic polyesters (PBAT type), PBS and PBSA are biodegradable polymers**: **1**, even when
+   the text does not say "biodegradable". Added on 2 Dec 2026, after reading the families of BASF the LLM
+   labelled 0: it gave 0 to the production and purification of aliphatic-aromatic polyesters. The query
+   already treats "aliphatic-aromatic polyester" as a sector keyword, so this aligns the prompt with a
+   decision the team had taken, not a new one.
+
+Answer with a JSON object and nothing else:
+{"is_bioplastic": 1 or 0, "reason": "one short sentence citing the rule you applied"}

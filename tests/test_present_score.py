@@ -172,3 +172,119 @@ def test_bootstrap_intervals_contain_the_rank_and_repeat_with_the_seed(cfg):
     assert boot.loc["JOHNSON & JOHNSON", "score_p05"] <= boot.loc["JOHNSON & JOHNSON", "score_p95"]
     again = score.bootstrap(table, applicants, fam, cpc, cfg, n=200, seed=1)
     pd.testing.assert_frame_equal(boot, again)
+
+
+def with_self_citations(families):
+    """make_data families with the citation split of 02_clean: half of NOVAMONT's citations are its own."""
+    f = families.copy()
+    f["fwd_cites_table"] = f["fwd_cites"]
+    f["self_cites"] = [5, 1, 2, 0, 0, 0, 0, 0, 0, 0]
+    f["fwd_cites_noself"] = f["fwd_cites_table"] - f["self_cites"]
+    return f
+
+
+def test_influence_can_leave_out_self_citations():
+    families, _, cpc = make_data()
+    f = with_self_citations(families)
+    assert score.family_influence(f, cpc, cites_col="fwd_cites_noself")[2] < score.family_influence(f, cpc)[2]
+
+
+def test_self_citation_check(cfg):
+    families, applicants, cpc = make_data()
+    f = with_self_citations(families)
+    table = score.present_score(applicants, f, cpc, cfg)
+    out, summary = score.self_citation_check(table, applicants, f, cpc, cfg)
+    assert out.loc["NOVAMONT", "self_cites_pct"] == pytest.approx(100 * 8 / 16)
+    assert out.loc["NOVAMONT", "influence_noself"] < out.loc["NOVAMONT", "influence"]
+    assert out.loc["SMALL CO", "self_cites_pct"] == 0
+    assert out.loc["NOVAMONT", "score"] == table.loc["NOVAMONT", "present_score"]   # same counts: same score
+    assert set(summary) >= {"spearman", "same_top5", "same_top10"}
+    assert score.self_citation_check(table, applicants, families, cpc, cfg) == (None, None)   # no split: skipped
+
+
+def test_ep_only_families_are_counted_and_can_change_the_selection(cfg):
+    families, applicants, cpc = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], select_by="international", min_offices=2, min_families=2)
+    table = score.present_score(applicants, families, cpc, cfg)
+    offices = pd.DataFrame({"docdb_family_id": [4, 4, 5, 6, 6, 1, 1],
+                            "office": ["EP", "WO", "EP", "CN", "EP", "EP", "US"]})
+    # SMALL CO's families 4 and 5 are EP only (WO aside); 6 is CN + EP. As international, SMALL CO enters
+    per, summary = score.ep_only_check(table, applicants, families, offices, cfg)
+    assert "SMALL CO" not in table.index and summary["enter_if_international"] == ["SMALL CO"]
+    assert summary["ep_only"] == 2
+    assert per.loc["NOVAMONT", "ep_only"] == 0
+
+
+
+def test_llm_check_flags_firms_and_rescores_without_non_bioplastics(cfg):
+    families, applicants, cpc = make_data()
+    table = score.present_score(applicants, families, cpc, cfg)
+    labels = pd.DataFrame({"docdb_family_id": [1, 2, 3, 4, 5, 6, 7], "llm_label": [1, 1, 0, 0, 0, 1, 1]})
+    per, summary = score.llm_check(table, applicants, families, cpc, cfg, labels)
+    assert per.loc["NOVAMONT", "bioplastic_share"] == pytest.approx(0.667, abs=1e-3)
+    assert per.loc["NOVAMONT", "verdict"] == "flagged"                  # 2 of 3: below 0.7
+    assert per.loc["SMALL CO", "verdict"] == "out of the quadrant"      # 1 of 3: below 0.5
+    assert per.loc["JOHNSON & JOHNSON", "verdict"] == "ok"              # family 8 unlabelled: 1 of 1 labelled
+    assert per.loc["NOVAMONT", "score"] == table.loc["NOVAMONT", "present_score"]
+    assert summary["families_dropped"] == 3 and summary["families_labelled"] == 7
+    assert isinstance(summary["into_step0"], bool)
+
+
+def test_llm_filter_leaves_out_families_labelled_0(cfg, tmp_path, monkeypatch):
+    families, _, _ = make_data()
+    path = tmp_path / "labels.csv"
+    pd.DataFrame({"docdb_family_id": [1, 2, 3], "llm_label": [1, 0, 0]}).to_csv(path, index=False)
+    monkeypatch.setattr(score, "ROOT", tmp_path)
+    cfg["present_score"]["llm_check"] = dict(cfg["present_score"]["llm_check"], labels="labels.csv", use_in_score=True)
+    kept, n_out = score.llm_filtered(families, cfg)
+    assert n_out == 2 and set(kept["docdb_family_id"]) == set(range(1, 11)) - {2, 3}
+    cfg["present_score"]["llm_check"]["use_in_score"] = False
+    assert score.llm_filtered(families, cfg)[1] == 0                   # off: nothing left out
+
+
+def test_firms_can_be_selected_on_other_families_than_they_are_scored_on(cfg):
+    families, applicants, cpc = make_data()
+    kept = families[~families["docdb_family_id"].isin([5, 6])]          # SMALL CO keeps 1 family of 3
+    assert "SMALL CO" not in score.present_score(applicants, kept, cpc, cfg).index   # below min_families
+    table = score.present_score(applicants, kept, cpc, cfg, selection_families=families)
+    assert "SMALL CO" in table.index                                     # selected on all its families
+    assert table.loc["SMALL CO", "volume"] == pytest.approx(1 / len(score.window_families(kept, cfg)))
+
+
+def test_firms_resting_on_noise_can_be_excluded_but_never_the_client(cfg):
+    families, applicants, cpc = make_data()
+    table = score.present_score(applicants, families, cpc, cfg, exclude=["SMALL CO", "JOHNSON & JOHNSON"])
+    assert "SMALL CO" not in table.index
+    assert "JOHNSON & JOHNSON" in table.index                         # the client stays as benchmark
+    assert table.loc["NOVAMONT", "rank"] == 1                          # the others are ranked without it
+
+
+def test_majority_labels_replace_the_original_ones_where_they_exist(cfg, tmp_path, monkeypatch):
+    families, _, _ = make_data()
+    pd.DataFrame({"docdb_family_id": [1, 2, 3], "llm_label": [1, 0, 0]}).to_csv(tmp_path / "labels.csv", index=False)
+    pd.DataFrame({"docdb_family_id": [2, 4], "llm_label": [1, 0]}).to_csv(tmp_path / "majority.csv", index=False)
+    monkeypatch.setattr(score, "ROOT", tmp_path)
+    cfg["present_score"]["llm_check"] = dict(cfg["present_score"]["llm_check"], labels="labels.csv",
+                                             labels_majority="majority.csv", use_in_score=True)
+    labels = score.llm_labels(cfg).set_index("docdb_family_id")["llm_label"]
+    assert labels.to_dict() == {1: 1, 2: 1, 3: 0, 4: 0}                 # 2 overridden, 3 kept, 4 added
+    kept, n_out = score.llm_filtered(families, cfg)
+    assert n_out == 2 and set(kept["docdb_family_id"]) == set(range(1, 11)) - {3, 4}
+    cfg["present_score"]["llm_check"]["labels_majority"] = "missing.csv"
+    assert score.llm_filtered(families, cfg)[1] == 2                   # no majority file: the original labels
+
+
+def test_ep_only_families_count_as_international_when_the_rule_is_on(cfg):
+    families, applicants, _ = make_data()
+    cfg["present_score"] = dict(cfg["present_score"], select_by="international", min_offices=2, min_families=2,
+                                segment_top=0)
+    fam = score.window_families(families, cfg).assign(ep_only=lambda d: d["docdb_family_id"].isin([4, 5]))
+    off = score.select_firms(applicants, fam, dict(cfg, present_score=dict(cfg["present_score"], ep_only_international=False)))
+    on = score.select_firms(applicants, fam, dict(cfg, present_score=dict(cfg["present_score"], ep_only_international=True)))
+    assert on.loc["SMALL CO", "families_international"] == 2          # families 4 and 5: EP only
+    assert "SMALL CO" in on.index and "SMALL CO" not in off.index
+
+
+def test_ep_only_ids_ignore_wo_and_need_the_ep_alone():
+    offices = pd.DataFrame({"docdb_family_id": [1, 1, 2, 2, 3, 4], "office": ["EP", "WO", "EP", "US", "EP", "CN"]})
+    assert score.ep_only_ids(offices) == {1, 3}

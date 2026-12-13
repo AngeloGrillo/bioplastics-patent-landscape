@@ -32,6 +32,14 @@ the targets, never ranked among them.
 | Success | share of granted families among those at least 5 years old (`indicators.grant_rate`) | Guellec & van Pottelsberghe (2000): a grant is an external check on quality; young families are still under examination |
 | Globalisation | mean number of distinct filing offices per family, WO not counted | protection bought abroad is a costly signal of expected value (Putnam, 1996; Harhoff et al., 2003) |
 
+**Influence departs from the slide on purpose.** The slide counts forward citations within 5 years.
+In the window 2016-2022 a 5-year count is only defined up to 2017, so it would leave out most of the
+families. Influence therefore counts all citations received so far and divides them by the mean of
+the cohort. This is the *fixed-effects approach* of Hall, Jaffe & Trajtenberg (2001, NBER WP 8498,
+section on truncation): a family is compared only with families of the same priority year (and
+subclass), which have had the same time to be cited, so the truncation cancels out within each
+cohort. The price is that younger cohorts rest on fewer citations and are noisier.
+
 ## From areas to one score
 
 - Each area becomes a **percentile** among the target firms (mid-rank for ties): close to 1 = best.
@@ -241,15 +249,182 @@ Medtronic, with Sofradim, is 18th (19 families). Weights: Spearman 0.84 at worst
 kept. To say in the deck: five firms are ahead (Nestle, BASF, Teknor Apex, P&G, BD), each in the top 5
 in 73-97% of the replicates, and the order among them cannot be told apart.
 
+## Checks, 2 Dec 2026: how to run them and the rules set before the run
+
+Three open points of the review now have code. On TIP, for checks 1 and 2:
+
+```
+python src/01_extract.py tables citing_applicants   # applicants of the families citing ours (new table only)
+python src/02_clean.py                              # families get fwd_cites_table, self_cites, fwd_cites_noself
+python src/04_present_score.py checks               # the checks, no bootstrap (check 3 once its labels exist)
+```
+
+1. **Self-citations** (`present_score_selfcites.csv`). The lecture on patent valuation warns that
+   citations from the same firm say more about the firm than about the field, and Hall, Jaffe &
+   Trajtenberg (2001) treat them apart. A citation is a self-citation when the citing family shares an
+   owner with the cited one after our harmonisation (Ethicon citing J&J is J&J citing itself);
+   individuals are left out on both sides. The check recomputes influence without them, the other
+   areas unchanged, and compares the two rankings; both come from the citations table, so they differ
+   only by the self-citations. **Rule, set before the run** (the same as for robust influence): keep
+   the current influence if the Spearman is at least 0.9 and 4 of the top 5 stay; otherwise influence
+   without self-citations becomes the main one, and the deck says why.
+2. **EP-only families** (`present_score_ep_only.csv`). A family filed only at the EPO (WO aside) has
+   `n_offices = 1`, so it is not international for the selection and counts 1 in globalisation,
+   although the EP covers about 39 countries; Harhoff, Scherer & Vopel (2003) count jurisdictions.
+   The check counts them per scored firm and lists the firms that would enter or leave the selection
+   if they counted as international. **Rule**: if no firm enters or leaves and EP-only families are
+   under 10% of the window, one sentence in the deck; otherwise count EP-only families as
+   international (a change to `select_firms`) and rerun.
+3. **Do the scored firms patent bioplastics? An LLM check** (`present_score_llm.csv`). The query's
+   precision is 58-78% depending on the labels (Step 0). Noise spread evenly barely moves trends, but
+   noise concentrated on a few firms moves this ranking and the quadrant. GPT-4.1-mini labels every
+   family of the 30 firms and J&J in the window (about 1,460), with Grillo's method of 13-20 Nov
+   (`notebooks/step3_llm_check.ipynb`, built on `angelo_llm_labelling.ipynb`): the prompt is the
+   labelling guide plus four rules proposed by Grillo on 20 Nov and **not yet approved by the team**, and a fifth added on 2 Dec (PBAT-type polyesters, PBS and PBSA are 1: the query already counts "aliphatic-aromatic polyester" as a keyword)
+   (`validation/llm/rules_grillo_20nov.md`), temperature 0, seed 31, every answer cached. The professor
+   allowed sending these abstracts to the OpenAI API (2 Dec 2026). Only the labels are committed, not
+   the abstracts. Validation: 5 families per firm, shuffled and without the firm's name, labelled blind
+   by two team members (`validation/step3_llm_sheet.csv`); kappa human-human and human-LLM.
+   **Rules, set before the run** (`present_score.llm_check` in the config): a firm is flagged if fewer
+   than 70% of its labelled families are bioplastics, and leaves the quadrant below 50%; the families
+   labelled 0 are removed and the same firms scored again; the filter goes into Step 0, and every step
+   is rerun, if that ranking has a Spearman below 0.9 with the current one or more than 1 of the top 5
+   changes. Otherwise it is a robustness check for the appendix.
+
+```
+# on TIP, after the notebook has written validation/step3_llm_labels.csv
+python src/04_present_score.py checks
+```
+
+### Results, PROD, 2 Dec 2026 (Grillo, with Claude)
+
+**LLM check on query v6** (1,441 families of 30 firms and J&J; prompt `fb18b0da61`): 401 not bioplastics
+(28%). Spearman 0.80, 2 of the top 5 changed: the rule sent the filter into Step 0. By route, `core` was
+the noisiest (64% bioplastics), `keyword` the cleanest (89%). By code, among the families entering by
+`core`: C08G63/06 64%, C08L67/04 72%, A61L31/148 38%, B65D65/466 57%. Ten dropped titles per code, read
+by hand, agreed with the LLM in 37 of 40: liquid crystal polyesters (aromatic hydroxy acids), iron and
+zinc implants, packaging with no material. The three disagreements were aliphatic-aromatic polyesters
+(PBAT) and polyester capsules labelled 0.
+
+**Query v7** (config comments; its section in `docs/sector_query.md` is still to write): C08G63/06, C08L67/04 and B65D65/466 moved to
+`broad`, A61L31/148 removed. 80,168 → 72,415 families; recall on the known players 67.2% → 64.3%
+(most of the families lost are Novamont's biorefinery chemicals, not bioplastics, and resorbable
+devices of Tepha and Poly-Med whose abstracts do not name the polymer). Of the families the LLM had
+labelled on v6, v7 drops 187 of the 401 zeros and 41 of the 1,040 ones: precision on the scored firms'
+families 72% → 82%. Step 3 on v7: 22 firms (P&G, Sumitomo, Celanese, Kuraray, Huhtamaki, Medtronic,
+Biotyx and Lifetech leave); top 5 Nestle, Teknor Apex, BASF, BD, SKC; Spearman 0.84 at worst.
+
+**Fifth labelling rule.** The LLM labelled 0 the production and purification of aliphatic-aromatic
+polyesters (BASF). The query already counts "aliphatic-aromatic polyester" as a keyword, so the
+prompt now says so (`rules_grillo_20nov.md`, rule 5; prompt `d68832c374`).
+
+**LLM check on v7** (1,114 families of 22 firms and J&J): 146 not bioplastics, precision 87%. Out of
+the quadrant: 3M (49%). Flagged: BASF (67%: detergents and coatings), Fujifilm (60%). Spearman 0.92,
+but 2 of the top 5 changed (BASF 3rd → 7th, BD 4th → 6th): the rule triggered again. **Decision**: no
+query v8; the main Step 3 ranking leaves out the families the LLM labels 0
+(`present_score.llm_check.use_in_score`), and the blind sheet (`validation/step3_llm_sheet.csv`, 154
+families, two labellers) must show that the LLM agrees with humans before the deck relies on it. Firms are
+selected on the v7 families and scored on the kept ones: selecting on the kept families dropped BD,
+Toray, Ricoh and CNRS (all above 70% bioplastics) only because they fell under the size thresholds. Firms
+"out of the quadrant" (3M) are left out of the scoring, so they are not a reference for the others'
+percentiles either; `present_score.csv` carries every firm's `llm_bioplastic_share` and `llm_verdict`,
+and Steps 4 and 5 score the same kept families (Step 4's backtest keeps all families: no labels for past
+years).
+
+**Self-citations** (v7): 15.8% of all forward citations. Influence without them: Spearman 0.92, 4 of the
+top 5 kept: the rule keeps the current influence. To say in the deck: Kaneka (66%), LG Chem (72%),
+Nestle (62%) and SKC (63%) cite themselves most; Kaneka would fall from 7th to 12th.
+
+**EP-only families** (v7): 147 of 25,039 in the window (0.6%), but Evonik would enter the selection if
+they counted as international: by the rule, `select_firms` counts them as international from 9 Dec 2026
+(`present_score.ep_only_international`; globalisation still counts the EP as one office). Evonik's
+families get LLM labels with the same prompts before the rerun (`step3_llm_check.ipynb`, then
+`step3_llm_robustness.ipynb`: only the new families are asked).
+
+## Is the LLM filter reliable? Two tests, rules set before the run (9 Dec 2026)
+
+Steps 3-5 rest on the filter, so it gets two checks. Both rules were written here before any result.
+
+**1. Rewording** (`notebooks/step3_llm_robustness.ipynb`). An LLM can change its answer when a prompt is
+reworded with the same meaning, and the template moves the output more than the question (Liu & Chu, ACL
+2026). Every labelled family is asked again with two prompts that keep the rules word for word and change
+only the wrapper: (A) reworded instructions and input, (B) another output format and input layout.
+Temperature 0, as the original. Rule: the filter is robust if (a) both rewordings have a Cohen's kappa of at
+least 0.8 with the original labels, and (b) no scored firm enters or leaves "out of the quadrant" (moves
+between ok and flagged are reported). Otherwise the filter uses the majority label of the three prompts and
+Steps 3-5 are rerun; firms whose verdict changes are shown as uncertain in the deck. Also reported, deciding
+nothing: 150 families asked 5 times at temperature 1, the share whose answers disagree (semantic entropy,
+Kuhn, Gal & Farquhar, ICLR 2023).
+
+**2. Blind labels** (`validation/step3_llm_sheet.csv`, 154 families, without the firm's name or the
+LLM's answer). Labelled by one team member (Grillo), the other team members being busy with Steps 5-6;
+the labeller does not look at the LLM labels while filling the sheet. Rule (changed on 9 Dec 2026 from two
+labellers to one, before any label): the LLM is credible on these firms if its kappa with the human is at
+least 0.6, the lower end of the agreement between team members on the Step 0 sample (0.60 to 0.79).
+Otherwise the main ranking goes back to the unfiltered v7 families (option B of 2 Dec), and the filtered
+one is shown as a check.
+
+**Results of the rewording test** (PROD, 9 Dec 2026, 1,112 families, gpt-4.1-mini, no unparsed answer):
+
+| Prompts | Agreement | Kappa | 1 → 0 | 0 → 1 |
+|---|---|---|---|---|
+| Original vs A | 97.7% | 0.90 | 9 | 17 |
+| Original vs B | 97.4% | 0.88 | 9 | 20 |
+| A vs B | 97.4% | 0.88 | 13 | 16 |
+
+- **Rule (a) met**: both rewordings agree with the original well above 0.8. 42 families (3.8%) change
+  under at least one rewording, spread over all routes; they are borderline cases of the guide (a
+  biodegradable polyester as one ingredient, polyalkylene carbonate, bio-PET, bio-based plasticisers,
+  tissue scaffolds), not format errors.
+- **Rule (b) not met, by one firm on the threshold**: 3M is at 49% with the original prompt and A, 51%
+  with B, so it would leave "out of the quadrant" under B. Moves between ok and flagged: BASF 67% → 74%
+  (ok under A and B), Nestlé 72% → 69% (flagged under B).
+- **Sampling** (150 families, 5 answers at temperature 1): 6 families (4%) get different answers, mean
+  entropy 0.03 bits; 4 of those 6 also change with the wording. The model is sure of almost every label,
+  and its doubts sit on the same few borderline families.
+
+**Decision, by the rule**: the filter uses the majority of the three prompts
+(`present_score.llm_check.labels_majority`; families it does not cover keep their original label), and
+Steps 3-5 are rerun. Under the majority 3M stays out (49%), BASF becomes ok (74%), Nestlé flagged (69%).
+In the deck, 3M, BASF and Nestlé are marked as firms whose verdict depends on the wording of the prompt.
+
+**Final Step 3 ranking** (PROD, query v7, majority labels, EP-only families international, 9 Dec 2026):
+150 families of the scored firms left out, 3M out of the quadrant, 22 firms (Evonik enters by the EP-only
+rule: 23 families, 61% bioplastics under the majority labels, flagged; stable under the three prompts).
+Nestlé 0.80, Teknor Apex 0.78, SKC 0.69, BD 0.65, Kaneka 0.64, CJ CheilJedang 0.62, BASF 0.56; Evonik
+15th (0.41); J&J 0.61. The robustness test rerun with Evonik: kappa 0.90 and 0.88, 43 families change,
+same verdict changes (3M, BASF, Nestlé). Ranking robust to the weights: Spearman 0.79 at worst.
+
+**Blind labels: results** (9 Dec 2026). Grillo labelled the 154 families of the sheet by hand, with the
+guide and the five extra rules, without the firm's name or the LLM's answer, and marked the borderline
+cases with a note (`validation/step3_llm_sheet_labels_grillo.csv`: ids, labels and notes). The sheet was
+drawn on 2 Dec from the firms scored on v6; 48 of its families belong to firms that left with v7 and had
+no LLM label, so they were asked afterwards with the same three prompts
+(`validation/step3_llm_sheet_extra_labels.csv`, `validation/llm/step3_llm_sheet_missing.py`); the human
+labels were already filled. Kappa from `validation/llm/step3_kappa.py`:
+
+| LLM labels | Families | Agreement | Kappa | Human 1, LLM 0 | Human 0, LLM 1 |
+|---|---|---|---|---|---|
+| Majority of three prompts (the filter) | 154 | 86.4% | **0.71** | 5 | 16 |
+| Original prompt | 154 | 87.0% | 0.73 | 5 | 15 |
+| Majority, families of the firms scored on v7 only | 106 | 85.8% | 0.63 | 3 | 12 |
+
+- **Rule met**: kappa 0.71 with the human on the labels the filter uses, inside the agreement between team
+  members on the Step 0 sample (0.60 to 0.79). The filter stays; Steps 3-6 do not change.
+- **Where they disagree**: 13 of the 21 disagreements are cases the labeller had marked as borderline
+  before seeing any LLM answer (biodegradable objects with no polymer named, blends with a fossil
+  polymer in majority, bioplastics in non-plastic uses such as cosmetics or bioremediation, coated
+  degradable metals).
+- **In which direction**: the LLM is more inclusive than the human (16 families it keeps and the human
+  drops, 5 the other way). The filter is therefore conservative: it removes clear noise and keeps some
+  borderline families the human would drop, so the firms' bioplastic shares are, if anything, too high.
+- On the 106 families of the firms scored today the kappa is lower (0.63, still above 0.6): those firms
+  hold more of the borderline cases.
+- One labeller: the human side has no second opinion; the comparison is with the range of the team's
+  own agreement, as set in the rule.
+
 ## Open points
 
-- The checks listed below, before the deck relies on single values.
-- **EP counts as one office.** A family filed only at EP (with or without WO) has `n_offices = 1`, so
-  it is not international and its globalisation is 1, although EP covers about 39 countries. To count
-  on TIP before deciding: how many families of the scored firms are EP only.
-- **Self citations** are in `fwd_cites` (PATSTAT's `nb_citing_docdb_fam`). They matter most where a
-  few families carry the influence (BASF, P&G, BD: 41-43% from their top 3); worth counting before
-  the deck relies on those values.
 - **Success has a ceiling**: BD, SKC, Medtronic and Biotyx are at 1.00, so the area does not separate
   the leaders. One sentence in the deck.
 - **SKC's type is `unknown`**: a group takes its most frequent type, and the Ecovance rows have none.
@@ -261,4 +436,5 @@ in 73-97% of the replicates, and the order among them cannot be told apart.
 - Mixed-script names in general: a name with Latin and CJK characters keeps only the Latin part.
   Harmless when the Latin part is the firm's name (LG); to check on the top applicants of Step 2.
 - Influence counts all citations to date (`fwd_cites`), relative to the cohort; the 5-year count
-  (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window.
+  (`fwd_cites_5y`) is undefined after 2017 and would leave out most of the window (see "Influence
+  departs from the slide on purpose" above).

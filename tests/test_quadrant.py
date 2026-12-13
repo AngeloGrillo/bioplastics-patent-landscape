@@ -140,3 +140,20 @@ def test_full_figure_and_labels_do_not_overlap(tmp_path):
     for i, (x, y, w, h) in enumerate(boxes):
         for a, b, wa, _ in boxes[i + 1:]:
             assert x + w < a or a + wa < x or abs(y - b) > h
+
+
+def test_bootstrap_replay_with_the_llm_filter_matches_steps_3_and_4():
+    """As in the PROD run with the LLM filter: flags on all families, every score on the kept ones."""
+    d, cfg, firms, flags = joint_setup()
+    p, f = quad.present, quad.future
+    drop = d["families"]["docdb_family_id"].iloc[::5]                 # the families an LLM labelled 0
+    kept = dict(d, families=d["families"][~d["families"]["docdb_family_id"].isin(drop)])
+    _, replay = quad.quadrant_bootstrap(firms, kept, cfg, flags, n=10, seed=1)
+    targets = ~firms["is_client"]
+    fam = p.window_families(kept["families"], cfg)
+    areas = p.area_values(firms, d["applicants"], fam, d["cpc"], cfg)
+    pct = pd.DataFrame({a: p.percentile_against(areas[a], areas.loc[targets, a]) for a in p.AREAS})
+    expected_present = p.combine(pct, cfg["present_score"]["weights"]).round(3)
+    live = f.live_score(kept, cfg, flags, firms)                       # Step 4's live score on the kept families
+    assert np.allclose(replay["present_score"], expected_present, equal_nan=True)
+    assert np.allclose(replay["future_score"], live["future_score"].reindex(firms.index), equal_nan=True)

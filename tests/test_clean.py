@@ -116,6 +116,25 @@ def test_forward_citations_count_only_inside_the_window():
     assert np.isnan(counts.iloc[2])                        # 2020 + 5 > 2022: window not over yet
 
 
+def test_self_citations_share_an_owner_after_harmonisation():
+    citations = pd.DataFrame({"docdb_family_id": [1, 1, 1, 2, 2], "citing_family_id": [10, 11, 12, 10, 2],
+                              "citing_year": 2020})
+    applicants = pd.DataFrame({"docdb_family_id": [1, 2], "applicant": ["JOHNSON & JOHNSON", "NOVAMONT"],
+                               "type": ["firm", "firm"]})
+    citing = pd.DataFrame({
+        "citing_family_id": [10, 11, 11, 12],
+        "psn_id": [1, 2, 3, 4],
+        "psn_name": ["ETHICON LLC", "NOVAMONT S.P.A.", "SMITH JOHN", "DEPUY SYNTHES PRODUCTS INC"],
+        "psn_sector": ["COMPANY", "COMPANY", "INDIVIDUAL", "COMPANY"],
+    })
+    out = clean.self_citations(citations, applicants, citing, load_config())
+    # J&J's family 1 is cited by Ethicon (J&J), Novamont and DePuy (J&J): 2 self-citations of 3
+    assert out.loc[1].tolist() == [3, 2, 1]
+    # Novamont's family 2: cited by J&J, and by itself (a family citing itself is dropped)
+    assert out.loc[2].tolist() == [1, 0, 1]
+    assert list(out.columns) == ["fwd_cites_table", "self_cites", "fwd_cites_noself"]
+
+
 def test_first_office_is_the_national_office_of_the_first_filing():
     offices = pd.DataFrame({
         "docdb_family_id": [1, 1, 2, 2, 3, 3, 4, 4, 5],

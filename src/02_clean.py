@@ -11,7 +11,8 @@
 
 Output, one parquet each:
   families     one row per family: year, flags, route and main segment, grant, offices, office of
-               first filing, citations, originality and generality
+               first filing, citations (self-citations apart, with the citing_applicants table),
+               originality and generality
   segments     one row per (family, segment) the family belongs to
   applicants   one row per (family, applicant): name, group, type, country and its source, fractional share
   cpc          one row per (family, CPC symbol), with subclass and main group; IPC symbols for the
@@ -170,6 +171,34 @@ def forward_citations_within(families, citations, window, last_complete):
     return counted.where(families["year"] + window <= last_complete)
 
 
+def self_citations(citations, applicants, citing_raw, cfg):
+    """Forward citations from the citations table, split into self and other citations.
+
+    A citation is a self-citation when the citing family and the cited one share an owner after the
+    same harmonisation as our applicants (clean_name, then applicant_groups and aliases): Ethicon
+    citing J&J counts as J&J citing itself. Individuals are left out on both sides, as a person named
+    as applicant is usually the inventor. Returns, per cited family: fwd_cites_table (distinct citing
+    families in the table; close to PATSTAT's nb_citing_docdb_fam), self_cites and fwd_cites_noself.
+    """
+    c = citing_raw.copy()
+    c["name"] = c["psn_name"].map(clean_name)
+    c.loc[c["name"].eq(""), "name"] = "PSN " + c["psn_id"].astype(str)
+    c["type"] = c["psn_sector"].map(applicant_type)
+    c["applicant"] = owner_group(c["name"], c["type"], cfg["applicant_groups"], cfg.get("applicant_aliases"))
+    citing = c.loc[c["type"].ne("individual"), ["citing_family_id", "applicant"]].drop_duplicates()
+    cited = applicants.loc[applicants["type"].ne("individual"), ["docdb_family_id", "applicant"]].drop_duplicates()
+
+    pairs = citations[["docdb_family_id", "citing_family_id"]].drop_duplicates()
+    pairs = pairs[pairs["docdb_family_id"] != pairs["citing_family_id"]]
+    common = pairs.merge(cited, on="docdb_family_id").merge(citing, on=["citing_family_id", "applicant"])
+    is_self = common[["docdb_family_id", "citing_family_id"]].drop_duplicates()
+    total = pairs.groupby("docdb_family_id").size()
+    own = is_self.groupby("docdb_family_id").size()
+    out = pd.DataFrame({"fwd_cites_table": total}).join(own.rename("self_cites")).fillna(0).astype(int)
+    out["fwd_cites_noself"] = out["fwd_cites_table"] - out["self_cites"]
+    return out
+
+
 def citation_diversity(pairs, other_col):
     """1 - sum of squared shares of the CPC subclasses on the other side of a family's citations
     (Trajtenberg, Henderson & Jaffe, 1997): of the families it cites = originality, of the families
@@ -306,6 +335,15 @@ def main():
     print(f"classes: {by_ipc:,} families without CPC codes take their IPC codes")
     client = applicants.loc[applicants["is_client"], "docdb_family_id"].nunique()
     print(f"client: {cfg['client']} on {client:,} families")
+    citing_path = DATA_DIR / "raw" / f"citing_applicants_{env}.parquet"
+    if citing_path.exists():   # since 2 Dec 2026: `01_extract.py tables citing_applicants`
+        split = self_citations(raw["forward_citations"], applicants, pd.read_parquet(citing_path), cfg)
+        for col in split.columns:
+            families[col] = families["docdb_family_id"].map(split[col]).fillna(0).astype(int)
+        print(f"self-citations: {families['self_cites'].sum():,} of {families['fwd_cites_table'].sum():,} "
+              f"forward citations ({families['self_cites'].sum() / max(families['fwd_cites_table'].sum(), 1):.1%})")
+    else:
+        print("no raw citing_applicants table: `01_extract.py tables citing_applicants` for the self-citation check")
 
     out = DATA_DIR / "processed"
     for name, table in (("families", families), ("segments", segments),

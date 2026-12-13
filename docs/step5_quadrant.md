@@ -197,3 +197,51 @@ PLA 60%), BASF (PLA 51%, monomers 47%). Most of the sector works on hydroxy-acid
 dominates. For Step 6: 83% of L'Oreal's families and 40% of BD's are in the PHA segment (Tepha makes
 P4HB, a PHA): a PHA portfolio outside medicine is one route to the materials of J&J's resorbables.
 
+## Final run, query v7 (9 Dec 2026)
+
+The run the deck uses: query v7, the LLM filter with the majority labels of the robustness test (Step 3),
+EP-only families counted as international in the selection (Step 3: Evonik enters), science at weight 0
+in the future score (Step 4). 22 firms; lines at future score 0.51 and present score 0.49 (medians).
+
+- **Leaders (9)**: Nestlé, Teknor Apex (Danimer), SKC (Ecovance), Kaneka, CJ CheilJedang, BASF, Eastman,
+  Novamont, Daicel.
+- **Challengers (3)**: BD (Tepha, Bard), Bio-on, Kingfa.
+- **Visionaries (2)**: Fujifilm, Toray.
+- **Niche players (8)**: Furanix (Avantium), LG Chem, Evonik, CNRS, L'Oréal, Mitsubishi Chemical, Gunze,
+  Ricoh.
+- **J&J** (benchmark, not scored among the targets): present 0.61, future 0.23, with the Challengers
+  (92% of the replicates).
+- Flagged by the LLM check (under 70% bioplastics): Nestlé (69%), Evonik (61%), Fujifilm (63%). 3M (49%)
+  is out. Nestlé, BASF and 3M change verdict with the wording of the prompt: marked as uncertain in the
+  deck.
+
+Against 5 Dec: P&G, Celanese, Kuraray, Sumitomo Chemical, Huhtamaki, Medtronic, Biotyx and Lifetech are
+no longer among the firms (query v7: their families were mostly outside bioplastics); Evonik is new;
+Daicel moves from Visionaries to Leaders, L'Oréal from Visionaries to Niche players. `competitors` and
+`pitch_labels` in the config follow.
+
+**The two axes.** Spearman of present and future score over the 22 targets: **0.51** (5 Dec: 0.59);
+with 22 firms, values below about 0.42 cannot be told from zero, so the axes still agree, a little less.
+17 firms sit on the diagonal (Leaders and Niche players) against 11 if the axes were independent. The
+overlaps of 5 Dec remain: early impact with influence (0.67), global intent with globalisation (0.86).
+
+**Beyond the diagonal** (`vision_beyond_present`):
+
+| Highest | Present | Future | Beyond | | Lowest | Present | Future | Beyond |
+|---|---|---|---|---|---|---|---|---|
+| Eastman | 0.53 | 0.79 | +0.28 | | J&J (client) | 0.61 | 0.23 | -0.34 |
+| Daicel | 0.49 | 0.74 | +0.25 | | Gunze | 0.36 | 0.11 | -0.30 |
+| Fujifilm | 0.36 | 0.63 | +0.22 | | Bio-on | 0.50 | 0.27 | -0.22 |
+| Toray | 0.28 | 0.54 | +0.18 | | Furanix (Avantium) | 0.46 | 0.27 | -0.20 |
+| Teknor Apex | 0.78 | 0.75 | +0.08 | | BD (Tepha, Bard) | 0.65 | 0.43 | -0.15 |
+| SKC | 0.69 | 0.70 | +0.08 | | Evonik | 0.41 | 0.31 | -0.13 |
+
+The finding of 5 Dec holds: **the client's field is at the bottom**. J&J has the lowest value of all
+firms, and the three medical resorbable players are all below zero (J&J, Gunze, BD): strong portfolios
+today, weak new filings. Eastman and Daicel have the most forward signal beyond their present score.
+
+**Stability** (1,000 replicates of each firm's families, both scores together). Always or almost always
+in their quadrant: Nestlé, Teknor Apex, SKC (Leaders), Gunze, Mitsubishi Chemical, Ricoh (Niche players);
+J&J in 92%. On a line (under 75%): LG Chem (36%, spread over all four), Daicel (51%, Leaders or
+Visionaries), Bio-on (53%), Novamont (56%), L'Oréal, Kingfa and BASF (58%), Furanix (67%), Evonik (71%),
+BD (74%). Kaneka is a Leader in 77%.

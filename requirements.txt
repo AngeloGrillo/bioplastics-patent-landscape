@@ -12,3 +12,5 @@ scikit-learn==1.7.1
 pytest==9.1.1
 # Step 2 topics (03_landscape.py topics); installs PyTorch too, not preinstalled on TIP
 sentence-transformers==6.3.0
+# LLM checks of Step 3 (notebooks/step3_llm_check.ipynb, step3_llm_robustness.ipynb); not preinstalled on TIP
+openai

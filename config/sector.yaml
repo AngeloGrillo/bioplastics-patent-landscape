@@ -20,14 +20,16 @@ env: PROD                    # developed on TEST; PROD since 27 Oct 2026 (query 
 segments:
   pla_polyhydroxy_acids:     # PLA, PCL, PGA: polyesters from hydroxycarboxylic acids
     core:
-      - C08L67/04            # compositions of polyesters from hydroxycarboxylic acids, e.g. lactones
-      - C08G63/06            # polyesters derived from hydroxycarboxylic acids
       - C08G63/08            # ... lactones or lactides
       - C08G63/823           # catalysts for preparing polylactones or polylactides
       - C08J2367/04          # films/foams/treatment: main polymer from hydroxy carboxylic acids
       - C08J2467/04          # ... same, as secondary polymer
       - B29K2067/046         # moulding material: PLA
       - D01F6/625            # man-made fibres from hydroxy-carboxylic acid polyesters
+    broad:                   # moved from core on 2 Dec 2026 (v7): "hydroxycarboxylic acids" includes aromatic
+      - C08L67/04            # ones, so liquid crystal polyesters (Sumitomo, Celanese) entered as PLA. LLM check
+      - C08G63/06            # of the Step 3 firms: 72% and 64% bioplastics; 9 and 10 of 10 read titles confirm. Real
+                             # PLA/PCL texts name the polymer: the keyword route keeps them
   pha_bio_production:        # polymers made by microorganisms
     core:
       - C12P7/625            # fermentation: polyesters of hydroxy carboxylic acids (PHA)
@@ -42,15 +44,17 @@ segments:
       - C08L2201/06          # tyre rubber, pipe linings (labelled sample 4/8 bioplastic, text support 62%)
       - B29K2995/006         # moulding: bio-degradable, bioabsorbable (sample 0/4, text support 16%)
   bio_packaging:
-    core:
-      - B65D65/466           # bio- or photodegradable packaging materials
-    broad:                   # moved from core on 27 Oct 2026: only 14% of its 48,336 families have a
+    broad:                   # Y02W90/10 moved from core on 27 Oct 2026: only 14% of its 48,336 families have a
       - Y02W90/10            # sector or context word, and the sample shows packaging machinery and cartons
+      - B65D65/466           # bio- or photodegradable packaging materials; moved from core on 2 Dec 2026 (v7):
+                             # 57% bioplastics in the LLM check, the rest lids, pods and systems with no material
   medical_resorbable:        # closest to the client's MedTech competences (Ethicon, DePuy Synthes)
     core:
       - A61L17/105           # sutures of polyesters other than glycolic/lactic (e.g. polydioxanone)
       - A61L17/12            # sutures of glycolic or lactic acid (co)polymers
-      - A61L31/148           # other surgical articles: materials resorbable by the body
+      # A61L31/148 (materials resorbable by the body) removed on 2 Dec 2026 (v7): 38% bioplastics in the LLM
+      # check; "resorbable" includes iron, zinc and magnesium implants, which also say "absorbable", so a
+      # context word would not keep them out. Polymer implants name the polymer: the keyword route keeps them
       - A61L15/62            # dressings: compostable, hydrosoluble or hydrodegradable materials
     broad:                   # moved from core on 11 Nov 2026 (v5): hand spot check 8-10 of 20 bioplastics,
       - A61L27/58            # text support 30%; its zeros are cells, ceramics, metals, natural gels
@@ -221,6 +225,21 @@ present_score:
   weights: {influence: 0.25, volume: 0.25, success: 0.25, globalisation: 0.25}
   bootstrap: 1000            # replicates of each firm's families, for the rank intervals (present_score_bootstrap.csv)
   seed: 31                   # fixed, so every run gives the same intervals
+  ep_only_international: true   # 9 Dec 2026, by the rule of the 2 Dec check: families filed only at the EPO
+                             # (WO aside) count as international in the selection (the EP covers about 39
+                             # countries); on v7 Evonik enters. Globalisation still counts the EP as one office
+  llm_check:                 # review 2 Dec 2026: an LLM labels the scored firms' families (notebooks/step3_llm_check.ipynb)
+    labels: validation/step3_llm_labels.csv   # docdb_family_id, llm_label (1/0), reason: no abstracts
+    flag_below: 0.7          # share of a firm's labelled families that are bioplastics: below it, flagged in the deck
+    drop_below: 0.5          # below it, the firm's score rests on noise and it leaves the quadrant
+    min_spearman: 0.9        # rules set before the run: the filter goes into Step 0 if the ranking on the kept
+    max_top5_changes: 1      # families has a Spearman below min_spearman, or more top-5 changes than this
+    labels_majority: validation/step3_llm_labels_majority.csv   # 9 Dec 2026: the rewording test (notebooks/
+                             # step3_llm_robustness.ipynb) met rule (a) (kappa 0.88-0.90) but not rule (b): 3M is at
+                             # 49% with the original prompt and 51% with prompt B. By the rule set before the run, the
+                             # filter uses the majority of the three prompts; families it does not cover keep `labels`
+    use_in_score: true       # 2 Dec 2026: after query v7 and the fifth rule, 2 of the top 5 still changed (rule
+                             # above), so the main Step 3 ranking leaves out the families the LLM labels 0
 
 # ---------------------------------------------------------------- Step 4 · future score (05_future_score)
 # Six signals a firm shows at a year T, each computed only from what was public at T, turned into
@@ -235,12 +254,23 @@ future_score:
   top_share: 0.2             # hit rate: share of the real top 20% found in the predicted top 20%
   bootstrap: 1000            # firm resamples for the intervals on the gap to the past-impact baseline
   seed: 31
-  weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1}
+  weights: {momentum: 1, hot_fields: 1, novelty: 1, originality: 1, early_impact: 1, global_intent: 1, science: 0}
+  # science (9 Dec 2026, lecture 6 "closeness to science"). Rule set before the run: weight 1 stays if the
+  # mean Spearman of the signal with `value` over the backtests is above 0, otherwise 0; either way the gap
+  # of the future score to past impact is reported with and without it.
+  # Run of 9 Dec on PROD v7: mean Spearman with value -0.01 (2013 -0.12, 2015 0.09, 2017 -0.00) -> weight 0.
+  # The signal is still computed and reported in the backtest tables, it just does not enter the score.
+  science:
+    papers: data/papers/openalex_v2_pos.parquet   # bioplastics papers of angelo_paper_similarity.ipynb (OpenAlex)
+    model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2   # the best on the team labels there
+    years: 5                 # papers published in the 5 years up to the family's priority year (none after it)
+    k: 5                     # closeness = mean cosine with the k nearest papers (lecture 6: "among the 5 closest")
+    min_papers: 20           # fewer papers in the window: no value
 
 # ---------------------------------------------------------------- Step 5 · Magic Quadrant (06_quadrant)
 quadrant:
   split: median              # the lines between quadrants: the median of the targets on each axis
-  recommended: null          # Step 6: the applicant to highlight in orange
+  recommended: TEKNOR APEX   # Step 6: the applicant highlighted in orange (docs/step6_recommendation.md)
   bootstrap: 1000            # replicates of each firm's families, both scores together (quadrant_bootstrap.csv);
                              # 0 skips it (it needs the data, the rest of the step only the tables)
   seed: 31
@@ -252,10 +282,10 @@ quadrant:
     bio_sourced_monomers: Bio-based monomers         # Order = colour (blue, green, pink, then grey) and wins ties
     bio_packaging: Packaging and natural polymers
     natural_polymers: Packaging and natural polymers
-  competitors: [BECTON DICKINSON, MEDTRONIC]         # MedTech rivals of the client: drawn as squares
-  pitch_labels:              # quadrant_pitch.png names only these (plus the client and the recommended firm)
-    [NESTLE, TEKNOR APEX, P AND G PROCTER AND GAMBLE, BASF, SKC, EASTMAN, CELANESE, DAICEL, L OREAL, FUJIFILM,
-     BECTON DICKINSON, MEDTRONIC]
+  competitors: [BECTON DICKINSON]   # MedTech rivals of the client: drawn as squares (Medtronic left with query v7)
+  pitch_labels:              # quadrant_pitch.png names only these (plus the client and the recommended firm);
+                             # 9 Dec 2026: P&G, Celanese and Medtronic left with query v7, CJ and Kaneka (top 5) added
+    [NESTLE, TEKNOR APEX, SKC, CJ CHEILJEDANG, KANEKA, BASF, EASTMAN, DAICEL, L OREAL, FUJIFILM, BECTON DICKINSON]
   names:                     # labels on the figure (otherwise the applicant name in title case)
     P AND G PROCTER AND GAMBLE: P&G
     TEKNOR APEX: Teknor Apex (Danimer)
@@ -455,45 +485,48 @@ cpc_group_titles:
 # flat over 10-30 (0.043 to 0.053, rising slowly with k, no peak), so it does not pick a number of
 # topics: k = 30 is the largest tried and every topic reads as one technology or use. Names given
 # from the terms and typical titles; the numbers hold for this k, the cached embeddings and seed 0.
-# 10 is not only stents: J&J leads it outside China with Ethicon's absorbable staple adjuncts,
-# sutures and staples (49 families 2016-2022).
+# Renamed on 9 Dec 2026 for query v7 and frozen (PR #17): the corpus changed again, so KMeans numbered
+# the topics differently; the reference run (Grillo's TIP, embeddings recomputed) is in
+# config/topic_centres_prod.npz and every machine assigns families to its centres. Names from the terms,
+# typical titles and leading applicants. 8 is the resorbable devices topic (J&J, Gunze, BD lead it
+# outside China); 18 is PHA (Kaneka, CJ); 14 is containers and capsules (Nestle, P&G).
 topics:
   k: 30
   names:
     0: PLA composites, modified PLA
-    1: Copolyesters and PBAT synthesis
-    2: Biodegradable polyester resin compositions
-    3: PLA and PBAT foams
-    4: Degradable plastics, general
-    5: Paper and plastic laminates, coatings
-    6: Compostable containers and capsules
-    7: Food packaging bags
-    8: Wound dressings and tissue materials
-    9: Slow release fertilisers, soil agents
-    10: Resorbable implants (stents, staples, sutures)
-    11: Cellulose and plant fibre composites
-    12: Biodegradable mulch films
-    13: Fibres, yarns and nonwovens
-    14: Resin compositions and moulded articles
+    1: Polyester and copolyester synthesis
+    2: Biodegradable resin compositions and films
+    3: Functional composites (graphene, rubber, foams)
+    4: Packaging and barrier films
+    5: Degradable plastics, general
+    6: Cellulose, bamboo and plant fibre composites
+    7: Slow-release fertilisers and soil agents
+    8: Resorbable implants, sutures and stents
+    9: Fibres, fabrics and nonwovens
+    10: Wound dressings and hydrogels
+    11: Resin compositions and moulded articles
+    12: Drug nanoparticles (PLGA)
+    13: Processing equipment and cigarette filters
+    14: Compostable containers and capsules
     15: Antibacterial films
-    16: Nano filled and heat resistant composites
-    17: Drug nanoparticles (PLGA)
-    18: Bone scaffolds and repair
-    19: PHA by fermentation
-    20: 3D printing filaments
-    21: Drug release microspheres
-    22: Thermoplastic starch
-    23: Polymerisation catalysts
-    24: Flame retardant PLA
-    25: Electrospun nanofibre membranes
-    26: Hydrogels
+    16: Paper, coatings and adhesives
+    17: Packaging bags
+    18: PHA by fermentation
+    19: Drug-release microspheres
+    20: Bone scaffolds and repair
+    21: Electrospun nanofibre membranes
+    22: PLA and PBAT blends
+    23: Thermoplastic starch
+    24: 3D printing filaments
+    25: Ring-opening polymerisation catalysts
+    26: Flame retardant PLA
     27: Lactide production
     28: FDCA (PEF monomer)
-    29: Resorbable magnesium and zinc alloys
+    29: Biodegradable mulch films
 
 # Degradable metals are not bioplastics (labelling guide, 8 Nov 2026): a family with a metal or alloy
-# code and no polymer code is dropped in 02_clean (Step 2 topic 29, resorbable Mg and Zn alloys, about
-# 380 families). Prefixes of CPC (or IPC) symbols as stored, without blanks.
+# code and no polymer code is dropped in 02_clean (the metal-alloy topic of Step 2; on PROD, 5 Dec 2026,
+# 731 sector families). Prefixes of CPC (or IPC) symbols as stored, without blanks.
 exclude_metals:
   metal: [C22C, C22F, A61L27/04, A61L31/02]       # alloys, their treatment, metal implant materials
   polymer: [C08, A61L27/14, A61L27/16, A61L27/18, A61L27/20, A61L27/22, A61L27/24, A61L27/26, A61L27/34,

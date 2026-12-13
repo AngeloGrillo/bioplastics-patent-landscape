@@ -85,6 +85,8 @@ Rules applied in the database:
   Boston Scientific, Chinese Academy of Sciences, University of Science and Technology Beijing,
   U&I (magnesium screws), Lifetech (iron scaffolds). J&J loses 9 families (DePuy Synthes, DePuy Mitek,
   Ethicon), 260 -> 251. Codes besides A61L: C22C alloys, B22F metal powders, C23C coatings of metal.
+  Checked by hand on PROD (Karayaz, 5 Dec): about 99% of the dropped families are metals; 5 to 10 are
+  real polymer families with an alloy code and no polymer code, which no CPC rule can bring back.
 - **Fractional share.** A family with k applicants gives 1/k to each, so firm shares add up to the
   sector. Full counts are still possible: one row per family and applicant.
 

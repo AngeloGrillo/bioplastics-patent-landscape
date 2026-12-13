@@ -474,3 +474,41 @@ def test_plot_concentration_entry(cfg, tmp_path):
                           "left_censored": [y < cfg["years"]["min"] + 1 for y in years]}, index=years)
     landscape.plot_concentration_entry(conc, entry, entry, cfg, tmp_path / "ce.png")
     assert (tmp_path / "ce.png").exists()
+
+
+def test_frozen_topics_are_assigned_to_the_nearest_centre(corpus, tmp_path):
+    v = vectors_of(corpus)
+    labels, centres = landscape.cluster(v, 3)
+    path = tmp_path / "centres.npz"
+    landscape.freeze(path, centres, corpus.index, labels)
+    ref = np.load(path)
+    # same vectors: every document back in its topic, numbers unchanged
+    assert (landscape.assign(v, ref["centres"]) == labels).all()
+    assert list(ref["ids"]) == list(corpus.index) and str(ref["model"]) == landscape.TEXT_MODEL
+    # slightly different vectors (another machine): still the same topics
+    noisy = v + np.random.default_rng(0).normal(0, 0.002, v.shape)
+    noisy /= np.linalg.norm(noisy, axis=1, keepdims=True)
+    assert (landscape.assign(noisy, ref["centres"]) == labels).mean() > 0.95
+
+
+def test_topic_stability(corpus):
+    v = vectors_of(corpus)
+    labels, _ = landscape.cluster(v, 3)
+    stable = landscape.topic_stability(v, labels, 3)
+    assert list(stable.index) == ["T00", "T01", "T02"] and (stable == 1).all()   # three clear themes
+    shuffled = np.random.default_rng(0).permutation(labels)                        # topics that mean nothing
+    assert (landscape.topic_stability(v, shuffled, 3) < 0.6).all()
+
+
+def test_assign_is_euclidean_like_kmeans():
+    """Centres are means, not unit vectors: the nearest centre is not the one of highest cosine. Here the
+    cosine picks the short centre along the document, KMeans (Euclidean) the long one."""
+    v = np.array([[1.0, 0.0]])
+    centres = np.array([[0.3, 0.0], [0.8, 0.6]])
+    assert landscape.assign(v, centres)[0] == 1                       # |v - c|: 0.70 against 0.63
+    assert (v @ (centres / np.linalg.norm(centres, axis=1, keepdims=True)).T).argmax() == 0   # cosine
+    from sklearn.cluster import KMeans                                # on real clusters: KMeans' own labels
+    x = np.random.default_rng(0).normal(size=(300, 8))
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    km = KMeans(6, n_init=4, random_state=0).fit(x)
+    assert (landscape.assign(x, km.cluster_centers_) == km.labels_).all()

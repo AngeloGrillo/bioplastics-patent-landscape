@@ -24,6 +24,7 @@ the year of scoring T.
 | Originality | 1 − Σ s² over the subclasses of the families cited; known at filing | T-2..T | Trajtenberg, Henderson & Jaffe (1997) |
 | Early impact | citations within 2 years of priority, relative to the cohort (main subclass × year × CN or not) | T-4..T-2 | the youngest families whose window is closed at T |
 | Global intent | share of families filed at WO or at a second office within a year of priority | T-3..T-1 | filing abroad is paid before any grant: a signal of expected value (Putnam, 1996; Harhoff et al., 2003) |
+| Science (9 Dec) | closeness of the firm's recent families to the bioplastics papers of the 5 years up to their filing (text, Sentence-BERT) | T-2..T | lecture 6, "Rule 3: closeness to science" |
 
 Each signal becomes a percentile among the firms scored; the future score is their mean (equal
 weights). Left out on purpose:
@@ -76,7 +77,7 @@ are above the three baselines in all three backtests.
 
 ## The score for the quadrant
 
-At T = 2022 (the last complete year), for the 30 firms of Step 3 and J&J as benchmark:
+At T = 2022 (the last complete year), for the 21 firms of Step 3 (query v7) and J&J as benchmark:
 `outputs/tables/future_score.csv`, with each signal, its percentile, the score, the rank and
 `signals_scored` (a firm with few recent families can miss a signal, and its score rests on the others).
 
@@ -287,3 +288,104 @@ How to read it for the quadrant: the future score sees the value of new filings 
 on every measure of value the kickoff lists. It clearly beats size and trend, and it ties past
 impact, the best baseline, without beating it. The quadrant can use it as the forward axis: it is
 right about the future as often as past impact, while being built from the new filings themselves.
+
+## Closeness to science (9 Dec 2026): a seventh signal, rule set before the run
+
+Lecture 6 lists closeness to science among the rule-based ingredients ("Rule 3"), and its example
+sector, coffee capsules, names "closeness to biopolymer science". None of the six signals looks at
+science. `src/05b_science.py` builds it from the paper corpus of `angelo_paper_similarity.ipynb`
+(Step 0 exploration):
+
+- **papers**: the 2,631 bioplastics papers of that corpus (OpenAlex, English journal articles from 2000
+  with an abstract; keyword and OpenAlex topic T10661 both required);
+- **text link**: title and abstract of each family and of each paper encoded with the multilingual
+  MiniLM, the best encoder on the team labels in that notebook;
+- **closeness of a family**: mean cosine with its 5 nearest papers published in the 5 years up to its
+  priority year (lecture 6, slide 22: "a paper among the 5 closest"; "only papers published before the
+  patent count"); no value with fewer than 20 papers in the window or without an English abstract;
+- **signal of a firm at T**: mean closeness of its families of T-2..T, like novelty and originality.
+
+Two departures from the lecture, stated here: the lecture asks for the papers "becoming fundamental"
+(fastest growing citations); the corpus has no citations per year, so all recent papers of the field
+count. And the encoder was trained after the backtest years, so it may already know some later
+vocabulary (lecture 6, limitation 2: "use models trained before T"); no older multilingual encoder was
+at hand.
+
+**Rule, fixed before the run** (the same as for hot fields): the signal keeps weight 1 if its mean
+Spearman with `value` over the three backtests is above zero; otherwise its weight goes to 0. Either
+way, the gap of the future score to past impact is reported with and without it, and nothing else in
+the score changes because of this run.
+
+```
+python src/01_extract.py text      # if data/raw/text_<env>.parquet is missing
+python src/05b_science.py          # about 30 minutes on TIP's CPU the first time, then cached
+python src/05_future_score.py
+```
+
+Results (9 Dec 2026, PROD, query v7). Spearman of the science signal with each outcome, by backtest year:
+
+| Outcome | T=2013 | T=2015 | T=2017 | Mean |
+|---|---|---|---|---|
+| **value** (the one the rule reads) | -0.12 | 0.09 | -0.00 | **-0.01** |
+| outcome (growth + impact) | 0.02 | 0.01 | 0.10 | 0.04 |
+| grants | 0.01 | 0.01 | 0.04 | 0.02 |
+| family growth | -0.17 | 0.04 | 0.04 | -0.03 |
+| hit rate in the top 20% (chance = 0.20) | 0.17 | 0.15 | 0.18 | 0.17 |
+
+Between 397 and 656 papers fall in each 5-year window, so the minimum of 20 never binds; the closeness
+of the families sits in a narrow band (yearly means 0.61-0.64).
+
+**Decision, by the rule: weight 0.** The mean Spearman with `value` is -0.01, not above zero, and the
+signal is at or below chance on every other outcome, so there is no near miss to argue about.
+`config/sector.yaml` sets `science: 0`; the signal is still computed and shown in the backtest tables,
+it just does not enter the future score.
+
+Our reading (not measured): closeness to papers tells *what* a patent is about (packaging, medical
+devices, PLA synthesis), not *how much* it is worth; this is lecture 6, limitation 4 ("topic, not
+value"). The part of the lecture's recipe tied to value, the papers "becoming fundamental", needed
+citations per year that the corpus does not have. With weight 1 the future score had a gap to past
+impact on `value` of -0.05 [-0.12, +0.03]; without it the gap is -0.02 [-0.10, +0.05]
+(final run below).
+
+## Final run, query v7 (9 Dec 2026)
+
+The run the deck uses: query v7, the LLM filter of Step 3 (the live score reads the kept families; the
+backtest keeps all of them, as decided on 2 Dec), science at weight 0. PROD; 128, 132 and 150 firms at
+T = 2013, 2015, 2017. Spearman, mean of the three T's:
+
+| Predictor | Outcome | Growth | Impact | Value | Grants | Family growth | Hit rate top 20% |
+|---|---|---|---|---|---|---|---|
+| Future score (equal weights) | 0.17 | **0.11** | 0.23 | 0.44 | 0.20 | 0.24 | 0.30 |
+| Past impact plus our signals | **0.19** | 0.07 | 0.34 | **0.52** | **0.24** | **0.31** | **0.35** |
+| Learned weights (2015, 2017 only) | 0.07 | 0.03 | 0.20 | 0.35 | 0.16 | 0.24 | 0.26 |
+| Baseline: past impact | 0.16 | 0.00 | **0.37** | 0.46 | 0.22 | 0.29 | 0.30 |
+| Baseline: trend (momentum) | 0.10 | 0.09 | 0.05 | 0.19 | 0.13 | 0.17 | 0.15 |
+| Baseline: size | -0.05 | -0.13 | -0.04 | -0.12 | -0.04 | 0.11 | 0.24 |
+
+Gaps, 90% intervals from 1,000 firm resamples pooled over T (bold: the interval clears zero):
+
+| Gap | Growth | Impact | Value | Grants | Family growth |
+|---|---|---|---|---|---|
+| Future score − size | **+0.24 [+0.06, +0.42]** | **+0.27 [+0.10, +0.45]** | **+0.56 [+0.42, +0.69]** | **+0.24 [+0.06, +0.39]** | +0.13 [+0.00, +0.26] |
+| Future score − trend | +0.03 [-0.07, +0.12] | **+0.18 [+0.07, +0.28]** | **+0.25 [+0.15, +0.34]** | +0.07 [-0.03, +0.16] | +0.07 [-0.03, +0.17] |
+| Future score − past impact | **+0.11 [+0.01, +0.20]** | **-0.14 [-0.24, -0.04]** | -0.02 [-0.10, +0.05] | -0.02 [-0.11, +0.08] | -0.05 [-0.14, +0.03] |
+| Past impact plus our signals − past impact | **+0.07 [+0.01, +0.11]** | -0.03 [-0.08, +0.03] | **+0.06 [+0.02, +0.10]** | +0.02 [-0.03, +0.08] | +0.01 [-0.04, +0.05] |
+
+What changed against 5 Dec (query v6, no filter, no science):
+1. **Our signals now add to the best baseline, beyond noise, on value**: past impact plus our signals
+   against past impact alone, +0.06 [+0.02, +0.10] (it was +0.04 [-0.00, +0.08]); on growth too,
+   +0.07 [+0.01, +0.11].
+2. **On growth the future score now beats past impact** (+0.11 [+0.01, +0.20]) and is level with trend
+   (+0.03 [-0.07, +0.12]); on later impact past impact stays better (-0.14).
+3. On value the future score is level with past impact (-0.02 [-0.10, +0.05], it was -0.07) and well
+   above size and trend, as before. Its hit rate in the top 20% is 0.30 against 0.20 by chance, 1.5
+   times (the multiple of a random guess of Xu et al., 2024).
+4. The learned weights, fitted on 2013 and tested on 2015 and 2017, are worse than equal weights on
+   every outcome (value 0.35 against 0.44): equal weights stay. The fit sees all seven signals,
+   science included (weight 0.11 on 2013), and still loses out of time.
+
+Live ranking at 2022 (Step 3 firms, `outputs/tables/future_score.csv`; Evonik in by the EP-only rule):
+Eastman 0.79, Teknor Apex 0.75, Daicel 0.74, SKC 0.70, Nestlé 0.68, Fujifilm, CJ CheilJedang, BASF, Toray,
+Novamont; Becton Dickinson 14th; Evonik 19th; Gunze last. Bio-on rests on 3 of the 6 scored signals (few
+recent families: the firm failed in 2019). J&J, the benchmark: 0.23, which would place it 21st of 23.
+The backtest does not depend on the Step 3 firms, so its numbers above are unchanged.
