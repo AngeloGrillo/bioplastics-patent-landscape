@@ -96,7 +96,8 @@ Why partner and not acquire outright (Teece, 1986):
    - J&J and BD cite each other: their claims overlap.
    - Danimer's portfolio is in packaging and general PHA (no RTA in medical resorbables), so a
      medical-grade resin has to be developed and cleared around Tepha's claims.
-   - In chemistry and pharma, patent suits are mostly between competitors (lecture of 19 Oct), and BD
+   - In chemistry and pharma, patent suits are mostly between competitors (Ascione, 2026, lecture of
+     19 Oct, citing Fusco & Sterzi, 2024, Darts-IP data), and BD
      is J&J's direct competitor.
    - Mitigation: a freedom-to-operate opinion on Tepha's P4HB family before any exclusive licence,
      starting with the offices where the Tepha families are filed; focus on PHA grades that are not

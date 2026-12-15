@@ -47,6 +47,19 @@ Notes on the check:
 - **Han et al. (2022)** studies electric vehicles: it is cited as a method benchmark for forecasting patent
   impact (Step 4), not for bioplastics.
 
+## Course lectures
+
+Innovation Management, Politecnico di Torino, A.Y. 2026/27 (Prof. G. S. Ascione). Cited in Step 6 and in
+the deck. Titles in brackets describe a lecture whose exact title is still to be added.
+
+- Ascione, G. S. (2026, October 19). *IPR as a strategic tool for companies* [Lecture]. Slide "Who sues
+  whom? Litigants in the same industry", citing Fusco and Sterzi (2024), Darts-IP data. The paper itself
+  was not found (no journal or DOI, possibly unpublished), so the lecture is the source cited.
+- Ascione, G. S. (2026, October 28). [Lecture on tacit and codified knowledge].
+- Ascione, G. S. (2026, November 4). [Lecture on valuation and pricing of intangible assets].
+- Ascione, G. S. (2026, December 7). [Lecture on modes of acquiring technology: speed and
+  appropriability].
+
 ## Data, policy and market sources
 
 - European Patent Office. *PATSTAT Global* (latest publication date 9 Sep 2026), on the Technology
