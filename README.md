@@ -168,7 +168,7 @@ Deck `Team31_Bioplastics_deck.pdf`, pitch `Team31_Bioplastics_pitch.mp4`, and th
 | Member | Contribution |
 |---|---|
 | Most Marufatul Jannat Mim | _to be written_ |
-| Angelo Grillo (spokesperson) | _to be written_ |
+| Angelo Grillo (spokesperson) | **Step 0**: explored the query on PROD and found the families with no CPC code (China before 2016, Japan), which led to the IPC route of v6; tested a text model (SBERT, SetFit) and GPT-4.1-mini as labellers, and the closeness to scientific papers (OpenAlex corpus) asked by the professor; labelled part of the precision sample; wrote the extra labelling rules (20 Nov, 2 Dec); query v7. **Step 1**: built the first version (volume, technology mix, geography, appropriability), the fixes for missing countries and for families with no CPC code, and the reading of the 2016 jump as a classification change. **Step 3**: the checks of 2 Dec (self-citations, EP-only families, LLM check), the robustness test of the LLM filter and the 154 human labels. **Step 4**: the closeness-to-science test. Ran the final v7 pipeline on TIP, froze the reference topics, merged #16 and #17 into #18. Worked with Claude, which wrote much of this code; every change reviewed and run by me. |
 | Davide D'Ettorre | _to be written_ |
 | Saba Zare Maivan | _to be written_ |
 | Alper Karayaz | _to be written_ |
@@ -184,7 +184,8 @@ Deck `Team31_Bioplastics_deck.pdf`, pitch `Team31_Bioplastics_pitch.mp4`, and th
   ([`docs/sector_query.md`](docs/sector_query.md), [`docs/labelling_guide.md`](docs/labelling_guide.md)).
 - **Step 3 LLM filter.** GPT-4.1-mini (OpenAI API) labelled whether each family of the scored firms is a
   bioplastic, with the professor's permission to send the abstracts (2 Dec 2026). Temperature 0, seed 31,
-  every answer cached; tested by rewording the prompt and against 154 blind human labels
+  every answer cached; tested by rewording the prompt and against 154 human labels made without the LLM's
+  answers
   ([`docs/step3_present_score.md`](docs/step3_present_score.md)).
 - **Not generative:** Sentence-BERT encoders for the Step 2 topics and the closeness to science.
 

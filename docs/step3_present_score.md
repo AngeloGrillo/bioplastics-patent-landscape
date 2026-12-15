@@ -321,6 +321,9 @@ labels were already filled. Kappa from `validation/llm/step3_kappa.py`:
   hold more of the borderline cases.
 - One labeller: the human side has no second opinion; the comparison is with the range of the team's
   own agreement, as set in the rule.
+- Not fully independent of an AI: the labeller never saw GPT-4.1-mini's answers, but on some families
+  asked Claude to explain technical terms (polymer names, chemistry).
+  The kappa measures agreement with a human helped by another LLM on some of the hardest cases.
 
 ## Open points
 
