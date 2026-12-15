@@ -88,7 +88,7 @@ the earlier runs (History, below) no longer match. Trends 2016-2022, % a year; "
 country. The deck uses this section.
 
 **Concentration.** Still very fragmented: HHI at most 134 in any window (all applicants), 13 in
-2020-2022. Outside China the last window turns, more than with v6: CR4 from 4.7% (2017-2019) to 8.8%
+2020-2022; outside China at most 152 (2002-2007), 33 in 2020-2022: below 1,500 everywhere. Outside China the last window turns, more than with v6: CR4 from 4.7% (2017-2019) to 8.8%
 (2020-2022), HHI from 18 to 33, LG Chem first with 3.5%. PHA is the most concentrated segment: HHI 92
 (288 outside China), CR4 14.0% (27.7% outside China).
 
