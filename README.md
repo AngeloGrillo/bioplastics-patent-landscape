@@ -1,6 +1,6 @@
 # Team 31 · Bioplastics · sector scouting for Johnson & Johnson
 
-Project Work of *Innovation Management* (A.Y. 2026/27, Politecnico di Torino, Prof. G. S. Ascione).
+Team project for Innovation Management, Politecnico di Torino (A.Y. 2026/27), Team 31: Angelo Grillo, Davide D'Ettorre, Alper Karayaz, Most Marufatul Jannat Mim, Saba Zare Maivan. Personal copy; the labelling samples with PATSTAT titles and abstracts are not included.
 
 ## Question
 
