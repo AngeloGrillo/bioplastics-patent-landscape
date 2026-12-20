@@ -35,7 +35,8 @@ J&J and BD cite each other's patents (7 and 16 citations): they compete for the 
 
 Teknor Apex bought Danimer Scientific's assets and patents out of Chapter 11 in June 2025, for about
 $19 million. Danimer runs on as a separate entity under its own name. Its newest filings carry one of
-the two strongest forward signals of the sector, and it is the cheapest Leader to reach.
+the two strongest forward signals of the sector. The 2025 price is a known reference for the value of
+the assets, not evidence that Teknor Apex would sell cheaply today.
 
 ## Recommendation: partner now, with an option to acquire
 
@@ -44,7 +45,8 @@ business:**
 - an exclusive field-of-use licence for medical devices;
 - co-development of a medical-grade resin;
 - a supply agreement;
-- a minority stake with a right of first refusal.
+- a minority stake with a call option to buy the Danimer business on a valuation formula agreed now
+  (a right of first refusal alone would set neither the timing nor the price).
 
 Why partner and not acquire outright (Teece, 1986):
 - **J&J could not absorb the business yet.** Proximity is 0.15: Danimer's competences (fermentation,
@@ -53,6 +55,9 @@ Why partner and not acquire outright (Teece, 1986):
 - **J&J already holds the complementary assets PHA needs to reach patients:** clinical evidence,
   regulatory approval, the Ethicon and DePuy Synthes sales channels. With those, J&J captures much of
   the value through a contract, without owning the plant.
+- **The know-how J&J needs is tacit (lecture of 28 Oct).** A licence transfers the codified knowledge in
+  the patents; fermentation and processing know-how moves only with people working together, hence
+  co-development and not a licence alone.
 - **The owner bought it in mid-2025 and keeps it separate:** an outright purchase now is unlikely and
   would be priced up. An option keeps the acquisition open once medical-grade PHA is proven.
 
@@ -91,16 +96,23 @@ Why partner and not acquire outright (Teece, 1986):
    - J&J and BD cite each other: their claims overlap.
    - Danimer's portfolio is in packaging and general PHA (no RTA in medical resorbables), so a
      medical-grade resin has to be developed and cleared around Tepha's claims.
-   - Mitigation: a freedom-to-operate opinion on Tepha's P4HB family before any exclusive licence;
-     focus on PHA grades that are not P4HB (P3HB-co-HHx).
+   - In chemistry and pharma, patent suits are mostly between competitors (Ascione, 2026, lecture of
+     19 Oct, citing Fusco & Sterzi, 2024, Darts-IP data), and BD
+     is J&J's direct competitor.
+   - Mitigation: a freedom-to-operate opinion on Tepha's P4HB family before any exclusive licence,
+     starting with the offices where the Tepha families are filed; focus on PHA grades that are not
+     P4HB (P3HB-co-HHx).
 2. **Commercial and valuation risk.**
    - Danimer went bankrupt in 2025: its patents are strong, its business model was not.
    - The partnership depends on one supplier whose owner is a private compounder, and scaling
      medical-grade production may take years.
    - PHA is the most concentrated segment of the sector (the four largest hold 27.7% of its families
      outside China, Step 2): few sources, so dependency cuts both ways.
-   - Mitigation: milestones in the contract, the option priced now at the 2025 asset value, and a
-     second source. CJ CheilJedang is a Leader with an even higher PHA specialisation (RTA 11.9);
+   - Valuation is not pricing (lecture of 4 Nov): the $19 million came from a distressed sale in a
+     thin market, so it is likely a floor for the value of the assets, not a price J&J could pay today.
+   - Mitigation: milestones in the contract; the call option on a valuation formula agreed now, by
+     the income method on the co-development milestones; in the licence, performance clauses,
+     minimum royalties and a right to terminate (lecture of 19 Oct); and a second source. CJ CheilJedang is a Leader with an even higher PHA specialisation (RTA 11.9);
      Kaneka has 7.7.
 
 ## Alternatives considered
@@ -118,6 +130,7 @@ Why partner and not acquire outright (Teece, 1986):
 | Becton Dickinson | Challenger (0.65, 0.43) | owns Tepha; J&J's competitor, not a target |
 | Fujifilm, Toray | Visionaries (Fujifilm 0.36, 0.63; Toray 0.28, 0.54) | the quadrant's box for a partnership or an early stake, but neither brings PHA as Teknor Apex does. Fujifilm's strength is natural polymers (RTA 7.6; PHA 3.9) and only 63% of its families are bioplastics. Toray is spread thin (no RTA above 2.2), with a weak medical advantage (1.8) and citations with J&J both ways (3 and 5), and it is a Niche player in 22% of the replicates (Fujifilm a Visionary in 87%). Both are large Japanese groups, not young firms |
 | L'Oréal | Niche player (0.39, 0.50) | more specialised in PHA than Teknor Apex (RTA 13.6 against 9.4), but on 24 families, with no advantage in any other segment; a cosmetics brand owner, a buyer of materials rather than a supplier; proximity to J&J 0.01; a Visionary in 27% of the replicates |
+| Chinese universities and academies (CAS first) | not scored (not targets) | 10 of the 15 largest applicants (Step 2). Like non-practising entities, universities earn through licences and spin-offs, not by making the material (lecture of 19 Oct): the route to them is a licence, not a deal |
 | Ultra V, 206 Ortho, Axogen | not on the quadrant | emerging medical players (Step 2), 4 to 7 families in 2020-2022: too small to score; worth a watch list |
 
 Medtronic, Biotyx and Lifetech, alternatives in the draft of 5 Dec, are no longer among the firms with
